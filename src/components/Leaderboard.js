@@ -143,7 +143,7 @@ const Leaderboard = () => {
 
   return (
     <div className="leaderboard-container">
-      <h2>🏆 Rang Lista Igrača</h2>
+      <h2><span role="img" aria-label="trophy">🏆</span> Rang Lista Igrača</h2>
 
       <div className="sort-buttons">
         <button onClick={() => setSortType('points')}>Sortiraj po Bodovima</button>
@@ -208,7 +208,7 @@ const Leaderboard = () => {
 
         {sortedPlayers.length > 0 && (
   <div className="mvp-table">
-    <h3>🏅 Top MVP Igrači</h3>
+    <h3><span role="img" aria-label="medal">🏅</span> Top MVP Igrači</h3>
     <table className="leaderboard-table" style={{ maxWidth: "600px" }}>
       <thead>
         <tr>
