@@ -137,13 +137,13 @@ const DivisionGenerator = () => {
       {teamA.length > 0 && teamB.length > 0 && (
         <div style={styles.teamsContainer}>
           <div style={styles.team}>
-            <h3>🏆 Team A</h3>
+            <h3><span role="img" aria-label="trophy">🏆</span> Team A</h3>
             <ul>
               {teamA.map(player => <li key={player.id}>{player.name}</li>)}
             </ul>
           </div>
           <div style={styles.team}>
-            <h3>⚽ Team B</h3>
+            <h3><span role="img" aria-label="football">⚽</span> Team B</h3>
             <ul>
               {teamB.map(player => <li key={player.id}>{player.name}</li>)}
             </ul>
