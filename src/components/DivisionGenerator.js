@@ -116,7 +116,7 @@ const DivisionGenerator = () => {
 
   return (
     <div style={styles.divisionGenerator}>
-      <h2>📋 Select Players for Team Division</h2>
+      <h2><span role="img" aria-label="clipboard">📋</span> Select Players for Team Division</h2>
       <div style={styles.playerList}>
         {players.map(player => (
           <div 
