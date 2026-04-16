@@ -255,12 +255,11 @@ const styles = {
   },
   teamList: {
     listStyle: "none",
-    padding: "0",
-    margin: "10px 0",
-    background: "#f8f9fa",
-    borderRadius: "8px",
     padding: "10px",
-    minHeight: "40px",
+margin: "10px 0",
+background: "#f8f9fa",
+borderRadius: "8px",
+minHeight: "40px",
   },
   scoreContainer: {
     display: "flex",
