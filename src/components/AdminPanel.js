@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc } from '../firebase';
 import '../App.css';
@@ -240,11 +239,13 @@ const AdminPanel = ({ user }) => {
 
   return (
     <div className="admin-container">
-      <h2>⚙ Admin Panel</h2>
+      <div className="section-header">
+        <h2>⚙ Admin Panel</h2>
+      </div>
 
-      <div style={{ marginBottom: '20px' }}>
+      <div className="admin-actions-row">
         <button onClick={handleArchiveSeason} className="archive-button">📦 Arhiviraj sezonu</button>
-        <button onClick={handleResetSeason} className="reset-button">🔄 Resetiraj sezonu</button>
+        <button onClick={handleResetSeason} className="btn btn-danger">🔄 Resetiraj sezonu</button>
       </div>
 
       <div className="admin-section">
@@ -296,7 +297,7 @@ const AdminPanel = ({ user }) => {
         <button className="rebuild-button" onClick={rebuildPlayerDailyStats}>
           ♻️ Rebuild statistike po danima
         </button>
-        <button onClick={rebuildMatchDays}>
+        <button className="rebuild-button" onClick={rebuildMatchDays}>
           🔁 Dodaj dan (day) svim utakmicama
         </button>
       </div>
