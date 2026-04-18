@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc } from '../firebase';
+import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp } from '../firebase';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -13,6 +13,11 @@ const AdminPanel = ({ user }) => {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [location, setLocation] = useState('');
+
+  // Migracija na teams strukturu
+  const [migrationStatus, setMigrationStatus] = useState('idle'); // idle | running | done | error
+  const [migrationLog, setMigrationLog] = useState([]);
+  const [migratedTeamId, setMigratedTeamId] = useState(null);
 
   useEffect(() => {
     const fetchPlayers = async () => {
@@ -237,6 +242,117 @@ const AdminPanel = ({ user }) => {
     }
   };
 
+  // =============================================================
+  // MIGRACIJA NA TEAMS STRUKTURU
+  // Kopira globalne players, matches, players_sezona1, matches_sezona1
+  // u teams/{newTeamId}/... Stari podaci ostaju netaknuti kao backup.
+  // =============================================================
+  const migrateToTeamsStructure = async () => {
+    if (!user || !user.uid) {
+      alert("❌ Morate biti prijavljeni kao admin.");
+      return;
+    }
+
+    const confirmMsg =
+      "Ovo će kreirati novi 'teams/Infobip' zapis i kopirati sve postojeće igrače i utakmice u njegove podkolekcije.\n\n" +
+      "Stari podaci (players, matches, players_sezona1, matches_sezona1) OSTAJU netaknuti kao backup.\n\n" +
+      "Nastaviti?";
+    if (!window.confirm(confirmMsg)) return;
+
+    setMigrationStatus('running');
+    setMigrationLog([]);
+    setMigratedTeamId(null);
+
+    const log = (line) => {
+      console.log(line);
+      setMigrationLog((prev) => [...prev, line]);
+    };
+
+    try {
+      // 1) Kreiraj teams/{teamId} dokument
+      log("1/5 Kreiram team dokument…");
+      const teamDocRef = await addDoc(collection(db, "teams"), {
+        name: "Infobip",
+        ownerId: user.uid,
+        ownerEmail: user.email || null,
+        visibility: "public",
+        passwordHash: null,
+        description: "Originalna ekipa iz legacy strukture",
+        logo: null,
+        createdAt: serverTimestamp(),
+        migratedFromLegacy: true,
+      });
+      const teamId = teamDocRef.id;
+      log(`   ✓ Team kreiran: teams/${teamId}`);
+
+      // 2) Kopiraj players → teams/{teamId}/players
+      log("2/5 Kopiram aktivne igrače…");
+      const playersSnap = await getDocs(collection(db, "players"));
+      let pCount = 0;
+      for (const p of playersSnap.docs) {
+        await setDoc(doc(db, "teams", teamId, "players", p.id), p.data());
+        pCount++;
+      }
+      log(`   ✓ ${pCount} igrača kopirano`);
+
+      // 3) Kopiraj matches → teams/{teamId}/matches
+      log("3/5 Kopiram aktivne utakmice…");
+      const matchesSnap = await getDocs(collection(db, "matches"));
+      let mCount = 0;
+      for (const m of matchesSnap.docs) {
+        await setDoc(doc(db, "teams", teamId, "matches", m.id), m.data());
+        mCount++;
+      }
+      log(`   ✓ ${mCount} utakmica kopirano`);
+
+      // 4) Arhiva: players_sezona1 → teams/{teamId}/seasons/1/players
+      log("4/5 Kopiram arhivu igrača (Sezona 1)…");
+      const ps1Snap = await getDocs(collection(db, "players_sezona1"));
+      let ps1Count = 0;
+      for (const p of ps1Snap.docs) {
+        await setDoc(
+          doc(db, "teams", teamId, "seasons", "1", "players", p.id),
+          p.data()
+        );
+        ps1Count++;
+      }
+      log(`   ✓ ${ps1Count} arhiviranih igrača kopirano`);
+
+      // 5) Arhiva: matches_sezona1 → teams/{teamId}/seasons/1/matches
+      log("5/5 Kopiram arhivu utakmica (Sezona 1)…");
+      const ms1Snap = await getDocs(collection(db, "matches_sezona1"));
+      let ms1Count = 0;
+      for (const m of ms1Snap.docs) {
+        await setDoc(
+          doc(db, "teams", teamId, "seasons", "1", "matches", m.id),
+          m.data()
+        );
+        ms1Count++;
+      }
+      log(`   ✓ ${ms1Count} arhiviranih utakmica kopirano`);
+
+      // Zapiši i meta za sezonu
+      await setDoc(doc(db, "teams", teamId, "seasons", "1"), {
+        number: 1,
+        archivedAt: serverTimestamp(),
+        playersCount: ps1Count,
+        matchesCount: ms1Count,
+      });
+
+      log("");
+      log("✅ MIGRACIJA ZAVRŠENA!");
+      log(`Team ID: ${teamId}`);
+      log("Stare kolekcije netaknute. Provjeri Firebase konzolu.");
+
+      setMigratedTeamId(teamId);
+      setMigrationStatus('done');
+    } catch (error) {
+      console.error("❌ Greška pri migraciji:", error);
+      log(`❌ GREŠKA: ${error.message}`);
+      setMigrationStatus('error');
+    }
+  };
+
   return (
     <div className="admin-container">
       <div className="section-header">
@@ -311,6 +427,67 @@ const AdminPanel = ({ user }) => {
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* ====================================================== */}
+      {/* MIGRACIJA NA TEAMS STRUKTURU — pokreni samo jednom!    */}
+      {/* ====================================================== */}
+      <div className="admin-section migration-section">
+        <h3>🚀 Migracija: nova Teams struktura</h3>
+        <p style={{ color: 'var(--text-2)', marginBottom: 14, lineHeight: 1.5 }}>
+          Pokreće <strong>jednokratnu</strong> migraciju trenutne baze u novu strukturu
+          gdje je sve smješteno unutar <code>teams/{'{teamId}'}</code>. Ovo je prvi korak
+          za podršku više timova (više lidera na istoj aplikaciji).
+        </p>
+        <p style={{ color: 'var(--text-3)', marginBottom: 14, fontSize: '0.88rem' }}>
+          Novi tim će se zvati <strong>"Infobip"</strong> i bit će postavljen kao <strong>public</strong>.
+          Stari podaci (<code>players</code>, <code>matches</code>, <code>players_sezona1</code>, <code>matches_sezona1</code>) ostaju
+          netaknuti kao backup.
+        </p>
+
+        <button
+          onClick={migrateToTeamsStructure}
+          disabled={migrationStatus === 'running' || migrationStatus === 'done'}
+          className="btn btn-primary btn-lg"
+          style={{ marginBottom: 16 }}
+        >
+          {migrationStatus === 'running' ? '⏳ Migriram…' :
+           migrationStatus === 'done' ? '✅ Migracija završena' :
+           '📦 Pokreni migraciju'}
+        </button>
+
+        {migrationLog.length > 0 && (
+          <pre style={{
+            background: 'var(--surface-2, #111)',
+            border: '1px solid var(--border, #333)',
+            borderRadius: 8,
+            padding: 14,
+            fontSize: '0.82rem',
+            lineHeight: 1.6,
+            color: 'var(--text-2)',
+            whiteSpace: 'pre-wrap',
+            maxHeight: 280,
+            overflowY: 'auto'
+          }}>
+            {migrationLog.join('\n')}
+          </pre>
+        )}
+
+        {migratedTeamId && (
+          <div style={{
+            marginTop: 14,
+            padding: 14,
+            background: 'rgba(0, 245, 160, 0.08)',
+            border: '1px solid var(--accent, #00f5a0)',
+            borderRadius: 8,
+            color: 'var(--accent, #00f5a0)'
+          }}>
+            <strong>Novi Team ID:</strong> <code style={{ userSelect: 'all' }}>{migratedTeamId}</code>
+            <div style={{ marginTop: 8, fontSize: '0.85rem', color: 'var(--text-2)' }}>
+              Zapiši ovaj ID — trebat će nam za refaktor komponenti u sljedećem koraku.
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
