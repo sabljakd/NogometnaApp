@@ -11,7 +11,6 @@ import Leaderboard from './components/Leaderboard';
 import AdminStats from './components/AdminStats';
 import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
-import UsporedbaIgraca from './components/UsporedbaIgraca';
  
 import Home from "./components/Home";
 import './App.css';
@@ -88,7 +87,6 @@ const App = () => {
                 {user.isAdmin && <Link to="/schedule" onClick={closeMenu}>Raspored</Link>}
                 <Link to="/profile" onClick={closeMenu}>Profil</Link>
                 <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
-                <Link to="/usporedba" onClick={closeMenu}>Usporedba</Link>
                 <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
                 {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
                 <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
@@ -103,7 +101,6 @@ const App = () => {
                 <Route path="/profile/:email" component={Profile} />
                 <Route path="/match/:id" component={() => <MatchDetails user={user} />} />
                 <Route path="/leaderboard" component={Leaderboard} />
-                <Route path="/usporedba" component={UsporedbaIgraca} />
                 <Route path="/division" component={DivisionGenerator} />
                 {user.isAdmin && <Route path="/admin-stats" component={() => <AdminStats user={user} />} />}
                 <Redirect to="/" />
