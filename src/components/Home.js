@@ -85,7 +85,7 @@ const Home = () => {
   };
  
   // Pronađi nadolazeću i posljednju odigranu utakmicu
-const matchInfo = useMemo(() => {
+const { nextMatch } = useMemo(() => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -93,13 +93,8 @@ const matchInfo = useMemo(() => {
     .filter(m => m.date && new Date(m.date) >= today)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-  const played = matches
-    .filter(m => m.date && new Date(m.date) < today)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
-
   return {
     nextMatch: upcoming[0] || null,
-    lastPlayed: played[0] || null,
   };
 }, [matches]);
  
