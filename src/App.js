@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Switch, Redirect, Link, useHistory } from 'react-router-dom';
 import { auth, db, signOut } from './firebase';
@@ -13,19 +12,19 @@ import AdminStats from './components/AdminStats';
 import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import UsporedbaIgraca from './components/UsporedbaIgraca';
-
+ 
 import Home from "./components/Home";
 import './App.css';
-
+ 
 const App = () => {
   const [user, setUser] = useState(null);
   const history = useHistory();
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-
+ 
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const closeMenu = () => setMenuOpen(false);
-
+ 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       if (authUser) {
@@ -33,7 +32,7 @@ const App = () => {
           try {
             const userRef = doc(db, "users", authUser.uid);
             const userSnap = await getDoc(userRef);
-
+ 
             if (userSnap.exists()) {
               setUser({
                 uid: authUser.uid,
@@ -58,10 +57,10 @@ const App = () => {
       }
       setLoading(false);
     });
-
+ 
     return () => unsubscribe();
   }, []);
-
+ 
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -71,11 +70,11 @@ const App = () => {
       console.error("❌ Greška pri odjavi:", error);
     }
   };
-
+ 
   if (loading) {
-    return <p>Učitavanje...</p>;
+    return <div className="loading-screen">Učitavanje…</div>;
   }
-
+ 
   return (
     <Router>
       <div>
@@ -89,13 +88,13 @@ const App = () => {
                 {user.isAdmin && <Link to="/schedule" onClick={closeMenu}>Raspored</Link>}
                 <Link to="/profile" onClick={closeMenu}>Profil</Link>
                 <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
-                <Link to="/usporedba" onClick={closeMenu}>Usporedba Igrača</Link>
+                <Link to="/usporedba" onClick={closeMenu}>Usporedba</Link>
                 <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
-                {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin Panel</Link>}
+                {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
                 <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
               </div>
             </nav>
-
+ 
             <div className="container">
               <Switch>
                 <Route path="/" exact component={Home} />
@@ -127,5 +126,5 @@ const App = () => {
     </Router>
   );
 };
-
+ 
 export default App;
