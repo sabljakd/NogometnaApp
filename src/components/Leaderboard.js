@@ -1,9 +1,11 @@
-// ✅ Leaderboard.js (IZMIJENJENO)
+// ✅ Leaderboard.js — čita iz teams/{teamId}/players i teams/{teamId}/matches
 import React, { useState, useEffect, useCallback } from 'react';
 import { db, collection, getDocs } from '../firebase';
+import { useTeam } from '../contexts/TeamContext';
 import '../App.css';
 
 const Leaderboard = () => {
+  const { teamId, teamData, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [sortedPlayers, setSortedPlayers] = useState([]);
   const [sortType, setSortType] = useState('mvpPoints');
@@ -11,10 +13,12 @@ const Leaderboard = () => {
   const [mvp, setMvp] = useState(null);
 
   useEffect(() => {
+    if (!teamId) return;
+
     const applyFilter = async () => {
       try {
-        const playersSnapshot = await getDocs(collection(db, "players"));
-        const matchesSnapshot = await getDocs(collection(db, "matches"));
+        const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
+        const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
 
         const playersData = playersSnapshot.docs.map(doc => ({
           id: doc.id,
@@ -25,8 +29,6 @@ const Leaderboard = () => {
 
         const filteredMatches = matchesData.filter(match =>
           dayFilter === "sve" ? true : match.day === dayFilter
-
-          
         );
 
         const updatedPlayers = calculateStats(playersData, filteredMatches);
@@ -37,7 +39,7 @@ const Leaderboard = () => {
     };
 
     applyFilter();
-  }, [dayFilter]);
+  }, [dayFilter, teamId]);
 
   const getTopMVPs = (playersList) => {
     return [...playersList]
@@ -141,10 +143,17 @@ const Leaderboard = () => {
 
   
 
+  if (teamLoading) {
+    return <div className="loading-screen">Učitavanje tima…</div>;
+  }
+
   return (
     <div className="leaderboard-container">
       <div className="section-header">
-        <h2><span role="img" aria-label="trophy">🏆</span> Rang-lista igrača</h2>
+        <h2>
+          <span role="img" aria-label="trophy">🏆</span> Rang-lista igrača
+          {teamData?.name && <span style={{ color: 'var(--text-3)', fontWeight: 400, marginLeft: 10, fontSize: '0.85em' }}>· {teamData.name}</span>}
+        </h2>
       </div>
 
       <div className="sort-buttons">
@@ -162,7 +171,7 @@ const Leaderboard = () => {
 
       {mvp && (
         <div className="mvp-box">
-          <h3>MVP sezone: {mvp.name} · {(
+          <h3>🥇 MVP sezone: {mvp.name} · {(
             (mvp.goals || 0) * 1 +
             (mvp.assists || 0) * 0.5 +
             (mvp.wins || 0) * 3 +
