@@ -1,19 +1,19 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { db, collection, getDocs } from "../firebase";
 import { useHistory } from "react-router-dom";
-
+import '../App.css';
+ 
 /* eslint-disable jsx-a11y/accessible-emoji */
-
+ 
 const Home = () => {
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
   const [playersSeason1, setPlayersSeason1] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [randomGif, setRandomGif] = useState("");
-
+ 
   const history = useHistory();
-
+ 
   useEffect(() => {
     const fetchMatches = async () => {
       try {
@@ -22,14 +22,14 @@ const Home = () => {
           id: doc.id,
           ...doc.data(),
         }));
-
+ 
         matchList.sort((a, b) => new Date(b.date) - new Date(a.date));
         setMatches(matchList);
       } catch (error) {
         console.error("❌ Greška pri dohvaćanju utakmica:", error);
       }
     };
-
+ 
     const fetchPlayers = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "players"));
@@ -42,7 +42,7 @@ const Home = () => {
         console.error("❌ Greška pri dohvaćanju igrača:", error);
       }
     };
-
+ 
     const fetchSeason1Players = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "players_sezona1"));
@@ -52,12 +52,12 @@ const Home = () => {
         console.error("❌ Greška pri dohvaćanju arhive igrača:", error);
       }
     };
-
+ 
     fetchMatches();
     fetchPlayers();
     fetchSeason1Players();
   }, []);
-
+ 
   const getRandomFootballMeme = () => {
     const memes = [
       "https://media1.giphy.com/media/kxUhZ0TY46X1Dk48ru/giphy.gif",
@@ -67,200 +67,202 @@ const Home = () => {
     ];
     return memes[Math.floor(Math.random() * memes.length)];
   };
-
+ 
   const handlePlayerClick = (player) => {
     setSelectedPlayer(player);
     setRandomGif(getRandomFootballMeme());
   };
-
+ 
   const scrollToArchive = () => {
     const archiveSection = document.getElementById('archive');
-    if (archiveSection) {
-      archiveSection.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (archiveSection) archiveSection.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const styles = {
-    container: {
-      maxWidth: "1000px",
-      margin: "auto",
-      padding: "20px",
-    },
-    matchGrid: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-      gap: "10px",
-    },
-    matchCard: {
-      background: "white",
-      padding: "10px",
-      borderRadius: "8px",
-      boxShadow: "0px 0px 5px rgba(0, 0, 0, 0.1)",
-      textAlign: "center",
-      cursor: "pointer",
-      fontSize: "14px",
-    },
-    playerGrid: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-      gap: "8px",
-    },
-    playerCard: {
-      background: "white",
-      padding: "8px",
-      borderRadius: "8px",
-      boxShadow: "0px 0px 5px rgba(0, 0, 0, 0.1)",
-      textAlign: "center",
-      cursor: "pointer",
-      fontSize: "12px",
-    },
-    statsGrid: {
-      display: "flex",
-      justifyContent: "center",
-      gap: "10px",
-    },
-    statCard: {
-      background: "white",
-      padding: "12px",
-      borderRadius: "8px",
-      boxShadow: "0px 0px 5px rgba(0, 0, 0, 0.1)",
-      textAlign: "center",
-      flex: 1,
-      minWidth: "100px",
-    },
-    memeContainer: {
-      textAlign: "center",
-      marginTop: "10px",
-    },
-    memeImage: {
-      maxWidth: "100%",
-      height: "auto",
-      borderRadius: "8px",
-    },
-    archiveButton: {
-      marginTop: "20px",
-      padding: "10px 20px",
-      backgroundColor: "#007bff",
-      color: "white",
-      border: "none",
-      borderRadius: "8px",
-      cursor: "pointer",
-      fontWeight: "bold",
-      fontSize: "16px",
-    },
-    leaderboardTable: {
-      width: "100%",
-      minWidth: "1200px",
-      overflowX: "auto",
-      marginTop: "30px",
-      borderCollapse: "collapse",
-    },
-    leaderboardContainer: {
-      overflowX: "auto",
-    },
+ 
+  // Dohvati inicijale za avatar
+  const initials = (name) => {
+    if (!name) return "?";
+    return name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   };
-
+ 
+  // Pronađi nadolazeću i posljednju odigranu utakmicu
+  const { nextMatch, lastPlayed } = useMemo(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const upcoming = matches
+      .filter(m => m.date && new Date(m.date) >= today)
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const played = matches
+      .filter(m => m.date && new Date(m.date) < today)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    return { nextMatch: upcoming[0] || null, lastPlayed: played[0] || null };
+  }, [matches]);
+ 
+  const isPast = (m) => m && m.date && new Date(m.date) < new Date(new Date().setHours(0, 0, 0, 0));
+  const hasScore = (m) => m && (m.scoreA !== undefined || m.scoreB !== undefined);
+ 
   return (
-    <div style={styles.container}>
-      <h2>🏟 Dobrodošli na Nogometnu Aplikaciju</h2>
-      <button style={styles.archiveButton} onClick={scrollToArchive}>
-        📚 Pogledaj Arhivu Sezona
-      </button>
-
-      <h2>📅 Nadolazeće i Odigrane Utakmice</h2>
-      <div style={styles.matchGrid}>
+    <div>
+      {/* HERO */}
+      <section className="hero">
+        <span className="hero-eyebrow">Nogometni Termini · Sezona 2</span>
+        <h1 className="hero-title">Dobrodošao natrag. Spreman za novi gol?</h1>
+        <p className="hero-subtitle">
+          Prati termine, statistiku i MVP rang-listu. Analiziraj utakmice, usporedi igrače i planiraj nove sastave — sve na jednom mjestu.
+        </p>
+        <div className="hero-actions">
+          <button className="btn btn-primary" onClick={scrollToArchive}>
+            Pogledaj arhivu sezone
+          </button>
+          {nextMatch && (
+            <button className="btn btn-secondary" onClick={() => history.push(`/match/${nextMatch.id}`)}>
+              Sljedeća utakmica: {nextMatch.date}
+            </button>
+          )}
+        </div>
+      </section>
+ 
+      {/* MATCHES */}
+      <div className="section-header">
+        <h2>Nadolazeće i odigrane utakmice</h2>
+        <span className="section-badge">{matches.length} ukupno</span>
+      </div>
+ 
+      <div className="match-grid">
         {matches.length > 0 ? (
-          matches.map((match) => (
-            <div
-              key={match.id}
-              style={styles.matchCard}
-              onClick={() => history.push(`/match/${match.id}`)}
-            >
-              <p><strong>{match.date} - {match.time}</strong></p>
-              <p>{match.teamA?.join(", ")} 🆚 {match.teamB?.join(", ")}</p>
-              <p>📍 {match.location}</p>
-              <p>⚽ {match.scoreA} - {match.scoreB}</p>
-            </div>
-          ))
+          matches.map((match) => {
+            const past = isPast(match);
+            const withScore = hasScore(match);
+            const sA = Number(match.scoreA) || 0;
+            const sB = Number(match.scoreB) || 0;
+            let scoreClass = '';
+            if (withScore && past) scoreClass = sA > sB ? 'win-left' : sB > sA ? 'win-right' : '';
+            return (
+              <article
+                key={match.id}
+                className="match-card"
+                onClick={() => history.push(`/match/${match.id}`)}
+              >
+                <span className={`match-status ${past && withScore ? 'status-final' : 'status-upcoming'}`}>
+                  {past && withScore ? 'Završeno' : 'Uskoro'}
+                </span>
+                <div className="match-meta">
+                  <span className="match-date">{match.date} · {match.time || "—"}</span>
+                  <span className="match-venue">📍 {match.location || "—"}</span>
+                </div>
+                <div className="match-teams">
+                  <div className="match-team">
+                    <span className="team-label">Tim A</span>
+                    <span className="team-players">
+                      {match.teamA?.length ? match.teamA.join(", ") : "Još nije određen"}
+                    </span>
+                  </div>
+                  <div className={`match-score ${scoreClass}`}>
+                    <span className="score-a">{match.scoreA ?? "–"}</span>
+                    <span className="divider">:</span>
+                    <span className="score-b">{match.scoreB ?? "–"}</span>
+                  </div>
+                  <div className="match-team team-right">
+                    <span className="team-label">Tim B</span>
+                    <span className="team-players">
+                      {match.teamB?.length ? match.teamB.join(", ") : "Još nije određen"}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })
         ) : (
-          <p>Nema dostupnih utakmica.</p>
+          <div className="empty-state">Nema dostupnih utakmica.</div>
         )}
       </div>
-
-      <h2>👥 Lista Igrača</h2>
-      <div style={styles.playerGrid}>
+ 
+      {/* PLAYERS */}
+      <div className="section-header">
+        <h2>Lista igrača</h2>
+        <span className="section-badge">{players.length} aktivnih</span>
+      </div>
+      <div className="player-grid">
         {players.length > 0 ? (
           players.map((player) => (
             <div
               key={player.id}
-              style={styles.playerCard}
+              className={`player-card ${selectedPlayer?.id === player.id ? 'selected' : ''}`}
               onClick={() => handlePlayerClick(player)}
             >
-              <p>{player.name}</p>
+              <div className="player-avatar">{initials(player.name)}</div>
+              <span className="player-name">{player.name}</span>
             </div>
           ))
         ) : (
-          <p>Nema dostupnih igrača.</p>
+          <div className="empty-state">Nema dostupnih igrača.</div>
         )}
       </div>
-
+ 
+      {/* SELECTED PLAYER STATS */}
       {selectedPlayer && (
-        <div>
-          <h3>{selectedPlayer.name} - Statistika</h3>
-          <div style={styles.statsGrid}>
-            <div style={styles.statCard}>
-              <span>⚽</span>
+        <div style={{ marginTop: 24 }}>
+          <div className="section-header">
+            <h2>{selectedPlayer.name} · Statistika</h2>
+          </div>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <span role="img" aria-label="goal">⚽</span>
               <h3>{selectedPlayer.goals || 0}</h3>
               <p>Golovi</p>
             </div>
-            <div style={styles.statCard}>
-              <span>🎯</span>
+            <div className="stat-card">
+              <span role="img" aria-label="assist">🎯</span>
               <h3>{selectedPlayer.assists || 0}</h3>
               <p>Asistencije</p>
             </div>
-            <div style={styles.statCard}>
-              <span>🏆</span>
+            <div className="stat-card">
+              <span role="img" aria-label="games">🏆</span>
               <h3>{selectedPlayer.matchesPlayed || 0}</h3>
-              <p>Odigrane Utakmice</p>
+              <p>Odigrane utakmice</p>
             </div>
           </div>
-
-          <div style={styles.statsGrid}>
-            <div style={styles.statCard}>
-              <span>📊</span>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <span role="img" aria-label="avg-goals">📊</span>
               <h3>
                 {((selectedPlayer.goals || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}
               </h3>
-              <p>Prosjek golova po utakmici</p>
+              <p>Golovi / utakmica</p>
             </div>
-            <div style={styles.statCard}>
-              <span>📊</span>
+            <div className="stat-card">
+              <span role="img" aria-label="avg-assists">📊</span>
               <h3>
                 {((selectedPlayer.assists || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}
               </h3>
-              <p>Prosjek asistencija po utakmici</p>
+              <p>Asistencije / utakmica</p>
             </div>
           </div>
-
-          <div style={styles.memeContainer}>
-            <img src={randomGif} alt="Football Meme" style={styles.memeImage} />
-          </div>
+          {randomGif && (
+            <div className="meme-container">
+              <img src={randomGif} alt="Football Meme" className="meme-image" />
+            </div>
+          )}
         </div>
       )}
-
-      {/* 📚 Arhiva Sezona 1 */}
-      <div id="archive" style={{ marginTop: '60px' }}>
-        <h2>📚 Arhiva Sezona 1</h2>
-        <div style={styles.leaderboardContainer}>
-          <table style={styles.leaderboardTable}>
+ 
+      {/* ARCHIVE */}
+      <div id="archive" style={{ marginTop: 60 }}>
+        <div className="section-header">
+          <h2>Arhiva · Sezona 1</h2>
+          <span className="section-badge">{playersSeason1.length} igrača</span>
+        </div>
+        <div className="scroll-container">
+          <table className="leaderboard-table">
             <thead>
               <tr>
-                <th>#</th><th>Igrač</th><th>Golovi</th><th>Asistencije</th><th>Uspješnost x Bodovi</th><th>Uspješnost</th><th>Bodovi</th><th>Gol Razlika</th><th>Post. Golovi</th><th>Prim. Golovi</th><th>W</th><th>D</th><th>L</th><th>P</th>
+                <th>#</th><th>Igrač</th><th>Golovi</th><th>Asist.</th><th>U × B</th>
+                <th>Uspješ.</th><th>Bodovi</th><th>GR</th><th>Post.</th><th>Prim.</th>
+                <th>W</th><th>D</th><th>L</th><th>P</th>
               </tr>
             </thead>
             <tbody>
               {playersSeason1.length > 0 ? (
                 playersSeason1
+                  .slice()
                   .sort((a, b) => (b.points || 0) - (a.points || 0))
                   .map((player, index) => (
                     <tr key={player.id}>
@@ -290,7 +292,7 @@ const Home = () => {
     </div>
   );
 };
-
+ 
 /* eslint-enable jsx-a11y/accessible-emoji */
-
+ 
 export default Home;
