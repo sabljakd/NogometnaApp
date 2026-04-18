@@ -143,29 +143,31 @@ const Leaderboard = () => {
 
   return (
     <div className="leaderboard-container">
-      <h2><span role="img" aria-label="trophy">🏆</span> Rang Lista Igrača</h2>
-
-      <div className="sort-buttons">
-        <button onClick={() => setSortType('points')}>Sortiraj po Bodovima</button>
-        <button onClick={() => setSortType('successPoints')}>Sortiraj po Uspješnost x Bodovi</button>
-        <button onClick={() => setSortType('successRate')}>Sortiraj po Uspješnosti</button>
-        <button onClick={() => setSortType('goalDifference')}>Sortiraj po Gol Razlici</button>
+      <div className="section-header">
+        <h2><span role="img" aria-label="trophy">🏆</span> Rang-lista igrača</h2>
       </div>
 
       <div className="sort-buttons">
-        <button onClick={() => setDayFilter('sve')}>Sve</button>
-        <button onClick={() => setDayFilter('utorak')}>Utorak</button>
-        <button onClick={() => setDayFilter('petak')}>Petak</button>
+        <button className={sortType === 'points' ? 'active' : ''} onClick={() => setSortType('points')}>Bodovi</button>
+        <button className={sortType === 'successPoints' ? 'active' : ''} onClick={() => setSortType('successPoints')}>Uspješnost × Bodovi</button>
+        <button className={sortType === 'successRate' ? 'active' : ''} onClick={() => setSortType('successRate')}>Uspješnost</button>
+        <button className={sortType === 'goalDifference' ? 'active' : ''} onClick={() => setSortType('goalDifference')}>Gol razlika</button>
+      </div>
+
+      <div className="filter-bar">
+        <button className={dayFilter === 'sve' ? 'active' : ''} onClick={() => setDayFilter('sve')}>Sve</button>
+        <button className={dayFilter === 'utorak' ? 'active' : ''} onClick={() => setDayFilter('utorak')}>Utorak</button>
+        <button className={dayFilter === 'petak' ? 'active' : ''} onClick={() => setDayFilter('petak')}>Petak</button>
       </div>
 
       {mvp && (
         <div className="mvp-box">
-          <h3>MVP Sezone: {mvp.name} - {(
-            (mvp.goals || 0) * 1 + 
-            (mvp.assists || 0) * 0.5 + 
-            (mvp.wins || 0) * 3 + 
+          <h3>🥇 MVP sezone: {mvp.name} · {(
+            (mvp.goals || 0) * 1 +
+            (mvp.assists || 0) * 0.5 +
+            (mvp.wins || 0) * 3 +
             (mvp.goalDifference || 0) * 0.5
-          ).toFixed(1)} POINTS 🥇</h3>
+          ).toFixed(1)} bodova</h3>
         </div>
       )}
 
@@ -208,8 +210,9 @@ const Leaderboard = () => {
 
         {sortedPlayers.length > 0 && (
   <div className="mvp-table">
-    <h3><span role="img" aria-label="medal">🏅</span> Top MVP Igrači</h3>
-    <table className="leaderboard-table" style={{ maxWidth: "600px" }}>
+    <h3><span role="img" aria-label="medal">🏅</span> Top MVP igrači</h3>
+    <div className="scroll-container">
+    <table className="leaderboard-table">
       <thead>
         <tr>
           <th>#</th><th>Igrač</th><th>MVP Bodovi</th>
@@ -225,10 +228,11 @@ const Leaderboard = () => {
         ))}
       </tbody>
     </table>
+    </div>
   </div>
 )}
       </div>
-    
+
   );
 };
 
