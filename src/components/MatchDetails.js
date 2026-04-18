@@ -3,9 +3,9 @@ import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import '../App.css';
- 
+
 /* eslint-disable jsx-a11y/accessible-emoji */
- 
+
 const MatchDetails = ({ user }) => {
   const { id } = useParams();
   const history = useHistory();
@@ -17,7 +17,7 @@ const MatchDetails = ({ user }) => {
   const [scoreB, setScoreB] = useState(0);
   const [stats, setStats] = useState({});
   const [statsData, setStatsData] = useState([]);
- 
+
   useEffect(() => {
     const fetchMatch = async () => {
       try {
@@ -26,13 +26,13 @@ const MatchDetails = ({ user }) => {
         if (matchSnap.exists()) {
           const matchData = matchSnap.data();
           setMatch({ id: matchSnap.id, ...matchData });
- 
+
           setTeamA(matchData.teamA || []);
           setTeamB(matchData.teamB || []);
           setScoreA(matchData.scoreA || 0);
           setScoreB(matchData.scoreB || 0);
           setStats(matchData.stats || {});
- 
+
           if (matchData.stats) {
             const formattedStats = Object.keys(matchData.stats).map(player => ({
               name: player,
@@ -48,7 +48,7 @@ const MatchDetails = ({ user }) => {
         console.error("Greška pri dohvaćanju utakmice:", error);
       }
     };
- 
+
     const fetchPlayers = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "players"));
@@ -57,22 +57,22 @@ const MatchDetails = ({ user }) => {
         console.error("Greška pri dohvaćanju igrača:", error);
       }
     };
- 
+
     fetchMatch();
     fetchPlayers();
   }, [id, history]);
- 
+
   const handleAddToTeam = (team, playerId) => {
     const player = players.find(p => p.id === playerId);
     if (!player) return;
- 
+
     if (team === 'A' && !teamA.includes(player.name)) {
       setTeamA([...teamA, player.name]);
     } else if (team === 'B' && !teamB.includes(player.name)) {
       setTeamB([...teamB, player.name]);
     }
   };
- 
+
   const handleSaveMatch = async () => {
     try {
       const matchRef = doc(db, "matches", id);
@@ -83,43 +83,43 @@ const MatchDetails = ({ user }) => {
         scoreB: parseInt(scoreB),
         stats
       });
- 
+
       const playerSnapshot = await getDocs(collection(db, "players"));
- 
+
       for (const playerDoc of playerSnapshot.docs) {
         const playerRef = doc(db, "players", playerDoc.id);
         const playerData = playerDoc.data();
- 
+
         const playerName = playerData.name;
- 
+
         const isInTeamA = teamA.includes(playerName);
         const isInTeamB = teamB.includes(playerName);
- 
+
         if (isInTeamA || isInTeamB) {
           const goals = stats[playerName]?.goals || 0;
           const assists = stats[playerName]?.assists || 0;
           const currentMatchesPlayed = playerData.matchesPlayed || 0;
- 
+
           await updateDoc(playerRef, {
             matchesPlayed: currentMatchesPlayed + 1,
             goals: (playerData.goals || 0) + goals,
             assists: (playerData.assists || 0) + assists
           });
- 
+
           console.log(`✅ Ažurirano: ${playerName} - +1 utakmica`);
         }
       }
- 
+
       alert("Utakmica i statistika igrača su ažurirani!");
     } catch (error) {
       console.error("❌ Greška pri spremanju utakmice:", error);
     }
   };
- 
+
   if (!match) {
     return <div className="empty-state" style={{ margin: 40 }}>Učitavanje podataka…</div>;
   }
- 
+
   return (
     <div className="match-details">
       {/* HERO */}
@@ -149,7 +149,7 @@ const MatchDetails = ({ user }) => {
           </div>
         </div>
       </section>
- 
+
       {user && user.isAdmin && (
         <>
           <section className="match-section">
@@ -174,7 +174,7 @@ const MatchDetails = ({ user }) => {
                 </select>
               </div>
             </div>
- 
+
             <div className="team-columns">
               <div>
                 <label style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Tim A</label>
@@ -190,7 +190,7 @@ const MatchDetails = ({ user }) => {
               </div>
             </div>
           </section>
- 
+
           <section className="match-section">
             <h3>⚽ Rezultat</h3>
             <div className="score-row">
@@ -199,7 +199,7 @@ const MatchDetails = ({ user }) => {
               <input type="number" value={scoreB} onChange={(e) => setScoreB(parseInt(e.target.value))} />
             </div>
           </section>
- 
+
           <section className="match-section">
             <h3>Statistika igrača</h3>
             {[...teamA, ...teamB]
@@ -241,14 +241,14 @@ const MatchDetails = ({ user }) => {
                   </div>
                 </div>
               ))}
- 
+
             <button onClick={handleSaveMatch} className="btn btn-primary btn-lg" style={{ marginTop: 16 }}>
               💾 Spremi utakmicu
             </button>
           </section>
         </>
       )}
- 
+
       <section className="match-section">
         <h3>📊 Statistika utakmice</h3>
         {statsData.length > 0 ? (
@@ -269,7 +269,7 @@ const MatchDetails = ({ user }) => {
     </div>
   );
 };
- 
+
 /* eslint-enable jsx-a11y/accessible-emoji */
- 
+
 export default MatchDetails;
