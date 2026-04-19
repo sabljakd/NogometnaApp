@@ -11,6 +11,7 @@ import Leaderboard from './components/Leaderboard';
 import AdminStats from './components/AdminStats';
 import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
+import Landing from './components/Landing';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
@@ -91,6 +92,7 @@ const App = () => {
                 <Link to="/profile" onClick={closeMenu}>Profil</Link>
                 <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
                 <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
+                <Link to="/directory" onClick={closeMenu}>Timovi</Link>
                 {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
                 <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
               </div>
@@ -105,6 +107,7 @@ const App = () => {
                 <Route path="/match/:id" component={() => <MatchDetails user={user} />} />
                 <Route path="/leaderboard" component={Leaderboard} />
                 <Route path="/division" component={DivisionGenerator} />
+                <Route path="/directory" component={Landing} />
                 {user.isAdmin && <Route path="/admin-stats" component={() => <AdminStats user={user} />} />}
                 <Redirect to="/" />
               </Switch>
