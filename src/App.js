@@ -13,13 +13,17 @@ import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import CreateTeam from './components/CreateTeam';
+import TeamScope from './components/TeamScope';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
 import { APP_VERSION, APP_COMMIT } from './version';
 import './App.css';
 
-const App = () => {
+// ============================================================
+// AppBody — unutar Routera, koristi hooks koji ovise o Routeru.
+// ============================================================
+const AppBody = () => {
   const [user, setUser] = useState(null);
   const history = useHistory();
   const [loading, setLoading] = useState(true);
@@ -79,60 +83,120 @@ const App = () => {
   }
 
   return (
-    <TeamProvider>
-    <Router>
-      <div>
-        {user ? (
-          <>
-            <nav className="navbar">
-              <h1>Nogometni Termini</h1>
-              <div className="hamburger" onClick={toggleMenu}>☰</div>
-              <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
-                <Link to="/" onClick={closeMenu}>Početna</Link>
-                {user.isAdmin && <Link to="/schedule" onClick={closeMenu}>Raspored</Link>}
-                <Link to="/profile" onClick={closeMenu}>Profil</Link>
-                <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
-                <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
-                <Link to="/directory" onClick={closeMenu}>Timovi</Link>
-                {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
-                <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
-              </div>
-            </nav>
-
-            <div className="container">
-              <Switch>
-                <Route path="/" exact component={Home} />
-                <Route path="/schedule" component={() => user.isAdmin ? <Schedule user={user} /> : <Redirect to="/" />} />
-                <Route path="/profile" component={() => <Profile user={user} />} />
-                <Route path="/profile/:email" component={Profile} />
-                <Route path="/match/:id" component={() => <MatchDetails user={user} />} />
-                <Route path="/leaderboard" component={Leaderboard} />
-                <Route path="/division" component={DivisionGenerator} />
-                <Route path="/directory" component={Landing} />
-                <Route path="/create-team" component={() => <CreateTeam user={user} />} />
-                {user.isAdmin && <Route path="/admin-stats" component={() => <AdminStats user={user} />} />}
-                <Redirect to="/" />
-              </Switch>
+    <div>
+      {user ? (
+        <>
+          <nav className="navbar">
+            <h1>Nogometni Termini</h1>
+            <div className="hamburger" onClick={toggleMenu}>☰</div>
+            <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
+              <Link to="/" onClick={closeMenu}>Početna</Link>
+              {user.isAdmin && <Link to="/schedule" onClick={closeMenu}>Raspored</Link>}
+              <Link to="/profile" onClick={closeMenu}>Profil</Link>
+              <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
+              <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
+              <Link to="/directory" onClick={closeMenu}>Timovi</Link>
+              {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
+              <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
             </div>
-          </>
-        ) : (
-          <div className="auth-container">
+          </nav>
+
+          <div className="container">
             <Switch>
-              <Route path="/login" component={() => <Login setUser={setUser} />} />
-              <Route path="/register" component={() => <Register setUser={setUser} />} />
-              <Redirect to="/login" />
+              {/* Javne stranice */}
+              <Route path="/directory" component={Landing} />
+              <Route path="/create-team" component={() => <CreateTeam user={user} />} />
+
+              {/* Team-scoped rute (/t/:slug/...) — koriste TeamScope guard */}
+              <Route
+                path="/t/:slug/match/:id"
+                component={() => (
+                  <TeamScope><MatchDetails user={user} /></TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug/profile/:email"
+                component={() => (
+                  <TeamScope><Profile user={user} /></TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug/profile"
+                component={() => (
+                  <TeamScope><Profile user={user} /></TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug/leaderboard"
+                component={() => (
+                  <TeamScope><Leaderboard /></TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug/division"
+                component={() => (
+                  <TeamScope><DivisionGenerator /></TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug/schedule"
+                component={() => (
+                  <TeamScope>
+                    {user.isAdmin ? <Schedule user={user} /> : <Redirect to="/directory" />}
+                  </TeamScope>
+                )}
+              />
+              <Route
+                path="/t/:slug"
+                exact
+                component={() => (
+                  <TeamScope><Home /></TeamScope>
+                )}
+              />
+
+              {/* Legacy Infobip rute — default slug (TeamContext uzima "infobip") */}
+              <Route path="/" exact component={Home} />
+              <Route path="/schedule" component={() => user.isAdmin ? <Schedule user={user} /> : <Redirect to="/" />} />
+              <Route path="/profile" component={() => <Profile user={user} />} />
+              <Route path="/profile/:email" component={Profile} />
+              <Route path="/match/:id" component={() => <MatchDetails user={user} />} />
+              <Route path="/leaderboard" component={Leaderboard} />
+              <Route path="/division" component={DivisionGenerator} />
+              {user.isAdmin && <Route path="/admin-stats" component={() => <AdminStats user={user} />} />}
+              <Redirect to="/" />
             </Switch>
-            <p>
-              Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
-            </p>
           </div>
-        )}
-        <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
-          v{APP_VERSION} · {APP_COMMIT}
+        </>
+      ) : (
+        <div className="auth-container">
+          <Switch>
+            <Route path="/login" component={() => <Login setUser={setUser} />} />
+            <Route path="/register" component={() => <Register setUser={setUser} />} />
+            <Redirect to="/login" />
+          </Switch>
+          <p>
+            Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
+          </p>
         </div>
+      )}
+      <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
+        v{APP_VERSION} · {APP_COMMIT}
       </div>
+    </div>
+  );
+};
+
+// ============================================================
+// App — root komponenta. Router mora biti IZNAD TeamProvider
+// jer TeamProvider koristi useLocation.
+// ============================================================
+const App = () => {
+  return (
+    <Router>
+      <TeamProvider>
+        <AppBody />
+      </TeamProvider>
     </Router>
-    </TeamProvider>
   );
 };
 
