@@ -55,6 +55,11 @@ const Landing = () => {
         <p className="landing-subtitle">
           Pregledaj rezultate, raspored i statistike timova iz cijele mreže.
         </p>
+        <div className="landing-hero-cta">
+          <Link to="/create-team" className="btn btn-primary btn-lg">
+            + Kreiraj svoj tim
+          </Link>
+        </div>
       </section>
 
       <section className="landing-section">
