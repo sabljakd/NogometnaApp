@@ -1,0 +1,230 @@
+// ============================================================
+// CreateTeam — forma za kreiranje novog tima.
+// Logirani user može napraviti vlastiti tim koji se pojavi u
+// javnom direktoriju (ako je visibility = public).
+//
+// Team dokument sadrži: name, slug, visibility, ownerUid, createdAt.
+// Slug mora biti unikatan preko cijele baze.
+// ============================================================
+
+import React, { useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import {
+  db,
+  collection,
+  addDoc,
+  query,
+  where,
+  getDocs,
+  serverTimestamp,
+} from '../firebase';
+import '../App.css';
+
+const slugify = (text) => {
+  if (!text) return '';
+  return text
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // ukloni akcente
+    .replace(/đ/g, 'd')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 30);
+};
+
+const CreateTeam = ({ user }) => {
+  const history = useHistory();
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [visibility, setVisibility] = useState('public');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleNameChange = (e) => {
+    const val = e.target.value;
+    setName(val);
+    if (!slugManuallyEdited) {
+      setSlug(slugify(val));
+    }
+  };
+
+  const handleSlugChange = (e) => {
+    setSlug(slugify(e.target.value));
+    setSlugManuallyEdited(true);
+  };
+
+  const validate = () => {
+    if (!user) return 'Morate biti prijavljeni za kreiranje tima.';
+    if (!name.trim()) return 'Naziv tima je obavezan.';
+    if (name.trim().length < 2) return 'Naziv tima mora imati bar 2 znaka.';
+    if (name.trim().length > 40) return 'Naziv tima može imati najviše 40 znakova.';
+    if (!slug) return 'Slug je obavezan.';
+    if (slug.length < 2) return 'Slug mora imati bar 2 znaka.';
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(slug))
+      return 'Slug smije sadržavati samo mala slova, brojke i crtice.';
+    return null;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      // Provjeri da slug nije zauzet
+      const existingQ = query(
+        collection(db, 'teams'),
+        where('slug', '==', slug)
+      );
+      const existingSnap = await getDocs(existingQ);
+      if (!existingSnap.empty) {
+        setError(`Slug "${slug}" je već zauzet. Odaberi drugi.`);
+        setSubmitting(false);
+        return;
+      }
+
+      // Kreiraj team dokument
+      await addDoc(collection(db, 'teams'), {
+        name: name.trim(),
+        slug,
+        visibility,
+        ownerUid: user.uid,
+        ownerEmail: user.email,
+        createdAt: serverTimestamp(),
+      });
+
+      history.push('/directory');
+    } catch (err) {
+      console.error('❌ Greška pri kreiranju tima:', err);
+      setError(err.message || 'Greška pri kreiranju tima.');
+      setSubmitting(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="empty-state" style={{ margin: 40 }}>
+        ⚠ Morate biti prijavljeni za kreiranje tima.
+      </div>
+    );
+  }
+
+  return (
+    <div className="create-team-page">
+      <section className="create-team-hero">
+        <h1>Kreiraj svoj tim</h1>
+        <p>
+          Postavi ime, URL i vidljivost tima. Nakon kreiranja ti postaješ
+          vlasnik i možeš dodavati igrače.
+        </p>
+      </section>
+
+      <form onSubmit={handleSubmit} className="create-team-form">
+        <div className="form-field">
+          <label htmlFor="team-name">Naziv tima</label>
+          <input
+            id="team-name"
+            type="text"
+            value={name}
+            onChange={handleNameChange}
+            placeholder="npr. Zagreb Zmajevi"
+            maxLength={40}
+            autoFocus
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="team-slug">
+            URL tima <span className="form-hint">(slug)</span>
+          </label>
+          <div className="slug-input-wrapper">
+            <span className="slug-prefix">/t/</span>
+            <input
+              id="team-slug"
+              type="text"
+              value={slug}
+              onChange={handleSlugChange}
+              placeholder="zagreb-zmajevi"
+              maxLength={30}
+            />
+          </div>
+          <span className="form-hint-below">
+            Samo mala slova, brojke i crtice. Ovo će biti u adresi tima.
+          </span>
+        </div>
+
+        <div className="form-field">
+          <label>Vidljivost</label>
+          <div className="visibility-toggle">
+            <label
+              className={`visibility-option ${
+                visibility === 'public' ? 'selected' : ''
+              }`}
+            >
+              <input
+                type="radio"
+                name="visibility"
+                value="public"
+                checked={visibility === 'public'}
+                onChange={() => setVisibility('public')}
+              />
+              <span className="visibility-title">🌍 Javno</span>
+              <span className="visibility-desc">
+                Tim se pojavljuje u direktoriju i svatko može vidjeti statistiku.
+              </span>
+            </label>
+            <label
+              className={`visibility-option ${
+                visibility === 'private' ? 'selected' : ''
+              }`}
+            >
+              <input
+                type="radio"
+                name="visibility"
+                value="private"
+                checked={visibility === 'private'}
+                onChange={() => setVisibility('private')}
+              />
+              <span className="visibility-title">🔒 Privatno</span>
+              <span className="visibility-desc">
+                Tim je skriven iz direktorija. (Password zaštita uskoro.)
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {error && <div className="form-error">⚠ {error}</div>}
+
+        <div className="form-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => history.push('/directory')}
+            disabled={submitting}
+          >
+            Odustani
+          </button>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={submitting}
+          >
+            {submitting ? 'Kreiranje…' : 'Kreiraj tim'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default CreateTeam;
