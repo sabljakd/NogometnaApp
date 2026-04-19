@@ -46,7 +46,7 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
   return (
     <div className="settings-page">
       <div className="section-header">
-        <h2>🔐 Tim je zaključan</h2>
+        <h2><span role="img" aria-label="games">🔐</span> Tim je zaključan</h2>
         <span className="section-badge">{teamName || slug}</span>
       </div>
 
