@@ -6,7 +6,7 @@
 // tim i dalje radi na starim rutama /, /schedule, /leaderboard...).
 //
 // Lookup: teams kolekcija → query where slug == value → uzmi prvi
-// dokument. Auto-bootstrapa nedostajuća metadata polja.
+// dokument. Auto-bootstrapa nedostajuća metadata polja..
 //
 // MORA biti unutar <Router> jer koristi useLocation.
 // ============================================================
