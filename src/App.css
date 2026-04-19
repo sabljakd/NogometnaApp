@@ -2125,3 +2125,108 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
     justify-content: flex-end;
   }
 }
+
+/* ==========================================================
+   Schedule quick-add (inline forma na vrhu rasporeda)
+   ========================================================== */
+.schedule-quick-add {
+  margin: 4px 0 20px;
+}
+
+.schedule-quick-add-trigger {
+  width: 100%;
+  justify-content: center;
+}
+
+.schedule-quick-add-form {
+  background: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.schedule-quick-add-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.schedule-quick-add-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-1);
+}
+
+.schedule-quick-add-close {
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.schedule-quick-add-close:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.schedule-quick-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 12px;
+}
+
+.schedule-quick-add-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-3);
+}
+
+.schedule-quick-add-grid label > span {
+  font-weight: 500;
+}
+
+.schedule-quick-add-grid input {
+  padding: 11px 12px;
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  border-radius: 10px;
+  color: var(--text-1);
+  font-size: 0.95rem;
+  transition: border-color 0.15s;
+}
+
+.schedule-quick-add-grid input:focus {
+  outline: none;
+  border-color: var(--accent, #00f5a0);
+}
+
+.schedule-quick-add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .schedule-quick-add-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .schedule-quick-add-location {
+    grid-column: 1 / -1;
+  }
+  .schedule-quick-add-actions {
+    flex-direction: column-reverse;
+  }
+  .schedule-quick-add-actions .btn {
+    width: 100%;
+  }
+}
