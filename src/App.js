@@ -14,26 +14,33 @@ import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import CreateTeam from './components/CreateTeam';
 import TeamScope from './components/TeamScope';
+import OwnerOnly from './components/OwnerOnly';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
 import { useTeamPath } from './hooks/useTeamPath';
+import { useIsTeamOwner } from './hooks/useIsTeamOwner';
 import { APP_VERSION, APP_COMMIT } from './version';
 import './App.css';
 
 // ============================================================
 // NavBar — koristi useTeamPath da prilagodi linkove trenutnom timu.
+// "Raspored" link je team-scoped: vidljiv samo ako je user owner
+// TRENUTNOG tima (ne globalno). "Admin" link ostaje cross-team
+// super-admin (user.isAdmin).
+//
 // Mora biti ispod TeamProvider-a i Router-a.
 // ============================================================
 const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
   const tp = useTeamPath();
+  const isTeamOwner = useIsTeamOwner(user);
   return (
     <nav className="navbar">
       <h1>Nogometni Termini</h1>
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
         <Link to={tp('/')} onClick={closeMenu}>Početna</Link>
-        {user.isAdmin && <Link to={tp('/schedule')} onClick={closeMenu}>Raspored</Link>}
+        {isTeamOwner && <Link to={tp('/schedule')} onClick={closeMenu}>Raspored</Link>}
         <Link to={tp('/profile')} onClick={closeMenu}>Profil</Link>
         <Link to={tp('/leaderboard')} onClick={closeMenu}>Rang Lista</Link>
         <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>
@@ -162,7 +169,9 @@ const AppBody = () => {
                 path="/t/:slug/schedule"
                 component={() => (
                   <TeamScope>
-                    {user.isAdmin ? <Schedule user={user} /> : <Redirect to="/directory" />}
+                    <OwnerOnly user={user}>
+                      <Schedule user={user} />
+                    </OwnerOnly>
                   </TeamScope>
                 )}
               />
@@ -176,7 +185,9 @@ const AppBody = () => {
 
               {/* Legacy Infobip rute — default slug (TeamContext uzima "infobip") */}
               <Route path="/" exact component={Home} />
-              <Route path="/schedule" component={() => user.isAdmin ? <Schedule user={user} /> : <Redirect to="/" />} />
+              <Route path="/schedule" component={() => (
+                <OwnerOnly user={user} redirectTo="/"><Schedule user={user} /></OwnerOnly>
+              )} />
               <Route path="/profile" component={() => <Profile user={user} />} />
               <Route path="/profile/:email" component={Profile} />
               <Route path="/match/:id" component={() => <MatchDetails user={user} />} />
