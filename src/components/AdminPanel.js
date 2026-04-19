@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp } from '../firebase';
+import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp, onSnapshot } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import '../App.css';
@@ -18,6 +18,12 @@ const AdminPanel = ({ user }) => {
   const [time, setTime] = useState('');
   const [location, setLocation] = useState('');
 
+  // PlayerManager state
+  const [newPlayerName, setNewPlayerName] = useState('');
+  const [addingPlayer, setAddingPlayer] = useState(false);
+  const [editingPlayerId, setEditingPlayerId] = useState(null);
+  const [editingPlayerName, setEditingPlayerName] = useState('');
+
   // Migracija na teams strukturu
   const [migrationStatus, setMigrationStatus] = useState('idle'); // idle | running | done | error
   const [migrationLog, setMigrationLog] = useState([]);
@@ -25,17 +31,18 @@ const AdminPanel = ({ user }) => {
 
   useEffect(() => {
     if (!teamId) return;
-    const fetchPlayers = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
-        const playersList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const unsubscribe = onSnapshot(
+      collection(db, "teams", teamId, "players"),
+      (snapshot) => {
+        const playersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         setPlayers(playersList);
-      } catch (error) {
+      },
+      (error) => {
         console.error("Greška pri dohvaćanju igrača:", error);
       }
-    };
+    );
 
-    fetchPlayers();
+    return () => unsubscribe();
   }, [teamId]);
 
   if (teamLoading) {
@@ -45,6 +52,127 @@ const AdminPanel = ({ user }) => {
   if (!isTeamOwner) {
     return <p>Nemate ovlasti za pristup ovoj stranici.</p>;
   }
+
+  // =============================================================
+  // PLAYER MANAGEMENT — dodavanje, preimenovanje, brisanje.
+  // Novi model: igrači postoje samo kao stringovi u timu (bez
+  // registracije). Dokumenti se kreiraju u teams/{teamId}/players
+  // sa početnim 0-vrijednostima statistike.
+  // =============================================================
+  const handleAddPlayer = async (e) => {
+    e.preventDefault();
+    if (!teamId) return;
+    const name = newPlayerName.trim();
+    if (!name) return;
+
+    // Spriječi duplikate unutar istog tima.
+    if (players.some(p => (p.name || '').trim().toLowerCase() === name.toLowerCase())) {
+      alert("Igrač s tim imenom već postoji.");
+      return;
+    }
+
+    setAddingPlayer(true);
+    try {
+      await addDoc(collection(db, "teams", teamId, "players"), {
+        name,
+        goals: 0,
+        assists: 0,
+        matchesPlayed: 0,
+        stats: {},
+        createdAt: serverTimestamp(),
+      });
+      setNewPlayerName('');
+    } catch (error) {
+      console.error("Greška pri dodavanju igrača:", error);
+      alert("❌ Greška pri dodavanju igrača.");
+    } finally {
+      setAddingPlayer(false);
+    }
+  };
+
+  const handleStartEditPlayer = (player) => {
+    setEditingPlayerId(player.id);
+    setEditingPlayerName(player.name || '');
+  };
+
+  const handleCancelEditPlayer = () => {
+    setEditingPlayerId(null);
+    setEditingPlayerName('');
+  };
+
+  const handleSavePlayerName = async () => {
+    if (!teamId || !editingPlayerId) return;
+    const name = editingPlayerName.trim();
+    if (!name) return;
+
+    // Sačuvaj staro ime PRIJE updatea, da možemo propagirati promjenu.
+    const oldPlayer = players.find(p => p.id === editingPlayerId);
+    const oldName = oldPlayer?.name;
+
+    // Spriječi duplikate (osim samog sebe).
+    if (players.some(p => p.id !== editingPlayerId && (p.name || '').trim().toLowerCase() === name.toLowerCase())) {
+      alert("Drugi igrač već ima to ime.");
+      return;
+    }
+
+    try {
+      const playerRef = doc(db, "teams", teamId, "players", editingPlayerId);
+      await updateDoc(playerRef, { name });
+
+      // Ako je ime doista promijenjeno, propagiraj ga kroz utakmice
+      // (teamA, teamB, stats[ime]) da statistika i povijest ostanu konzistentni.
+      if (oldName && oldName !== name) {
+        const matchesSnap = await getDocs(collection(db, "teams", teamId, "matches"));
+        for (const m of matchesSnap.docs) {
+          const data = m.data();
+          const patch = {};
+          let touched = false;
+
+          if (Array.isArray(data.teamA) && data.teamA.includes(oldName)) {
+            patch.teamA = data.teamA.map(n => n === oldName ? name : n);
+            touched = true;
+          }
+          if (Array.isArray(data.teamB) && data.teamB.includes(oldName)) {
+            patch.teamB = data.teamB.map(n => n === oldName ? name : n);
+            touched = true;
+          }
+          if (data.stats && Object.prototype.hasOwnProperty.call(data.stats, oldName)) {
+            const newStats = { ...data.stats };
+            newStats[name] = newStats[oldName];
+            delete newStats[oldName];
+            patch.stats = newStats;
+            touched = true;
+          }
+
+          if (touched) {
+            await updateDoc(doc(db, "teams", teamId, "matches", m.id), patch);
+          }
+        }
+      }
+
+      setEditingPlayerId(null);
+      setEditingPlayerName('');
+    } catch (error) {
+      console.error("Greška pri preimenovanju igrača:", error);
+      alert("❌ Greška pri spremanju imena.");
+    }
+  };
+
+  const handleDeletePlayer = async (player) => {
+    if (!teamId) return;
+    const confirmMsg =
+      `Obrisati igrača "${player.name}"?\n\n` +
+      "Ovo briše samo zapis igrača — postojeće utakmice u kojima je sudjelovao ostaju netaknute " +
+      "(ime se i dalje prikazuje u povijesti). Nastaviti?";
+    if (!window.confirm(confirmMsg)) return;
+
+    try {
+      await deleteDoc(doc(db, "teams", teamId, "players", player.id));
+    } catch (error) {
+      console.error("Greška pri brisanju igrača:", error);
+      alert("❌ Greška pri brisanju igrača.");
+    }
+  };
 
   const handleArchiveSeason = async () => {
     if (!teamId) return;
@@ -435,14 +563,97 @@ const AdminPanel = ({ user }) => {
       </div>
 
       <div className="admin-section">
-        <h3>📋 Pregled registriranih igrača</h3>
-        <ul className="player-list">
-          {players.map((player) => (
-            <li key={player.id} className="player-item">
-              <strong>{player.name}</strong> - {player.email} | ⚽ {player.goals} | 🎯 {player.assists} | 🏆 {player.matchesPlayed}
-            </li>
-          ))}
-        </ul>
+        <h3>👥 Igrači tima</h3>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
+          Dodaj igrače kao imena — ne moraju se registrirati da bi igrali. Ime možeš
+          naknadno promijeniti; promjena se propagira kroz sve utakmice.
+        </p>
+
+        <form onSubmit={handleAddPlayer} className="player-add-form">
+          <input
+            type="text"
+            className="input-field"
+            placeholder="Ime i prezime igrača"
+            value={newPlayerName}
+            onChange={(e) => setNewPlayerName(e.target.value)}
+            maxLength={60}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={addingPlayer || !newPlayerName.trim()}
+          >
+            {addingPlayer ? '⏳ Dodajem…' : '➕ Dodaj igrača'}
+          </button>
+        </form>
+
+        {players.length === 0 ? (
+          <div className="empty-inline" style={{ marginTop: 14 }}>
+            Još nema igrača u ovom timu.
+          </div>
+        ) : (
+          <ul className="player-list">
+            {[...players]
+              .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+              .map((player) => (
+                <li key={player.id} className="player-item player-item-editable">
+                  {editingPlayerId === player.id ? (
+                    <div className="player-edit-row">
+                      <input
+                        type="text"
+                        className="input-field"
+                        value={editingPlayerName}
+                        onChange={(e) => setEditingPlayerName(e.target.value)}
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSavePlayerName();
+                          if (e.key === 'Escape') handleCancelEditPlayer();
+                        }}
+                      />
+                      <button
+                        onClick={handleSavePlayerName}
+                        className="btn btn-primary btn-sm"
+                        disabled={!editingPlayerName.trim()}
+                      >
+                        💾 Spremi
+                      </button>
+                      <button
+                        onClick={handleCancelEditPlayer}
+                        className="btn btn-secondary btn-sm"
+                      >
+                        Odustani
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="player-name-stats">
+                        <strong>{player.name || '(bez imena)'}</strong>
+                        <span className="player-stat-pills">
+                          <span>⚽ {player.goals || 0}</span>
+                          <span>🎯 {player.assists || 0}</span>
+                          <span>🏆 {player.matchesPlayed || 0}</span>
+                        </span>
+                      </div>
+                      <div className="player-actions">
+                        <button
+                          onClick={() => handleStartEditPlayer(player)}
+                          className="btn btn-info btn-sm"
+                        >
+                          ✏️ Preimenuj
+                        </button>
+                        <button
+                          onClick={() => handleDeletePlayer(player)}
+                          className="btn btn-danger btn-sm"
+                        >
+                          🗑️ Obriši
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </li>
+              ))}
+          </ul>
+        )}
       </div>
 
       {/* ====================================================== */}
