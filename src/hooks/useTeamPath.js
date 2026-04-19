@@ -1,7 +1,8 @@
 // ============================================================
-// useTeamPath — prefixira path s /t/:slug ako smo u team-scope-u.
-// Legacy rute (bez /t/ prefiksa) vraćaju path nepromijenjen, pa
-// bookmarkovi na /schedule i slično i dalje rade za Infobip.
+// useTeamPath — uvijek vraća /t/:slug/... linkove ako imamo slug.
+// Ovo osigurava da UI navigacija bude deterministička i neovisna
+// o trenutnoj ruti. Legacy rute (/, /schedule, /profile…) i dalje
+// rade za bookmark pristup, ali se iz UI-ja više ne pojavljuju.
 //
 // Funkcija je memoizirana s useCallback pa je sigurno stavljati
 // je u useEffect/useMemo deps array.
@@ -13,24 +14,20 @@
 // ============================================================
 
 import { useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useTeam } from '../contexts/TeamContext';
 
 export const useTeamPath = () => {
-  const location = useLocation();
   const { slug } = useTeam();
-
-  const onTeamScope = location.pathname.startsWith('/t/');
 
   return useCallback(
     (path = '') => {
       const normalized = path.startsWith('/') ? path : `/${path}`;
 
-      if (!onTeamScope || !slug) {
+      if (!slug) {
         return normalized;
       }
 
-      // Path je već team-scoped (npr. /t/nesto/...) — ostavi kako je.
+      // Path je već team-scoped — ostavi kako je.
       if (normalized.startsWith('/t/')) {
         return normalized;
       }
@@ -41,7 +38,7 @@ export const useTeamPath = () => {
 
       return `/t/${slug}${normalized}`;
     },
-    [slug, onTeamScope]
+    [slug]
   );
 };
 
