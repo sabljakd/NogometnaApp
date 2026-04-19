@@ -66,7 +66,7 @@ const MatchDetails = ({ user }) => {
 
     fetchMatch();
     fetchPlayers();
-  }, [id, history, teamId]);
+  }, [id, history, teamId, tp]);
 
   const handleAddToTeam = (team, playerId) => {
     const player = players.find(p => p.id === playerId);
