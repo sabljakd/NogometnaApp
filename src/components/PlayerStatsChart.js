@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { db, doc, getDoc } from '../firebase';
+import { useTeam } from '../contexts/TeamContext';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
 import '../App.css';
 
 const PlayerStatsChart = ({ user }) => {
+  const { teamId } = useTeam();
   const [playerStats, setPlayerStats] = useState(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !teamId) return;
 
     const fetchPlayerStats = async () => {
       try {
-        const playerRef = doc(db, "players", user.email);
+        const playerRef = doc(db, "teams", teamId, "players", user.email);
         const playerSnap = await getDoc(playerRef);
 
         if (playerSnap.exists()) {
@@ -25,7 +27,7 @@ const PlayerStatsChart = ({ user }) => {
     };
 
     fetchPlayerStats();
-  }, [user]);
+  }, [user, teamId]);
 
   if (!playerStats) {
     return <p>Učitavanje podataka...</p>;

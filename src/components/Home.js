@@ -1,38 +1,42 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { db, collection, getDocs } from "../firebase";
+import { useTeam } from '../contexts/TeamContext';
 import { useHistory } from "react-router-dom";
 import '../App.css';
- 
+
 /* eslint-disable jsx-a11y/accessible-emoji */
- 
+
 const Home = () => {
+  const { teamId, loading: teamLoading } = useTeam();
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
   const [playersSeason1, setPlayersSeason1] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [randomGif, setRandomGif] = useState("");
- 
+
   const history = useHistory();
- 
+
   useEffect(() => {
+    if (!teamId) return;
+
     const fetchMatches = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "matches"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
         const matchList = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
- 
+
         matchList.sort((a, b) => new Date(b.date) - new Date(a.date));
         setMatches(matchList);
       } catch (error) {
         console.error("❌ Greška pri dohvaćanju utakmica:", error);
       }
     };
- 
+
     const fetchPlayers = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "players"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
         const playersList = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
@@ -42,22 +46,22 @@ const Home = () => {
         console.error("❌ Greška pri dohvaćanju igrača:", error);
       }
     };
- 
+
     const fetchSeason1Players = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "players_sezona1"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "seasons", "1", "players"));
         const playerList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setPlayersSeason1(playerList);
       } catch (error) {
         console.error("❌ Greška pri dohvaćanju arhive igrača:", error);
       }
     };
- 
+
     fetchMatches();
     fetchPlayers();
     fetchSeason1Players();
-  }, []);
- 
+  }, [teamId]);
+
   const getRandomFootballMeme = () => {
     const memes = [
       "https://media1.giphy.com/media/kxUhZ0TY46X1Dk48ru/giphy.gif",
@@ -67,40 +71,42 @@ const Home = () => {
     ];
     return memes[Math.floor(Math.random() * memes.length)];
   };
- 
+
   const handlePlayerClick = (player) => {
     setSelectedPlayer(player);
     setRandomGif(getRandomFootballMeme());
   };
- 
+
   const scrollToArchive = () => {
     const archiveSection = document.getElementById('archive');
     if (archiveSection) archiveSection.scrollIntoView({ behavior: 'smooth' });
   };
- 
+
   // Dohvati inicijale za avatar
   const initials = (name) => {
     if (!name) return "?";
     return name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   };
- 
+
   // Pronađi nadolazeću i posljednju odigranu utakmicu
-const { nextMatch } = useMemo(() => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const { nextMatch, lastPlayed } = useMemo(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const upcoming = matches
+      .filter(m => m.date && new Date(m.date) >= today)
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const played = matches
+      .filter(m => m.date && new Date(m.date) < today)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    return { nextMatch: upcoming[0] || null, lastPlayed: played[0] || null };
+  }, [matches]);
 
-  const upcoming = matches
-    .filter(m => m.date && new Date(m.date) >= today)
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-  return {
-    nextMatch: upcoming[0] || null,
-  };
-}, [matches]);
- 
   const isPast = (m) => m && m.date && new Date(m.date) < new Date(new Date().setHours(0, 0, 0, 0));
   const hasScore = (m) => m && (m.scoreA !== undefined || m.scoreB !== undefined);
- 
+
+  if (teamLoading) {
+    return <div className="loading-screen">Učitavanje tima…</div>;
+  }
+
   return (
     <div>
       {/* HERO */}
@@ -121,13 +127,13 @@ const { nextMatch } = useMemo(() => {
           )}
         </div>
       </section>
- 
+
       {/* MATCHES */}
       <div className="section-header">
         <h2>Nadolazeće i odigrane utakmice</h2>
         <span className="section-badge">{matches.length} ukupno</span>
       </div>
- 
+
       <div className="match-grid">
         {matches.length > 0 ? (
           matches.map((match) => {
@@ -176,7 +182,7 @@ const { nextMatch } = useMemo(() => {
           <div className="empty-state">Nema dostupnih utakmica.</div>
         )}
       </div>
- 
+
       {/* PLAYERS */}
       <div className="section-header">
         <h2>Lista igrača</h2>
@@ -198,7 +204,7 @@ const { nextMatch } = useMemo(() => {
           <div className="empty-state">Nema dostupnih igrača.</div>
         )}
       </div>
- 
+
       {/* SELECTED PLAYER STATS */}
       {selectedPlayer && (
         <div style={{ marginTop: 24 }}>
@@ -245,7 +251,7 @@ const { nextMatch } = useMemo(() => {
           )}
         </div>
       )}
- 
+
       {/* ARCHIVE */}
       <div id="archive" style={{ marginTop: 60 }}>
         <div className="section-header">
@@ -294,7 +300,7 @@ const { nextMatch } = useMemo(() => {
     </div>
   );
 };
- 
+
 /* eslint-enable jsx-a11y/accessible-emoji */
- 
+
 export default Home;

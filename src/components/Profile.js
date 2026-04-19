@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { db, doc, onSnapshot } from '../firebase'; // 🔄 Importamo onSnapshot
+import { useTeam } from '../contexts/TeamContext';
 import { useParams } from 'react-router-dom';
 import { RadialBarChart, RadialBar, Legend, ResponsiveContainer } from 'recharts';
 import '../App.css';
 
 const Profile = ({ user }) => {
+  const { teamId, loading: teamLoading } = useTeam();
   const { email } = useParams();
   const [playerStats, setPlayerStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!teamId) return;
     if (!email && !user?.email) return; // Ako nema emaila, izađi
 
-    const playerRef = doc(db, "players", email || user?.email);
+    const playerRef = doc(db, "teams", teamId, "players", email || user?.email);
 
     // 🔄 Postavljamo real-time slušatelja na dokument igrača
     const unsubscribe = onSnapshot(playerRef, (playerSnap) => {
@@ -36,8 +39,9 @@ const Profile = ({ user }) => {
     });
 
     return () => unsubscribe(); // ✅ Očisti slušatelja kad komponenta izađe
-  }, [email, user]);
+  }, [email, user, teamId]);
 
+  if (teamLoading) return <div className="loading-screen">Učitavanje tima…</div>;
   if (loading) return <p> Učitavanje podataka...</p>;
   if (!playerStats) return <p>⚠ Nema podataka za ovog igrača.</p>;
 

@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, getDocs, deleteDoc, doc } from '../firebase';
+import { useTeam } from '../contexts/TeamContext';
 import '../App.css';
 
 const AdminStats = ({ user }) => {
+  const { teamId, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
 
   useEffect(() => {
+    if (!teamId) return;
     const fetchPlayers = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "players"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
         const playersData = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
@@ -20,19 +23,24 @@ const AdminStats = ({ user }) => {
     };
 
     fetchPlayers();
-  }, []);
+  }, [teamId]);
 
   const deletePlayer = async (playerId) => {
+    if (!teamId) return;
     if (!window.confirm("Jeste li sigurni da želite obrisati ovog igrača?")) return;
 
     try {
-      await deleteDoc(doc(db, "players", playerId));
+      await deleteDoc(doc(db, "teams", teamId, "players", playerId));
       setPlayers(players.filter(player => player.id !== playerId)); // Ažuriraj UI nakon brisanja
       alert("Igrač uspješno obrisan!");
     } catch (error) {
       console.error("Greška pri brisanju igrača:", error);
     }
   };
+
+  if (teamLoading) {
+    return <div className="loading-screen">Učitavanje tima…</div>;
+  }
 
   if (!user || !user.isAdmin) {
     return <p>⚠ Nemate ovlasti za pristup ovoj stranici.</p>;

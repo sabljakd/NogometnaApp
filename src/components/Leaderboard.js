@@ -171,7 +171,7 @@ const Leaderboard = () => {
 
       {mvp && (
         <div className="mvp-box">
-          <h3><span role="img" aria-label="medal">🥇</span> MVP sezone: {mvp.name} · {(
+          <h3>🥇 MVP sezone: {mvp.name} · {(
             (mvp.goals || 0) * 1 +
             (mvp.assists || 0) * 0.5 +
             (mvp.wins || 0) * 3 +

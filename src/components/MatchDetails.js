@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
+import { useTeam } from '../contexts/TeamContext';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import '../App.css';
@@ -7,6 +8,7 @@ import '../App.css';
 /* eslint-disable jsx-a11y/accessible-emoji */
 
 const MatchDetails = ({ user }) => {
+  const { teamId, loading: teamLoading } = useTeam();
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);
@@ -19,9 +21,11 @@ const MatchDetails = ({ user }) => {
   const [statsData, setStatsData] = useState([]);
 
   useEffect(() => {
+    if (!teamId) return;
+
     const fetchMatch = async () => {
       try {
-        const matchRef = doc(db, "matches", id);
+        const matchRef = doc(db, "teams", teamId, "matches", id);
         const matchSnap = await getDoc(matchRef);
         if (matchSnap.exists()) {
           const matchData = matchSnap.data();
@@ -51,7 +55,7 @@ const MatchDetails = ({ user }) => {
 
     const fetchPlayers = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "players"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
         setPlayers(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
       } catch (error) {
         console.error("Greška pri dohvaćanju igrača:", error);
@@ -60,7 +64,7 @@ const MatchDetails = ({ user }) => {
 
     fetchMatch();
     fetchPlayers();
-  }, [id, history]);
+  }, [id, history, teamId]);
 
   const handleAddToTeam = (team, playerId) => {
     const player = players.find(p => p.id === playerId);
@@ -74,8 +78,9 @@ const MatchDetails = ({ user }) => {
   };
 
   const handleSaveMatch = async () => {
+    if (!teamId) return;
     try {
-      const matchRef = doc(db, "matches", id);
+      const matchRef = doc(db, "teams", teamId, "matches", id);
       await updateDoc(matchRef, {
         teamA: teamA,
         teamB: teamB,
@@ -84,10 +89,10 @@ const MatchDetails = ({ user }) => {
         stats
       });
 
-      const playerSnapshot = await getDocs(collection(db, "players"));
+      const playerSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
 
       for (const playerDoc of playerSnapshot.docs) {
-        const playerRef = doc(db, "players", playerDoc.id);
+        const playerRef = doc(db, "teams", teamId, "players", playerDoc.id);
         const playerData = playerDoc.data();
 
         const playerName = playerData.name;
@@ -115,6 +120,10 @@ const MatchDetails = ({ user }) => {
       console.error("❌ Greška pri spremanju utakmice:", error);
     }
   };
+
+  if (teamLoading) {
+    return <div className="loading-screen">Učitavanje tima…</div>;
+  }
 
   if (!match) {
     return <div className="empty-state" style={{ margin: 40 }}>Učitavanje podataka…</div>;

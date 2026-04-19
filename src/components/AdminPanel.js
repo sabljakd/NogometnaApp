@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp } from '../firebase';
+import { useTeam } from '../contexts/TeamContext';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
 const AdminPanel = ({ user }) => {
+  const { teamId, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState('');
   const [goals, setGoals] = useState(0);
@@ -20,9 +22,10 @@ const AdminPanel = ({ user }) => {
   const [migratedTeamId, setMigratedTeamId] = useState(null);
 
   useEffect(() => {
+    if (!teamId) return;
     const fetchPlayers = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "players"));
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
         const playersList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setPlayers(playersList);
       } catch (error) {
@@ -31,25 +34,30 @@ const AdminPanel = ({ user }) => {
     };
 
     fetchPlayers();
-  }, []);
+  }, [teamId]);
+
+  if (teamLoading) {
+    return <div className="loading-screen">Učitavanje tima…</div>;
+  }
 
   if (!user || !user.isAdmin) {
     return <p>Nemate ovlasti za pristup ovoj stranici.</p>;
   }
 
   const handleArchiveSeason = async () => {
+    if (!teamId) return;
     try {
-      const playersSnapshot = await getDocs(collection(db, "players"));
-      const matchesSnapshot = await getDocs(collection(db, "matches"));
+      const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
+      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
 
       for (const playerDoc of playersSnapshot.docs) {
         const playerData = playerDoc.data();
-        await setDoc(doc(db, "players_sezona1", playerDoc.id), playerData);
+        await setDoc(doc(db, "teams", teamId, "seasons", "1", "players", playerDoc.id), playerData);
       }
 
       for (const matchDoc of matchesSnapshot.docs) {
         const matchData = matchDoc.data();
-        await setDoc(doc(db, "matches_sezona1", matchDoc.id), matchData);
+        await setDoc(doc(db, "teams", teamId, "seasons", "1", "matches", matchDoc.id), matchData);
       }
 
       alert("✅ Arhiviranje sezone je uspješno završeno!");
@@ -60,13 +68,14 @@ const AdminPanel = ({ user }) => {
   };
 
   const handleResetSeason = async () => {
+    if (!teamId) return;
     if (!window.confirm("Jeste li sigurni da želite resetirati sezonu?")) return;
     try {
-      const playersSnapshot = await getDocs(collection(db, "players"));
-      const matchesSnapshot = await getDocs(collection(db, "matches"));
+      const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
+      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
 
       for (const playerDoc of playersSnapshot.docs) {
-        const playerRef = doc(db, "players", playerDoc.id);
+        const playerRef = doc(db, "teams", teamId, "players", playerDoc.id);
         await updateDoc(playerRef, {
           goals: 0,
           assists: 0,
@@ -76,7 +85,7 @@ const AdminPanel = ({ user }) => {
       }
 
       for (const matchDoc of matchesSnapshot.docs) {
-        const matchRef = doc(db, "matches", matchDoc.id);
+        const matchRef = doc(db, "teams", teamId, "matches", matchDoc.id);
         await deleteDoc(matchRef);
       }
 
@@ -88,10 +97,11 @@ const AdminPanel = ({ user }) => {
   };
 
   const updateStats = async () => {
+    if (!teamId) return;
     if (!selectedPlayer) return;
 
     try {
-      const playerRef = doc(db, "players", selectedPlayer);
+      const playerRef = doc(db, "teams", teamId, "players", selectedPlayer);
       await updateDoc(playerRef, { goals, assists, matchesPlayed });
       alert("Statistika igrača ažurirana!");
     } catch (error) {
@@ -101,6 +111,7 @@ const AdminPanel = ({ user }) => {
 
   const addMatch = async (e) => {
     e.preventDefault();
+    if (!teamId) return;
     if (!date || !time || !location) {
       alert("Sva polja su obavezna!");
       return;
@@ -111,7 +122,7 @@ const AdminPanel = ({ user }) => {
         weekday: 'long'
       }).toLowerCase();
 
-      await addDoc(collection(db, "matches"), {
+      await addDoc(collection(db, "teams", teamId, "matches"), {
         date,
         time,
         location,
@@ -129,11 +140,12 @@ const AdminPanel = ({ user }) => {
   };
 
   const resetAllStats = async () => {
+    if (!teamId) return;
     if (!window.confirm("Jeste li sigurni da želite resetirati sve statistike igrača na nulu?")) return;
 
     try {
       for (const player of players) {
-        const playerRef = doc(db, "players", player.id);
+        const playerRef = doc(db, "teams", teamId, "players", player.id);
         await updateDoc(playerRef, {
           goals: 0,
           assists: 0,
@@ -148,9 +160,10 @@ const AdminPanel = ({ user }) => {
   };
 
   const rebuildPlayerDailyStats = async () => {
+    if (!teamId) return;
     try {
-      const matchesSnapshot = await getDocs(collection(db, "matches"));
-      const playersSnapshot = await getDocs(collection(db, "players"));
+      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
+      const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
 
       const statsMap = {};
 
@@ -184,7 +197,7 @@ const AdminPanel = ({ user }) => {
       });
 
       for (const playerDoc of playersSnapshot.docs) {
-        const playerRef = doc(db, "players", playerDoc.id);
+        const playerRef = doc(db, "teams", teamId, "players", playerDoc.id);
         const name = playerDoc.data().name;
 
         const dailyStats = statsMap[name] || {};
@@ -216,12 +229,13 @@ const AdminPanel = ({ user }) => {
   };
 
   const rebuildMatchDays = async () => {
+    if (!teamId) return;
     try {
-      const matchesSnapshot = await getDocs(collection(db, "matches"));
+      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
 
       for (const matchDoc of matchesSnapshot.docs) {
         const matchData = matchDoc.data();
-        const matchRef = doc(db, "matches", matchDoc.id);
+        const matchRef = doc(db, "teams", teamId, "matches", matchDoc.id);
 
         if (matchData.date) {
           const day = new Date(matchData.date).toLocaleDateString("hr-HR", {
@@ -282,49 +296,49 @@ const AdminPanel = ({ user }) => {
         createdAt: serverTimestamp(),
         migratedFromLegacy: true,
       });
-      const teamId = teamDocRef.id;
-      log(`   ✓ Team kreiran: teams/${teamId}`);
+      const newTeamId = teamDocRef.id;
+      log(`   ✓ Team kreiran: teams/${newTeamId}`);
 
-      // 2) Kopiraj players → teams/{teamId}/players
+      // 2) Kopiraj players → teams/{newTeamId}/players
       log("2/5 Kopiram aktivne igrače…");
       const playersSnap = await getDocs(collection(db, "players"));
       let pCount = 0;
       for (const p of playersSnap.docs) {
-        await setDoc(doc(db, "teams", teamId, "players", p.id), p.data());
+        await setDoc(doc(db, "teams", newTeamId, "players", p.id), p.data());
         pCount++;
       }
       log(`   ✓ ${pCount} igrača kopirano`);
 
-      // 3) Kopiraj matches → teams/{teamId}/matches
+      // 3) Kopiraj matches → teams/{newTeamId}/matches
       log("3/5 Kopiram aktivne utakmice…");
       const matchesSnap = await getDocs(collection(db, "matches"));
       let mCount = 0;
       for (const m of matchesSnap.docs) {
-        await setDoc(doc(db, "teams", teamId, "matches", m.id), m.data());
+        await setDoc(doc(db, "teams", newTeamId, "matches", m.id), m.data());
         mCount++;
       }
       log(`   ✓ ${mCount} utakmica kopirano`);
 
-      // 4) Arhiva: players_sezona1 → teams/{teamId}/seasons/1/players
+      // 4) Arhiva: players_sezona1 → teams/{newTeamId}/seasons/1/players
       log("4/5 Kopiram arhivu igrača (Sezona 1)…");
       const ps1Snap = await getDocs(collection(db, "players_sezona1"));
       let ps1Count = 0;
       for (const p of ps1Snap.docs) {
         await setDoc(
-          doc(db, "teams", teamId, "seasons", "1", "players", p.id),
+          doc(db, "teams", newTeamId, "seasons", "1", "players", p.id),
           p.data()
         );
         ps1Count++;
       }
       log(`   ✓ ${ps1Count} arhiviranih igrača kopirano`);
 
-      // 5) Arhiva: matches_sezona1 → teams/{teamId}/seasons/1/matches
+      // 5) Arhiva: matches_sezona1 → teams/{newTeamId}/seasons/1/matches
       log("5/5 Kopiram arhivu utakmica (Sezona 1)…");
       const ms1Snap = await getDocs(collection(db, "matches_sezona1"));
       let ms1Count = 0;
       for (const m of ms1Snap.docs) {
         await setDoc(
-          doc(db, "teams", teamId, "seasons", "1", "matches", m.id),
+          doc(db, "teams", newTeamId, "seasons", "1", "matches", m.id),
           m.data()
         );
         ms1Count++;
@@ -332,7 +346,7 @@ const AdminPanel = ({ user }) => {
       log(`   ✓ ${ms1Count} arhiviranih utakmica kopirano`);
 
       // Zapiši i meta za sezonu
-      await setDoc(doc(db, "teams", teamId, "seasons", "1"), {
+      await setDoc(doc(db, "teams", newTeamId, "seasons", "1"), {
         number: 1,
         archivedAt: serverTimestamp(),
         playersCount: ps1Count,
@@ -341,10 +355,10 @@ const AdminPanel = ({ user }) => {
 
       log("");
       log("✅ MIGRACIJA ZAVRŠENA!");
-      log(`Team ID: ${teamId}`);
+      log(`Team ID: ${newTeamId}`);
       log("Stare kolekcije netaknute. Provjeri Firebase konzolu.");
 
-      setMigratedTeamId(teamId);
+      setMigratedTeamId(newTeamId);
       setMigrationStatus('done');
     } catch (error) {
       console.error("❌ Greška pri migraciji:", error);
