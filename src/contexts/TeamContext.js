@@ -1,91 +1,119 @@
 // ============================================================
-// TeamContext — pruža trenutni teamId i teamData svim komponentama.
-// Za sad je teamId hardkodiran na našu "Infobip" ekipu.
-// U Koraku 3+ ovo će postati dinamično (user → bira svoj tim).
+// TeamContext — pruža trenutni teamId, teamData, slug.
 //
-// Dodatno: auto-bootstrap metadata polja (name/slug/visibility) ako
-// nedostaju u team dokumentu. Tako se stari tim automatski pojavi u
-// javnom direktoriju timova.
+// Sada dinamički: izvlači slug iz URL-a (/t/:slug/...). Ako URL
+// nije team-scoped, koristi default slug "infobip" (legacy Infobip
+// tim i dalje radi na starim rutama /, /schedule, /leaderboard...).
+//
+// Lookup: teams kolekcija → query where slug == value → uzmi prvi
+// dokument. Auto-bootstrapa nedostajuća metadata polja.
+//
+// MORA biti unutar <Router> jer koristi useLocation.
 // ============================================================
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { db, doc, getDoc, setDoc, serverTimestamp } from '../firebase';
+import { useLocation } from 'react-router-dom';
+import {
+  db,
+  doc,
+  collection,
+  getDocs,
+  query,
+  where,
+  setDoc,
+  serverTimestamp,
+} from '../firebase';
 
-// Hardkodiran team dok ne uvedemo multi-tenancy flow.
-const HARDCODED_TEAM_ID = 'JViUSDU0kZYdueWBw2xN';
-
-// Default metadata za legacy timove (samo dok ne uvedemo onboarding).
-const DEFAULT_TEAM_METADATA = {
-  name: 'Infobip',
-  slug: 'infobip',
-  visibility: 'public', // 'public' | 'private'
-};
+const DEFAULT_SLUG = 'infobip';
 
 const TeamContext = createContext({
   teamId: null,
   teamData: null,
+  slug: null,
   loading: true,
   error: null,
 });
 
+// Izvuci slug iz /t/:slug/... putanje
+const getSlugFromPath = (pathname) => {
+  const match = pathname.match(/^\/t\/([a-z0-9-]+)/);
+  return match ? match[1] : DEFAULT_SLUG;
+};
+
 export const TeamProvider = ({ children }) => {
-  const [teamId] = useState(HARDCODED_TEAM_ID);
+  const location = useLocation();
+  const slug = getSlugFromPath(location.pathname);
+
+  const [teamId, setTeamId] = useState(null);
   const [teamData, setTeamData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchTeam = async () => {
-      try {
-        const teamRef = doc(db, 'teams', teamId);
-        const snap = await getDoc(teamRef);
+    let cancelled = false;
 
-        if (!snap.exists()) {
-          // Team dokument ne postoji — napravi ga s defaultima.
-          const newData = {
-            ...DEFAULT_TEAM_METADATA,
-            createdAt: serverTimestamp(),
-          };
-          await setDoc(teamRef, newData);
-          setTeamData({ id: teamId, ...newData });
+    const fetchTeam = async () => {
+      setLoading(true);
+      setError(null);
+      setTeamId(null);
+      setTeamData(null);
+
+      try {
+        const q = query(collection(db, 'teams'), where('slug', '==', slug));
+        const snap = await getDocs(q);
+
+        if (cancelled) return;
+
+        if (snap.empty) {
+          setError(`Tim "${slug}" ne postoji.`);
           setLoading(false);
           return;
         }
 
-        const data = snap.data();
+        const docSnap = snap.docs[0];
+        const data = docSnap.data();
 
         // Dopuni nedostajuća metadata polja (merge).
         const missing = {};
-        if (!data.name) missing.name = DEFAULT_TEAM_METADATA.name;
-        if (!data.slug) missing.slug = DEFAULT_TEAM_METADATA.slug;
-        if (!data.visibility) missing.visibility = DEFAULT_TEAM_METADATA.visibility;
+        if (!data.name) missing.name = slug;
+        if (!data.slug) missing.slug = slug;
+        if (!data.visibility) missing.visibility = 'public';
         if (!data.createdAt) missing.createdAt = serverTimestamp();
 
         if (Object.keys(missing).length > 0) {
-          await setDoc(teamRef, missing, { merge: true });
-          setTeamData({ id: snap.id, ...data, ...missing });
-        } else {
-          setTeamData({ id: snap.id, ...data });
+          await setDoc(doc(db, 'teams', docSnap.id), missing, { merge: true });
         }
+
+        if (cancelled) return;
+
+        setTeamId(docSnap.id);
+        setTeamData({ id: docSnap.id, ...data, ...missing });
       } catch (e) {
         console.error('❌ Greška pri dohvaćanju tima:', e);
-        setError(e.message);
+        if (!cancelled) setError(e.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
+
     fetchTeam();
-  }, [teamId]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   return (
-    <TeamContext.Provider value={{ teamId, teamData, loading, error }}>
+    <TeamContext.Provider
+      value={{ teamId, teamData, slug, loading, error }}
+    >
       {children}
     </TeamContext.Provider>
   );
 };
 
 // Hook koji koriste komponente:
-//   const { teamId, teamData } = useTeam();
+//   const { teamId, teamData, slug } = useTeam();
 export const useTeam = () => useContext(TeamContext);
 
 export default TeamContext;
