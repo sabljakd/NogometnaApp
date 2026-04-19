@@ -2,13 +2,24 @@
 // TeamContext — pruža trenutni teamId i teamData svim komponentama.
 // Za sad je teamId hardkodiran na našu "Infobip" ekipu.
 // U Koraku 3+ ovo će postati dinamično (user → bira svoj tim).
+//
+// Dodatno: auto-bootstrap metadata polja (name/slug/visibility) ako
+// nedostaju u team dokumentu. Tako se stari tim automatski pojavi u
+// javnom direktoriju timova.
 // ============================================================
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { db, doc, getDoc } from '../firebase';
+import { db, doc, getDoc, setDoc, serverTimestamp } from '../firebase';
 
 // Hardkodiran team dok ne uvedemo multi-tenancy flow.
 const HARDCODED_TEAM_ID = 'JViUSDU0kZYdueWBw2xN';
+
+// Default metadata za legacy timove (samo dok ne uvedemo onboarding).
+const DEFAULT_TEAM_METADATA = {
+  name: 'Infobip',
+  slug: 'infobip',
+  visibility: 'public', // 'public' | 'private'
+};
 
 const TeamContext = createContext({
   teamId: null,
@@ -28,10 +39,33 @@ export const TeamProvider = ({ children }) => {
       try {
         const teamRef = doc(db, 'teams', teamId);
         const snap = await getDoc(teamRef);
-        if (snap.exists()) {
-          setTeamData({ id: snap.id, ...snap.data() });
+
+        if (!snap.exists()) {
+          // Team dokument ne postoji — napravi ga s defaultima.
+          const newData = {
+            ...DEFAULT_TEAM_METADATA,
+            createdAt: serverTimestamp(),
+          };
+          await setDoc(teamRef, newData);
+          setTeamData({ id: teamId, ...newData });
+          setLoading(false);
+          return;
+        }
+
+        const data = snap.data();
+
+        // Dopuni nedostajuća metadata polja (merge).
+        const missing = {};
+        if (!data.name) missing.name = DEFAULT_TEAM_METADATA.name;
+        if (!data.slug) missing.slug = DEFAULT_TEAM_METADATA.slug;
+        if (!data.visibility) missing.visibility = DEFAULT_TEAM_METADATA.visibility;
+        if (!data.createdAt) missing.createdAt = serverTimestamp();
+
+        if (Object.keys(missing).length > 0) {
+          await setDoc(teamRef, missing, { merge: true });
+          setTeamData({ id: snap.id, ...data, ...missing });
         } else {
-          setError(`Team ${teamId} ne postoji u bazi.`);
+          setTeamData({ id: snap.id, ...data });
         }
       } catch (e) {
         console.error('❌ Greška pri dohvaćanju tima:', e);
