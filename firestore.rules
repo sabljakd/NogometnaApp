@@ -56,8 +56,13 @@ service cloud.firestore {
       return teamData(teamId).visibility == 'public';
     }
 
+    function isTeamMember(teamId) {
+      return isSignedIn() &&
+         exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid));
+    }
+
     function canReadTeamChild(teamId) {
-      return teamIsPublic(teamId) || isTeamOwner(teamId);
+      return teamIsPublic(teamId) || isTeamOwner(teamId) || isTeamMember(teamId);
     }
 
     // Na create još nema resource.data — koristimo request.resource.
@@ -80,8 +85,9 @@ service cloud.firestore {
       // TeamContext koristi getDoc preko slugs registry pa mu
       // list-query constraint pravila ne smetaju.
       allow read: if resource.data.visibility == 'public'
-                     || (isSignedIn() &&
-                         request.auth.uid == resource.data.ownerUid);
+               || (isSignedIn() &&
+                   request.auth.uid == resource.data.ownerUid)
+               || isTeamMember(teamId);
 
       // create: signed-in, mora postaviti sebe kao ownera
       allow create: if isCreatingAsOwner();
@@ -116,6 +122,11 @@ service cloud.firestore {
           allow read:  if canReadTeamChild(teamId);
           allow write: if isTeamOwner(teamId);
         }
+      }
+
+      match /members/{memberUid} {
+        allow read: if isTeamOwner(teamId) || request.auth.uid == memberUid;
+        allow write: if isTeamOwner(teamId);
       }
     }
 

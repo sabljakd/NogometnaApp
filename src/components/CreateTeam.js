@@ -100,12 +100,19 @@ const CreateTeam = ({ user }) => {
           visibility,
           ownerUid: user.uid,
           ownerEmail: user.email,
+          description: '',
+          logo: null,
+          passwordEnabled: false,
+          passwordHash: null,
           createdAt: serverTimestamp(),
         });
 
         tx.set(slugRef, {
           teamId: newTeamRef.id,
           ownerUid: user.uid,
+          teamName: name.trim(),
+          visibility,
+          passwordEnabled: false,
           createdAt: serverTimestamp(),
         });
       });
