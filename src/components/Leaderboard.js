@@ -9,13 +9,12 @@ const Leaderboard = () => {
   const [players, setPlayers] = useState([]);
   const [sortedPlayers, setSortedPlayers] = useState([]);
   const [sortType, setSortType] = useState('mvpPoints');
-  const [dayFilter, setDayFilter] = useState("sve");
   const [mvp, setMvp] = useState(null);
 
   useEffect(() => {
     if (!teamId) return;
 
-    const applyFilter = async () => {
+    const loadStats = async () => {
       try {
         const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
         const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
@@ -27,19 +26,15 @@ const Leaderboard = () => {
 
         const matchesData = matchesSnapshot.docs.map(doc => doc.data());
 
-        const filteredMatches = matchesData.filter(match =>
-          dayFilter === "sve" ? true : match.day === dayFilter
-        );
-
-        const updatedPlayers = calculateStats(playersData, filteredMatches);
+        const updatedPlayers = calculateStats(playersData, matchesData);
         setPlayers(updatedPlayers);
       } catch (error) {
         console.error("❌ Greška pri dohvaćanju podataka:", error);
       }
     };
 
-    applyFilter();
-  }, [dayFilter, teamId]);
+    loadStats();
+  }, [teamId]);
 
   const getTopMVPs = (playersList) => {
     return [...playersList]
@@ -163,15 +158,9 @@ const Leaderboard = () => {
         <button className={sortType === 'goalDifference' ? 'active' : ''} onClick={() => setSortType('goalDifference')}>Gol razlika</button>
       </div>
 
-      <div className="filter-bar">
-        <button className={dayFilter === 'sve' ? 'active' : ''} onClick={() => setDayFilter('sve')}>Sve</button>
-        <button className={dayFilter === 'utorak' ? 'active' : ''} onClick={() => setDayFilter('utorak')}>Utorak</button>
-        <button className={dayFilter === 'petak' ? 'active' : ''} onClick={() => setDayFilter('petak')}>Petak</button>
-      </div>
-
       {mvp && (
         <div className="mvp-box">
-          <h3><span role="img" aria-label="medal">🥇</span> MVP sezone: {mvp.name} · {(
+          <h3>🥇 MVP sezone: {mvp.name} · {(
             (mvp.goals || 0) * 1 +
             (mvp.assists || 0) * 0.5 +
             (mvp.wins || 0) * 3 +
