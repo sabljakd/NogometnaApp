@@ -3,6 +3,7 @@ import AdminPanel from './AdminPanel';
 import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
+import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import { Link } from 'react-router-dom';
 import '../App.css';
 
@@ -11,6 +12,7 @@ import '../App.css';
 const Schedule = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
+  const isTeamOwner = useIsTeamOwner(user);
   const [matches, setMatches] = useState([]);
 
   useEffect(() => {
@@ -57,8 +59,8 @@ const Schedule = ({ user }) => {
         <span className="section-badge">{matches.length} termina</span>
       </div>
 
-      {/* Samo admin može dodavati termine */}
-      {user && user.isAdmin && <AdminPanel user={user} addMatch={addMatch} />}
+      {/* Samo vlasnik tima može dodavati termine */}
+      {isTeamOwner && <AdminPanel user={user} addMatch={addMatch} />}
 
       <div className="schedule-list">
         {sortedMatches.length > 0 ? (
@@ -71,7 +73,7 @@ const Schedule = ({ user }) => {
               </div>
 
               <div className="schedule-actions">
-                {user && user.isAdmin && (
+                {isTeamOwner && (
                   <>
                     <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
                       ✏️ Uredi
