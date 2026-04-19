@@ -2056,3 +2056,72 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
   background: var(--surface-1);
   color: var(--text-1);
 }
+
+/* ==========================================================
+   Player management (AdminPanel — team-scoped player list)
+   ========================================================== */
+.player-add-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.player-add-form .input-field {
+  flex: 1;
+  min-width: 220px;
+}
+
+.player-add-form .btn {
+  min-width: 160px;
+}
+
+.player-item-editable {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.player-name-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.player-stat-pills {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-3);
+}
+
+.player-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.player-edit-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.player-edit-row .input-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+@media (max-width: 520px) {
+  .player-item-editable {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .player-actions {
+    justify-content: flex-end;
+  }
+}
