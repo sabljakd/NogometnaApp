@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
+import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import '../App.css';
@@ -11,6 +12,7 @@ import '../App.css';
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
+  const isTeamOwner = useIsTeamOwner(user);
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);
@@ -161,7 +163,7 @@ const MatchDetails = ({ user }) => {
         </div>
       </section>
 
-      {user && user.isAdmin && (
+      {isTeamOwner && (
         <>
           <section className="match-section">
             <h3>Dodaj igrače u timove</h3>
