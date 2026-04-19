@@ -15,6 +15,13 @@ const Schedule = ({ user }) => {
   const isTeamOwner = useIsTeamOwner(user);
   const [matches, setMatches] = useState([]);
 
+  // Quick-add forma state
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newDate, setNewDate] = useState('');
+  const [newTime, setNewTime] = useState('');
+  const [newLocation, setNewLocation] = useState('');
+  const [submittingMatch, setSubmittingMatch] = useState(false);
+
   useEffect(() => {
     if (!teamId) return;
     const unsubscribe = onSnapshot(collection(db, "teams", teamId, "matches"), (snapshot) => {
@@ -24,13 +31,35 @@ const Schedule = ({ user }) => {
     return () => unsubscribe();
   }, [teamId]);
 
-  const addMatch = async (match) => {
+  const resetAddForm = () => {
+    setNewDate('');
+    setNewTime('');
+    setNewLocation('');
+  };
+
+  const handleAddMatch = async (e) => {
+    e.preventDefault();
     if (!teamId) return;
+    if (!newDate || !newTime || !newLocation.trim()) {
+      alert("Popuni datum, vrijeme i lokaciju.");
+      return;
+    }
+
+    setSubmittingMatch(true);
     try {
-      await addDoc(collection(db, "teams", teamId, "matches"), { ...match, players: [] });
-      alert("Termin uspješno dodan!");
+      await addDoc(collection(db, "teams", teamId, "matches"), {
+        date: newDate,
+        time: newTime,
+        location: newLocation.trim(),
+        players: [],
+      });
+      resetAddForm();
+      setShowAddForm(false);
     } catch (error) {
       console.error("Greška pri dodavanju termina:", error);
+      alert("❌ Greška pri dodavanju termina.");
+    } finally {
+      setSubmittingMatch(false);
     }
   };
 
@@ -40,7 +69,6 @@ const Schedule = ({ user }) => {
 
     try {
       await deleteDoc(doc(db, "teams", teamId, "matches", id));
-      alert("Termin obrisan!");
     } catch (error) {
       console.error("Greška pri brisanju termina:", error);
     }
@@ -59,8 +87,79 @@ const Schedule = ({ user }) => {
         <span className="section-badge">{matches.length} termina</span>
       </div>
 
-      {/* Samo vlasnik tima može dodavati termine */}
-      {isTeamOwner && <AdminPanel user={user} addMatch={addMatch} />}
+      {isTeamOwner && (
+        <div className="schedule-quick-add">
+          {!showAddForm ? (
+            <button
+              onClick={() => setShowAddForm(true)}
+              className="btn btn-primary btn-lg schedule-quick-add-trigger"
+            >
+              ➕ Dodaj utakmicu
+            </button>
+          ) : (
+            <form onSubmit={handleAddMatch} className="schedule-quick-add-form">
+              <div className="schedule-quick-add-header">
+                <h3>Nova utakmica</h3>
+                <button
+                  type="button"
+                  onClick={() => { setShowAddForm(false); resetAddForm(); }}
+                  className="schedule-quick-add-close"
+                  aria-label="Zatvori"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="schedule-quick-add-grid">
+                <label>
+                  <span>📅 Datum</span>
+                  <input
+                    type="date"
+                    value={newDate}
+                    onChange={(e) => setNewDate(e.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  <span>⏰ Vrijeme</span>
+                  <input
+                    type="time"
+                    value={newTime}
+                    onChange={(e) => setNewTime(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="schedule-quick-add-location">
+                  <span>📍 Lokacija</span>
+                  <input
+                    type="text"
+                    placeholder="npr. Dvorana Infobip"
+                    value={newLocation}
+                    onChange={(e) => setNewLocation(e.target.value)}
+                    required
+                  />
+                </label>
+              </div>
+              <div className="schedule-quick-add-actions">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddForm(false); resetAddForm(); }}
+                  className="btn btn-secondary"
+                  disabled={submittingMatch}
+                >
+                  Odustani
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={submittingMatch}
+                >
+                  {submittingMatch ? '⏳ Dodajem…' : '💾 Spremi utakmicu'}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
 
       <div className="schedule-list">
         {sortedMatches.length > 0 ? (
@@ -90,6 +189,9 @@ const Schedule = ({ user }) => {
           <div className="empty-state">📭 Nema dostupnih utakmica.</div>
         )}
       </div>
+
+      {/* Upravljanje timom (igrači, sezone) — vidljivo samo vlasniku */}
+      {isTeamOwner && <AdminPanel user={user} />}
     </div>
   );
 };
