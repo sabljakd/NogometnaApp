@@ -82,7 +82,7 @@ const Landing = () => {
             {teams.map((team) => (
               <Link
                 key={team.id}
-                to={`/`}
+                to={`/t/${team.slug || team.id}`}
                 className="team-card"
                 title={team.name}
               >
