@@ -1848,3 +1848,211 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
   color: var(--text-3);
   border: 1px solid var(--border-2);
 }
+
+.landing-hero-cta {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.landing-hero-cta .btn {
+  text-decoration: none;
+}
+
+/* ============================================================ */
+/* CREATE TEAM FORMA                                             */
+/* ============================================================ */
+.create-team-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px 80px;
+}
+
+.create-team-hero {
+  text-align: center;
+  padding: 24px 0 32px;
+}
+
+.create-team-hero h1 {
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: var(--text-1);
+}
+
+.create-team-hero p {
+  color: var(--text-3);
+  font-size: 0.98rem;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+.create-team-form {
+  background: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.01em;
+}
+
+.form-hint {
+  color: var(--text-3);
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+
+.form-hint-below {
+  color: var(--text-3);
+  font-size: 0.76rem;
+  margin-top: 2px;
+}
+
+.form-field input[type="text"] {
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  color: var(--text-1);
+  padding: 12px 14px;
+  font-size: 0.96rem;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+
+.form-field input[type="text"]:focus {
+  border-color: #38bdf8;
+  background: var(--surface-1);
+}
+
+.slug-input-wrapper {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.slug-input-wrapper:focus-within {
+  border-color: #38bdf8;
+}
+
+.slug-prefix {
+  padding: 12px 10px 12px 14px;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  color: var(--text-3);
+  border-right: 1px solid var(--border-2);
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+.slug-input-wrapper input {
+  flex: 1;
+  background: transparent;
+  border: none !important;
+  padding: 12px 14px;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  color: var(--text-1);
+  outline: none;
+}
+
+.visibility-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 500px) {
+  .visibility-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+
+.visibility-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.visibility-option:hover {
+  border-color: #38bdf8;
+}
+
+.visibility-option.selected {
+  border-color: #00f5a0;
+  background: rgba(0, 245, 160, 0.06);
+}
+
+.visibility-option input[type="radio"] {
+  display: none;
+}
+
+.visibility-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.visibility-desc {
+  font-size: 0.78rem;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+.form-error {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.form-actions .btn {
+  min-width: 130px;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border-2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-1);
+  color: var(--text-1);
+}
