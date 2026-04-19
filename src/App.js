@@ -12,6 +12,7 @@ import AdminStats from './components/AdminStats';
 import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
+import CreateTeam from './components/CreateTeam';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
@@ -108,6 +109,7 @@ const App = () => {
                 <Route path="/leaderboard" component={Leaderboard} />
                 <Route path="/division" component={DivisionGenerator} />
                 <Route path="/directory" component={Landing} />
+                <Route path="/create-team" component={() => <CreateTeam user={user} />} />
                 {user.isAdmin && <Route path="/admin-stats" component={() => <AdminStats user={user} />} />}
                 <Redirect to="/" />
               </Switch>
