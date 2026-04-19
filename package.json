@@ -1,6 +1,6 @@
 {
   "name": "nogometna-aplikacija",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.0",
@@ -16,7 +16,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "prestart": "node scripts/set-version.js",
     "start": "react-scripts --openssl-legacy-provider start",
+    "prebuild": "node scripts/set-version.js",
     "build": "react-scripts --openssl-legacy-provider build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
