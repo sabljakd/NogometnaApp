@@ -20,6 +20,8 @@ import {
 } from '../firebase';
 import '../App.css';
 
+/* eslint-disable jsx-a11y/accessible-emoji */
+
 const slugify = (text) => {
   if (!text) return '';
   return text
@@ -178,7 +180,9 @@ const CreateTeam = ({ user }) => {
                 checked={visibility === 'public'}
                 onChange={() => setVisibility('public')}
               />
-              <span className="visibility-title">🌍 Javno</span>
+              <span className="visibility-title">
+                <span role="img" aria-label="globus">🌍</span> Javno
+              </span>
               <span className="visibility-desc">
                 Tim se pojavljuje u direktoriju i svatko može vidjeti statistiku.
               </span>
@@ -195,7 +199,9 @@ const CreateTeam = ({ user }) => {
                 checked={visibility === 'private'}
                 onChange={() => setVisibility('private')}
               />
-              <span className="visibility-title">🔒 Privatno</span>
+              <span className="visibility-title">
+                <span role="img" aria-label="lokot">🔒</span> Privatno
+              </span>
               <span className="visibility-desc">
                 Tim je skriven iz direktorija. (Password zaštita uskoro.)
               </span>
