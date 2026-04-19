@@ -14,6 +14,7 @@ import DivisionGenerator from './components/DivisionGenerator';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
+import { APP_VERSION, APP_COMMIT } from './version';
 import './App.css';
 
 const App = () => {
@@ -121,6 +122,9 @@ const App = () => {
             </p>
           </div>
         )}
+        <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
+          v{APP_VERSION} · {APP_COMMIT}
+        </div>
       </div>
     </Router>
     </TeamProvider>
