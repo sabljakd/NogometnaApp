@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
+import { useTeamPath } from '../hooks/useTeamPath';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import '../App.css';
@@ -9,6 +10,7 @@ import '../App.css';
 
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
+  const tp = useTeamPath();
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);
@@ -46,7 +48,7 @@ const MatchDetails = ({ user }) => {
             setStatsData(formattedStats);
           }
         } else {
-          history.push("/schedule");
+          history.push(tp("/schedule"));
         }
       } catch (error) {
         console.error("Greška pri dohvaćanju utakmice:", error);
