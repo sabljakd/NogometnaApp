@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AdminPanel from './AdminPanel';
 import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
+import { useTeamPath } from '../hooks/useTeamPath';
 import { Link } from 'react-router-dom';
 import '../App.css';
 
@@ -9,6 +10,7 @@ import '../App.css';
 
 const Schedule = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
+  const tp = useTeamPath();
   const [matches, setMatches] = useState([]);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ const Schedule = ({ user }) => {
               <div className="schedule-actions">
                 {user && user.isAdmin && (
                   <>
-                    <Link to={`/match/${match.id}`} className="btn btn-info btn-sm">
+                    <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
                       ✏️ Uredi
                     </Link>
                     <button onClick={() => deleteMatch(match.id)} className="btn btn-danger btn-sm">
