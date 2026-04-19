@@ -115,8 +115,8 @@ const TeamSettings = () => {
         ownerUid: teamData.ownerUid,
         teamName: trimmedName,
         visibility,
-        passwordEnabled,
-        createdAt: serverTimestamp(),
+        passwordEnabled: !!teamData.passwordEnabled,
+        createdAt: teamData.createdAt || serverTimestamp(),
       };
 
       if (cleanSlug !== teamData.slug) {
@@ -135,7 +135,6 @@ const TeamSettings = () => {
           tx.set(teamRef, teamFields, { merge: true });
         });
 
-        // Ako se slug promijeni, makni stari localStorage unlock
         localStorage.removeItem(`team-unlocked:${teamData.slug}`);
       } else {
         await setDoc(doc(db, 'teams', teamId), teamFields, { merge: true });
@@ -364,6 +363,7 @@ const TeamSettings = () => {
               <span className="visibility-title">🌍 Javno</span>
               <span className="visibility-desc">Tim je vidljiv u direktoriju i pristupačan svima.</span>
             </label>
+
             <label className={`visibility-option ${visibility === 'private' ? 'selected' : ''}`}>
               <input
                 type="radio"
@@ -373,7 +373,7 @@ const TeamSettings = () => {
                 onChange={() => setVisibility('private')}
               />
               <span className="visibility-title">🔒 Privatno</span>
-              <span className="visibility-desc">Tim se ne prikazuje u direktoriju i vide ga samo owneri.</span>
+              <span className="visibility-desc">Tim se ne prikazuje u direktoriju i vidi ga samo owner.</span>
             </label>
           </div>
         </div>
@@ -385,11 +385,21 @@ const TeamSettings = () => {
               <input
                 type="checkbox"
                 checked={passwordEnabled}
-                onChange={(e) => setPasswordEnabled(e.target.checked)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setPasswordEnabled(checked);
+
+                  if (!checked && teamData.passwordEnabled) {
+                    setError('Za uklanjanje postojeće lozinke klikni "Ukloni lozinku".');
+                    setSuccess('');
+                  } else {
+                    setError('');
+                  }
+                }}
               />
               <span className="visibility-title">🔐 Zaključaj tim lozinkom</span>
               <span className="visibility-desc">
-                Tim ostaje vidljiv, ali prije ulaska traži lozinku. Ovo je soft lock, ne prava sigurnosna zaštita.
+                Tim može ostati vidljiv u direktoriju, ali prije ulaska traži lozinku.
               </span>
             </label>
           </div>
@@ -422,14 +432,16 @@ const TeamSettings = () => {
                   {passwordSaving ? '⏳ Spremam lozinku…' : '🔐 Spremi lozinku'}
                 </button>
 
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleRemovePassword}
-                  disabled={passwordSaving}
-                >
-                  Ukloni lozinku
-                </button>
+                {teamData.passwordEnabled && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleRemovePassword}
+                    disabled={passwordSaving}
+                  >
+                    Ukloni lozinku
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -473,7 +485,11 @@ const TeamSettings = () => {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => { setShowDeleteConfirm(false); setConfirmName(''); setError(''); }}
+                onClick={() => {
+                  setShowDeleteConfirm(false);
+                  setConfirmName('');
+                  setError('');
+                }}
                 disabled={deleting}
               >
                 Odustani
