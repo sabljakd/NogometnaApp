@@ -9,6 +9,8 @@ import { Link } from 'react-router-dom';
 import { db, collection, getDocs, query, where } from '../firebase';
 import '../App.css';
 
+/* eslint-disable jsx-a11y/accessible-emoji */
+
 const Landing = () => {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
