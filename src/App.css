@@ -1849,6 +1849,12 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
   border: 1px solid var(--border-2);
 }
 
+.badge-locked {
+  background: rgba(255, 193, 7, 0.12);
+  color: #b78103;
+  border: 1px solid rgba(255, 193, 7, 0.28);
+}
+
 .landing-hero-cta {
   margin-top: 24px;
   display: flex;

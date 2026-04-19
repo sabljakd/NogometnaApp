@@ -1,7 +1,7 @@
 // ============================================================
 // Landing — javni direktorij svih timova.
 // Prikazuje kartice svih timova s visibility === "public".
-// Private timovi (kasnije) će biti prikazani kao zaključani.
+// Ako tim ima passwordEnabled, prikazuje se kao locked.
 // ============================================================
 
 import React, { useEffect, useState } from 'react';
@@ -23,9 +23,10 @@ const Landing = () => {
           collection(db, 'teams'),
           where('visibility', '==', 'public')
         );
+
         const snap = await getDocs(q);
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        // Sortiraj po imenu
+
         list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setTeams(list);
       } catch (e) {
@@ -35,6 +36,7 @@ const Landing = () => {
         setLoading(false);
       }
     };
+
     fetchTeams();
   }, []);
 
@@ -87,14 +89,35 @@ const Landing = () => {
                 title={team.name}
               >
                 <div className="team-card-avatar">{initials(team.name)}</div>
+
                 <div className="team-card-body">
                   <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
+
                   <div className="team-card-meta">
                     <span className="team-card-slug">@{team.slug || team.id}</span>
+
                     <span className={`team-card-badge badge-${team.visibility}`}>
                       {team.visibility === 'public' ? 'Javno' : 'Privatno'}
                     </span>
+
+                    {team.passwordEnabled && (
+                      <span className="team-card-badge badge-locked">
+                        🔒 Locked
+                      </span>
+                    )}
                   </div>
+
+                  {team.passwordEnabled && (
+                    <p
+                      style={{
+                        marginTop: 8,
+                        fontSize: '0.85rem',
+                        color: 'var(--text-3)',
+                      }}
+                    >
+                      Za ulazak u tim potrebna je lozinka.
+                    </p>
+                  )}
                 </div>
               </Link>
             ))}

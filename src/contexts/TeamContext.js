@@ -1,17 +1,14 @@
 // ============================================================
 // TeamContext — pruža trenutni teamId, teamData, slug.
 //
-// Lookup flow (post-refactor, radi pod strict firestore.rules):
-//   1. getDoc(slugs/{slug}) → { teamId, ownerUid }
+// Lookup flow:
+//   1. getDoc(slugs/{slug}) → meta o timu
 //   2. getDoc(teams/{teamId}) → team podaci
-// Oba su point-readovi → rules ih evaluiraju per-doc i OR uvjet
-// (public || owner) radi bez list-query constraint akrobacija.
 //
-// Slug iz /t/:slug/..., default "infobip" za legacy korijenske rute.
-// Bootstrap merge (ownerId->ownerUid, default visibility) je IZBAČEN
-// — te normalizacije obavlja scripts/migrate-slugs.js jednokratno.
-//
-// MORA biti unutar <Router> jer koristi useLocation.
+// Soft lock model:
+//   - team je i dalje čitljiv
+//   - ako teamData.passwordEnabled === true, označimo locked=true
+//   - TeamScope onda odlučuje hoće li prikazati UnlockTeam
 // ============================================================
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -26,6 +23,8 @@ const TeamContext = createContext({
   slug: null,
   loading: true,
   error: null,
+  locked: false,
+  slugMeta: null,
 });
 
 // Izvuci slug iz /t/:slug/... putanje
@@ -42,6 +41,8 @@ export const TeamProvider = ({ children }) => {
   const [teamData, setTeamData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [locked, setLocked] = useState(false);
+  const [slugMeta, setSlugMeta] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,9 +52,11 @@ export const TeamProvider = ({ children }) => {
       setError(null);
       setTeamId(null);
       setTeamData(null);
+      setLocked(false);
+      setSlugMeta(null);
 
       try {
-        // 1. Resolve slug -> teamId preko slugs registry (world-readable).
+        // 1. Resolve slug -> meta preko slugs registry
         const slugSnap = await getDoc(doc(db, 'slugs', slug));
         if (cancelled) return;
 
@@ -63,34 +66,39 @@ export const TeamProvider = ({ children }) => {
           return;
         }
 
-        const { teamId: resolvedTeamId } = slugSnap.data();
+        const slugData = slugSnap.data();
+        setSlugMeta(slugData);
+
+        const { teamId: resolvedTeamId } = slugData;
         if (!resolvedTeamId) {
           setError(`Slug "${slug}" je oštećen (nema teamId).`);
           setLoading(false);
           return;
         }
 
-        // 2. Učitaj team doc. Rules: allow read if public || owner.
+        // 2. Učitaj team doc
         const teamSnap = await getDoc(doc(db, 'teams', resolvedTeamId));
         if (cancelled) return;
 
         if (!teamSnap.exists()) {
-          // Stale slug doc — tim obrisan ali slug nije. Tretiraj kao 404.
           setError(`Tim "${slug}" ne postoji.`);
           setLoading(false);
           return;
         }
 
+        const resolvedTeamData = { id: teamSnap.id, ...teamSnap.data() };
+
         setTeamId(teamSnap.id);
-        setTeamData({ id: teamSnap.id, ...teamSnap.data() });
+        setTeamData(resolvedTeamData);
+        setLocked(!!resolvedTeamData.passwordEnabled);
       } catch (e) {
         console.error('❌ Greška pri dohvaćanju tima:', e);
+
         if (!cancelled) {
-          // Firestore permission-denied → tim postoji ali je privatan.
           if (e && e.code === 'permission-denied') {
-            setError(`Tim "${slug}" je privatan.`);
+            setError(`Nemate pristup timu "${slug}".`);
           } else {
-            setError(e.message);
+            setError(e.message || 'Greška pri dohvaćanju tima.');
           }
         }
       } finally {
@@ -107,15 +115,13 @@ export const TeamProvider = ({ children }) => {
 
   return (
     <TeamContext.Provider
-      value={{ teamId, teamData, slug, loading, error }}
+      value={{ teamId, teamData, slug, loading, error, locked, slugMeta }}
     >
       {children}
     </TeamContext.Provider>
   );
 };
 
-// Hook koji koriste komponente:
-//   const { teamId, teamData, slug } = useTeam();
 export const useTeam = () => useContext(TeamContext);
 
 export default TeamContext;
