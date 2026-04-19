@@ -88,16 +88,13 @@ const Home = () => {
     return name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   };
 
-  // Pronađi nadolazeću i posljednju odigranu utakmicu
-  const { nextMatch, lastPlayed } = useMemo(() => {
+  // Pronađi nadolazeću utakmicu
+  const { nextMatch } = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const upcoming = matches
       .filter(m => m.date && new Date(m.date) >= today)
       .sort((a, b) => new Date(a.date) - new Date(b.date));
-    const played = matches
-      .filter(m => m.date && new Date(m.date) < today)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
-    return { nextMatch: upcoming[0] || null, lastPlayed: played[0] || null };
+    return { nextMatch: upcoming[0] || null };
   }, [matches]);
 
   const isPast = (m) => m && m.date && new Date(m.date) < new Date(new Date().setHours(0, 0, 0, 0));
