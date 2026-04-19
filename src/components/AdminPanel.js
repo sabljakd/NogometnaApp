@@ -14,9 +14,6 @@ const AdminPanel = ({ user }) => {
   const [goals, setGoals] = useState(0);
   const [assists, setAssists] = useState(0);
   const [matchesPlayed, setMatchesPlayed] = useState(0);
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
-  const [location, setLocation] = useState('');
 
   // PlayerManager state
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -239,36 +236,6 @@ const AdminPanel = ({ user }) => {
     }
   };
 
-  const addMatch = async (e) => {
-    e.preventDefault();
-    if (!teamId) return;
-    if (!date || !time || !location) {
-      alert("Sva polja su obavezna!");
-      return;
-    }
-
-    try {
-      const dayOfWeek = new Date(date).toLocaleDateString('hr-HR', {
-        weekday: 'long'
-      }).toLowerCase();
-
-      await addDoc(collection(db, "teams", teamId, "matches"), {
-        date,
-        time,
-        location,
-        day: dayOfWeek,
-        players: []
-      });
-
-      alert("Utakmica dodana!");
-      setDate('');
-      setTime('');
-      setLocation('');
-    } catch (error) {
-      console.error("Greška pri dodavanju utakmice:", error);
-    }
-  };
-
   const resetAllStats = async () => {
     if (!teamId) return;
     if (!window.confirm("Jeste li sigurni da želite resetirati sve statistike igrača na nulu?")) return;
@@ -286,103 +253,6 @@ const AdminPanel = ({ user }) => {
       window.location.reload();
     } catch (error) {
       console.error("Greška pri resetiranju statistika igrača:", error);
-    }
-  };
-
-  const rebuildPlayerDailyStats = async () => {
-    if (!teamId) return;
-    try {
-      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
-      const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
-
-      const statsMap = {};
-
-      matchesSnapshot.forEach((matchDoc) => {
-        const matchData = matchDoc.data();
-        const playerStats = matchData.stats || {};
-        const teamA = matchData.teamA || [];
-        const teamB = matchData.teamB || [];
-        const allPlayers = [...new Set([...teamA, ...teamB])];
-
-        const dayName = new Date(matchData.date).toLocaleDateString('hr-HR', {
-          weekday: 'long'
-        }).toLowerCase();
-
-        allPlayers.forEach((playerName) => {
-          if (!statsMap[playerName]) {
-            statsMap[playerName] = {};
-          }
-
-          if (!statsMap[playerName][dayName]) {
-            statsMap[playerName][dayName] = { goals: 0, assists: 0, matchesPlayed: 0 };
-          }
-
-          const goals = Number(playerStats[playerName]?.goals) || 0;
-          const assists = Number(playerStats[playerName]?.assists) || 0;
-
-          statsMap[playerName][dayName].goals += goals;
-          statsMap[playerName][dayName].assists += assists;
-          statsMap[playerName][dayName].matchesPlayed += 1;
-        });
-      });
-
-      for (const playerDoc of playersSnapshot.docs) {
-        const playerRef = doc(db, "teams", teamId, "players", playerDoc.id);
-        const name = playerDoc.data().name;
-
-        const dailyStats = statsMap[name] || {};
-
-        let totalGoals = 0;
-        let totalAssists = 0;
-        let totalMatches = 0;
-
-        Object.values(dailyStats).forEach(day => {
-          totalGoals += day.goals || 0;
-          totalAssists += day.assists || 0;
-          totalMatches += day.matchesPlayed || 0;
-        });
-
-        await updateDoc(playerRef, {
-          stats: dailyStats,
-          goals: totalGoals,
-          assists: totalAssists,
-          matchesPlayed: totalMatches
-        });
-
-        console.log(`📅 Statistika po danima + ukupno ažurirana za ${name}`);
-      }
-
-      alert("📊 Statistika po danima uspješno ažurirana!");
-    } catch (error) {
-      console.error("❌ Greška pri ažuriranju dnevne statistike:", error);
-    }
-  };
-
-  const rebuildMatchDays = async () => {
-    if (!teamId) return;
-    try {
-      const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
-
-      for (const matchDoc of matchesSnapshot.docs) {
-        const matchData = matchDoc.data();
-        const matchRef = doc(db, "teams", teamId, "matches", matchDoc.id);
-
-        if (matchData.date) {
-          const day = new Date(matchData.date).toLocaleDateString("hr-HR", {
-            weekday: "long",
-          }).toLowerCase();
-
-          await updateDoc(matchRef, {
-            day: day
-          });
-
-          console.log(`✅ Match ${matchDoc.id} - day: ${day}`);
-        }
-      }
-
-      alert("📅 Dan u tjednu (day) uspješno dodan svim utakmicama!");
-    } catch (error) {
-      console.error("❌ Greška prilikom dodavanja day polja u matches:", error);
     }
   };
 
@@ -503,32 +373,12 @@ const AdminPanel = ({ user }) => {
         <h2>⚙ Admin Panel</h2>
       </div>
 
-      <div className="admin-actions-row">
-        <button onClick={handleArchiveSeason} className="archive-button">📦 Arhiviraj sezonu</button>
-        <button onClick={handleResetSeason} className="btn btn-danger">🔄 Resetiraj sezonu</button>
-      </div>
-
       <div className="admin-section">
-        <h3>➕ Dodaj novu utakmicu</h3>
-        <form onSubmit={addMatch} className="form-grid">
-          <div>
-            <label>📅 Datum:</label>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </div>
-          <div>
-            <label>⏰ Vrijeme:</label>
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
-          </div>
-          <div>
-            <label>📍 Lokacija:</label>
-            <input type="text" placeholder="Lokacija" value={location} onChange={(e) => setLocation(e.target.value)} required />
-          </div>
-          <button type="submit" className="add-match-btn">Dodaj utakmicu</button>
-        </form>
-      </div>
-
-      <div className="admin-section">
-        <h3>🛠 Uređivanje statistike igrača</h3>
+        <h3>🛠 Ručna korekcija statistike igrača</h3>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
+          Ovo direktno prepisuje ukupne brojeve igrača — koristi samo za korekciju. Normalna
+          statistika dolazi iz utakmica (klik na "Uredi" kraj termina).
+        </p>
         <div className="form-grid">
           <div>
             <label>🎯 Odaberi igrača:</label>
@@ -553,13 +403,6 @@ const AdminPanel = ({ user }) => {
           </div>
           <button onClick={updateStats} className="update-stats-btn">Spremi promjene</button>
         </div>
-        <button className="reset-button" onClick={resetAllStats}>🗑 Resetiraj sve statistike</button>
-        <button className="rebuild-button" onClick={rebuildPlayerDailyStats}>
-          ♻️ Rebuild statistike po danima
-        </button>
-        <button className="rebuild-button" onClick={rebuildMatchDays}>
-          🔁 Dodaj dan (day) svim utakmicama
-        </button>
       </div>
 
       <div className="admin-section">
@@ -654,6 +497,19 @@ const AdminPanel = ({ user }) => {
               ))}
           </ul>
         )}
+      </div>
+
+      <div className="admin-section">
+        <h3>🗓️ Sezona (napredno)</h3>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
+          Arhiviraj kopira trenutne igrače i utakmice u arhivu (seasons/1).
+          Resetiranje briše utakmice i postavlja statistiku igrača na 0. Pažljivo.
+        </p>
+        <div className="admin-actions-row">
+          <button onClick={handleArchiveSeason} className="archive-button">📦 Arhiviraj sezonu</button>
+          <button onClick={handleResetSeason} className="btn btn-danger">🔄 Resetiraj sezonu</button>
+          <button onClick={resetAllStats} className="btn btn-danger">🗑 Resetiraj statistike igrača</button>
+        </div>
       </div>
 
       {/* ====================================================== */}
