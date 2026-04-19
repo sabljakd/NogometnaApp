@@ -17,8 +17,33 @@ import TeamScope from './components/TeamScope';
 
 import Home from "./components/Home";
 import { TeamProvider } from './contexts/TeamContext';
+import { useTeamPath } from './hooks/useTeamPath';
 import { APP_VERSION, APP_COMMIT } from './version';
 import './App.css';
+
+// ============================================================
+// NavBar — koristi useTeamPath da prilagodi linkove trenutnom timu.
+// Mora biti ispod TeamProvider-a i Router-a.
+// ============================================================
+const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
+  const tp = useTeamPath();
+  return (
+    <nav className="navbar">
+      <h1>Nogometni Termini</h1>
+      <div className="hamburger" onClick={toggleMenu}>☰</div>
+      <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
+        <Link to={tp('/')} onClick={closeMenu}>Početna</Link>
+        {user.isAdmin && <Link to={tp('/schedule')} onClick={closeMenu}>Raspored</Link>}
+        <Link to={tp('/profile')} onClick={closeMenu}>Profil</Link>
+        <Link to={tp('/leaderboard')} onClick={closeMenu}>Rang Lista</Link>
+        <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>
+        <Link to="/directory" onClick={closeMenu}>Timovi</Link>
+        {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
+        <button onClick={() => { onLogout(); closeMenu(); }}>Odjava</button>
+      </div>
+    </nav>
+  );
+};
 
 // ============================================================
 // AppBody — unutar Routera, koristi hooks koji ovise o Routeru.
@@ -86,20 +111,13 @@ const AppBody = () => {
     <div>
       {user ? (
         <>
-          <nav className="navbar">
-            <h1>Nogometni Termini</h1>
-            <div className="hamburger" onClick={toggleMenu}>☰</div>
-            <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
-              <Link to="/" onClick={closeMenu}>Početna</Link>
-              {user.isAdmin && <Link to="/schedule" onClick={closeMenu}>Raspored</Link>}
-              <Link to="/profile" onClick={closeMenu}>Profil</Link>
-              <Link to="/leaderboard" onClick={closeMenu}>Rang Lista</Link>
-              <Link to="/division" onClick={closeMenu}>Podjela Timova</Link>
-              <Link to="/directory" onClick={closeMenu}>Timovi</Link>
-              {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
-              <button onClick={() => { handleLogout(); closeMenu(); }}>Odjava</button>
-            </div>
-          </nav>
+          <NavBar
+            user={user}
+            menuOpen={menuOpen}
+            toggleMenu={toggleMenu}
+            closeMenu={closeMenu}
+            onLogout={handleLogout}
+          />
 
           <div className="container">
             <Switch>
