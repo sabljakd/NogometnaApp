@@ -12,8 +12,7 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
-  query,
-  where,
+  runTransaction,
   serverTimestamp,
 } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
@@ -88,28 +87,41 @@ const TeamSettings = () => {
 
     setSaving(true);
     try {
-      if (cleanSlug !== teamData.slug) {
-        const q = query(collection(db, 'teams'), where('slug', '==', cleanSlug));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          setError(`Slug "${cleanSlug}" je već zauzet.`);
-          setSaving(false);
-          return;
-        }
-      }
+      const teamFields = {
+        name: trimmedName,
+        slug: cleanSlug,
+        description: description.trim(),
+        logo: logo.trim() || null,
+        visibility,
+        updatedAt: serverTimestamp(),
+      };
 
-      await setDoc(
-        doc(db, 'teams', teamId),
-        {
-          name: trimmedName,
-          slug: cleanSlug,
-          description: description.trim(),
-          logo: logo.trim() || null,
-          visibility,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
+      if (cleanSlug !== teamData.slug) {
+        // Slug rename → atomično rezerviraj novi slug doc, obriši stari,
+        // i patch-aj team. Bez transakcije se može dogoditi da novi slug
+        // bude zauzet u međuvremenu ili da ostane orphan zapis.
+        const oldSlugRef = doc(db, 'slugs', teamData.slug);
+        const newSlugRef = doc(db, 'slugs', cleanSlug);
+        const teamRef = doc(db, 'teams', teamId);
+
+        await runTransaction(db, async (tx) => {
+          const newSlugSnap = await tx.get(newSlugRef);
+          if (newSlugSnap.exists()) {
+            throw new Error(`SLUG_TAKEN:${cleanSlug}`);
+          }
+
+          tx.delete(oldSlugRef);
+          tx.set(newSlugRef, {
+            teamId,
+            ownerUid: teamData.ownerUid,
+            createdAt: serverTimestamp(),
+          });
+          tx.set(teamRef, teamFields, { merge: true });
+        });
+      } else {
+        // Nema rename-a — obični merge update.
+        await setDoc(doc(db, 'teams', teamId), teamFields, { merge: true });
+      }
 
       setSuccess('✅ Postavke spremljene.');
 
@@ -118,7 +130,11 @@ const TeamSettings = () => {
       }
     } catch (err) {
       console.error(err);
-      setError('Greška pri spremanju: ' + err.message);
+      if (err.message && err.message.startsWith('SLUG_TAKEN:')) {
+        setError(`Slug "${cleanSlug}" je već zauzet.`);
+      } else {
+        setError('Greška pri spremanju: ' + err.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -153,6 +169,21 @@ const TeamSettings = () => {
       }
 
       await deleteDoc(doc(db, 'teams', teamId));
+
+      // Obriši slug registry zapis na kraju (nakon team doc-a):
+      // ako padne ranije, team doc ostaje pa još uvijek možeš
+      // ponoviti brisanje. Obrnut redoslijed bi ostavio slug koji
+      // pokazuje u prazno.
+      if (teamData.slug) {
+        try {
+          await deleteDoc(doc(db, 'slugs', teamData.slug));
+        } catch (slugErr) {
+          // Ne-fatalno; rules bi to mogli odbiti ako slug pripada drugom
+          // teamu (collision iz migracije). Logiraj i nastavi.
+          console.warn('⚠ Nisam mogao obrisati slugs/' + teamData.slug + ':', slugErr);
+        }
+      }
+
       history.push('/directory');
     } catch (err) {
       console.error(err);

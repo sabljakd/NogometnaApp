@@ -1,28 +1,22 @@
 // ============================================================
 // TeamContext — pruža trenutni teamId, teamData, slug.
 //
-// Sada dinamički: izvlači slug iz URL-a (/t/:slug/...). Ako URL
-// nije team-scoped, koristi default slug "infobip" (legacy Infobip
-// tim i dalje radi na starim rutama /, /schedule, /leaderboard...).
+// Lookup flow (post-refactor, radi pod strict firestore.rules):
+//   1. getDoc(slugs/{slug}) → { teamId, ownerUid }
+//   2. getDoc(teams/{teamId}) → team podaci
+// Oba su point-readovi → rules ih evaluiraju per-doc i OR uvjet
+// (public || owner) radi bez list-query constraint akrobacija.
 //
-// Lookup: teams kolekcija → query where slug == value → uzmi prvi
-// dokument. Auto-bootstrapa nedostajuća metadata polja..
+// Slug iz /t/:slug/..., default "infobip" za legacy korijenske rute.
+// Bootstrap merge (ownerId->ownerUid, default visibility) je IZBAČEN
+// — te normalizacije obavlja scripts/migrate-slugs.js jednokratno.
 //
 // MORA biti unutar <Router> jer koristi useLocation.
 // ============================================================
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  db,
-  doc,
-  collection,
-  getDocs,
-  query,
-  where,
-  setDoc,
-  serverTimestamp,
-} from '../firebase';
+import { db, doc, getDoc } from '../firebase';
 
 const DEFAULT_SLUG = 'infobip';
 
@@ -59,44 +53,46 @@ export const TeamProvider = ({ children }) => {
       setTeamData(null);
 
       try {
-        const q = query(collection(db, 'teams'), where('slug', '==', slug));
-        const snap = await getDocs(q);
-
+        // 1. Resolve slug -> teamId preko slugs registry (world-readable).
+        const slugSnap = await getDoc(doc(db, 'slugs', slug));
         if (cancelled) return;
 
-        if (snap.empty) {
+        if (!slugSnap.exists()) {
           setError(`Tim "${slug}" ne postoji.`);
           setLoading(false);
           return;
         }
 
-        const docSnap = snap.docs[0];
-        const data = docSnap.data();
-
-        // Dopuni nedostajuća metadata polja (merge).
-        const missing = {};
-        if (!data.name) missing.name = slug;
-        if (!data.slug) missing.slug = slug;
-        if (!data.visibility) missing.visibility = 'public';
-        if (!data.createdAt) missing.createdAt = serverTimestamp();
-
-        // Legacy migracijski dokumenti zapisali su vlasnika kao ownerId.
-        // Normaliziraj na ownerUid (koje koristi ostatak aplikacije).
-        if (!data.ownerUid && data.ownerId) {
-          missing.ownerUid = data.ownerId;
+        const { teamId: resolvedTeamId } = slugSnap.data();
+        if (!resolvedTeamId) {
+          setError(`Slug "${slug}" je oštećen (nema teamId).`);
+          setLoading(false);
+          return;
         }
 
-        if (Object.keys(missing).length > 0) {
-          await setDoc(doc(db, 'teams', docSnap.id), missing, { merge: true });
-        }
-
+        // 2. Učitaj team doc. Rules: allow read if public || owner.
+        const teamSnap = await getDoc(doc(db, 'teams', resolvedTeamId));
         if (cancelled) return;
 
-        setTeamId(docSnap.id);
-        setTeamData({ id: docSnap.id, ...data, ...missing });
+        if (!teamSnap.exists()) {
+          // Stale slug doc — tim obrisan ali slug nije. Tretiraj kao 404.
+          setError(`Tim "${slug}" ne postoji.`);
+          setLoading(false);
+          return;
+        }
+
+        setTeamId(teamSnap.id);
+        setTeamData({ id: teamSnap.id, ...teamSnap.data() });
       } catch (e) {
         console.error('❌ Greška pri dohvaćanju tima:', e);
-        if (!cancelled) setError(e.message);
+        if (!cancelled) {
+          // Firestore permission-denied → tim postoji ali je privatan.
+          if (e && e.code === 'permission-denied') {
+            setError(`Tim "${slug}" je privatan.`);
+          } else {
+            setError(e.message);
+          }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -1,0 +1,179 @@
+rules_version = '2';
+
+// ============================================================
+// NogometnaApp — Firestore Security Rules
+// ------------------------------------------------------------
+// Multi-tenant model:
+//   teams/{teamId}                                            — tenant doc
+//   teams/{teamId}/players/{playerId}
+//   teams/{teamId}/matches/{matchId}
+//   teams/{teamId}/seasons/{seasonId}
+//   teams/{teamId}/seasons/{seasonId}/players/{playerId}
+//   teams/{teamId}/seasons/{seasonId}/matches/{matchId}
+//   slugs/{slug}                                              — lookup registry
+//
+// Permissions:
+//   * READ na team + subcollection: dopušteno svima (i anon) kada je
+//     team.visibility == 'public'. Privatni tim čita samo owner.
+//   * WRITE bilo gdje pod timom: samo vlasnik (auth.uid == ownerUid).
+//   * CREATE teama: bilo koji prijavljeni user, ali mora postaviti
+//     ownerUid == svoj uid.
+//   * ownerUid se ne može promijeniti na update (sprječava tihi
+//     transfer vlasništva).
+//   * slugs/{slug}: world-readable (public lookup od anon usera),
+//     create + delete samo ako caller postavi/ima ownerUid == auth.uid.
+//     Rename tima = delete starog + create novog u jednoj transakciji.
+//
+// Napomena o migraciji:
+//   - Legacy top-level kolekcije (players, matches, *_sezona1) su
+//     zaključane. Otključaj privremeno samo za migracijsku skriptu.
+//   - Prije prvog deploya ovih pravila, mora se pokrenuti
+//     scripts/migrate-slugs.js (Admin SDK) koji:
+//       (a) popuni slugs/{team.slug} za svaki postojeći tim,
+//       (b) normalizira legacy ownerId -> ownerUid.
+//     Bootstrap merge iz TeamContexta je namjerno uklonjen.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----- Helpers -----
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function teamData(teamId) {
+      return get(/databases/$(database)/documents/teams/$(teamId)).data;
+    }
+
+    function isTeamOwner(teamId) {
+      return isSignedIn() &&
+             request.auth.uid == teamData(teamId).ownerUid;
+    }
+
+    function teamIsPublic(teamId) {
+      return teamData(teamId).visibility == 'public';
+    }
+
+    function canReadTeamChild(teamId) {
+      return teamIsPublic(teamId) || isTeamOwner(teamId);
+    }
+
+    // Na create još nema resource.data — koristimo request.resource.
+    function isCreatingAsOwner() {
+      return isSignedIn() &&
+             request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    function ownerUidUnchanged() {
+      return request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // ----- /teams/{teamId} -----
+
+    match /teams/{teamId} {
+
+      // get/list: javni tim svima; privatni tim samo vlasniku.
+      // Landing (/directory) radi where('visibility','==','public')
+      // što zadovoljava prvu polovicu uvjeta pa list prolazi.
+      // TeamContext koristi getDoc preko slugs registry pa mu
+      // list-query constraint pravila ne smetaju.
+      allow read: if resource.data.visibility == 'public'
+                     || (isSignedIn() &&
+                         request.auth.uid == resource.data.ownerUid);
+
+      // create: signed-in, mora postaviti sebe kao ownera
+      allow create: if isCreatingAsOwner();
+
+      // update: samo owner; ownerUid ne smije se mijenjati
+      allow update: if isSignedIn()
+                       && request.auth.uid == resource.data.ownerUid
+                       && ownerUidUnchanged();
+
+      // delete: samo owner (cascade radi klijent u TeamSettings)
+      allow delete: if isSignedIn()
+                       && request.auth.uid == resource.data.ownerUid;
+
+      // ----- Subcollections -----
+
+      match /players/{playerId} {
+        allow read:  if canReadTeamChild(teamId);
+        allow write: if isTeamOwner(teamId);
+      }
+
+      match /matches/{matchId} {
+        allow read:  if canReadTeamChild(teamId);
+        allow write: if isTeamOwner(teamId);
+      }
+
+      match /seasons/{seasonId} {
+        allow read:  if canReadTeamChild(teamId);
+        allow write: if isTeamOwner(teamId);
+
+        // seasons/{seasonId}/(players|matches)/{docId}
+        match /{subcollection}/{docId} {
+          allow read:  if canReadTeamChild(teamId);
+          allow write: if isTeamOwner(teamId);
+        }
+      }
+    }
+
+    // ----- /slugs/{slug} -----
+    // Lookup registry: slug -> { teamId, ownerUid }.
+    // World-readable da anon user može razriješiti /t/:slug URL bez
+    // list-querya nad /teams/. Update je zabranjen — rename ide kao
+    // delete+create u jednoj transakciji.
+    match /slugs/{slug} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+                       && request.resource.data.ownerUid == request.auth.uid
+                       && request.resource.data.teamId is string
+                       && request.resource.data.teamId.size() > 0;
+
+      // Nema updatea — slug docs su immutable. Rename = delete + create.
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+                       && request.auth.uid == resource.data.ownerUid;
+    }
+
+    // ----- /users/{userKey} -----
+    // Login.js piše u users/{email}, App.js prvo čita po emailu pa po
+    // uid-u. Mixed id scheme → read svima prijavljenima, write samo
+    // za vlastiti zapis (po uidu ili emailu).
+    match /users/{userKey} {
+      allow read:  if isSignedIn();
+      allow write: if isSignedIn()
+                      && (userKey == request.auth.uid
+                          || userKey == request.auth.token.email);
+    }
+
+    // ----- Legacy top-level (locked down) -----
+    // Namjerno eksplicitno: ako nešto padne ovdje, jasno je zašto.
+    // Otključaj privremeno samo za migracijsku skriptu.
+    match /players/{doc}         { allow read, write: if false; }
+    match /matches/{doc}         { allow read, write: if false; }
+    match /players_sezona1/{doc} { allow read, write: if false; }
+    match /matches_sezona1/{doc} { allow read, write: if false; }
+
+    // ----- Default deny (explicit) -----
+    // Firestore default je već deny, ovo je samo za čitljivost.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ============================================================
+// DEPLOY REDOSLIJED
+// ------------------------------------------------------------
+// 1) Pokreni jednokratnu migraciju:  node scripts/migrate-slugs.js
+//    (popunjava slugs/{slug} i normalizira ownerId -> ownerUid).
+// 2) Deployaj pravila:  firebase deploy --only firestore:rules
+// 3) Deployaj frontend s novim TeamContext/CreateTeam/TeamSettings.
+//
+// Obrnuti redoslijed pravila+frontend ostavlja postojeće timove bez
+// slug registry zapisa i app ih neće moći razriješiti iz URL-a.
+// ============================================================

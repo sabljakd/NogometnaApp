@@ -24,3 +24,8 @@ yarn-error.log*
 
 # auto-generated build info (generira ga scripts/set-version.js)
 /src/version.js
+
+# Firebase Admin SDK service account key — NIKAD ne commit-ati.
+sa-key.json
+serviceAccountKey.json
+*-firebase-adminsdk-*.json

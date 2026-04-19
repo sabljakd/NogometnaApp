@@ -4,7 +4,8 @@
 // javnom direktoriju (ako je visibility = public).
 //
 // Team dokument sadrži: name, slug, visibility, ownerUid, createdAt.
-// Slug mora biti unikatan preko cijele baze.
+// Slug mora biti unikatan — provjera + rezervacija ide kroz
+// transaction preko slugs/{slug} registry dokumenta.
 // ============================================================
 
 import React, { useState } from 'react';
@@ -12,10 +13,8 @@ import { useHistory } from 'react-router-dom';
 import {
   db,
   collection,
-  addDoc,
-  query,
-  where,
-  getDocs,
+  doc,
+  runTransaction,
   serverTimestamp,
 } from '../firebase';
 import '../App.css';
@@ -83,32 +82,42 @@ const CreateTeam = ({ user }) => {
 
     setSubmitting(true);
     try {
-      // Provjeri da slug nije zauzet
-      const existingQ = query(
-        collection(db, 'teams'),
-        where('slug', '==', slug)
-      );
-      const existingSnap = await getDocs(existingQ);
-      if (!existingSnap.empty) {
-        setError(`Slug "${slug}" je već zauzet. Odaberi drugi.`);
-        setSubmitting(false);
-        return;
-      }
+      // Pre-generiraj teamId da ga možemo upisati u oba dokumenta
+      // (teams/{id} i slugs/{slug}) u istoj transakciji.
+      const newTeamRef = doc(collection(db, 'teams'));
+      const slugRef = doc(db, 'slugs', slug);
 
-      // Kreiraj team dokument
-      await addDoc(collection(db, 'teams'), {
-        name: name.trim(),
-        slug,
-        visibility,
-        ownerUid: user.uid,
-        ownerEmail: user.email,
-        createdAt: serverTimestamp(),
+      await runTransaction(db, async (tx) => {
+        // Rezerviraj slug — fail-fast ako već postoji.
+        const slugSnap = await tx.get(slugRef);
+        if (slugSnap.exists()) {
+          throw new Error(`SLUG_TAKEN:${slug}`);
+        }
+
+        tx.set(newTeamRef, {
+          name: name.trim(),
+          slug,
+          visibility,
+          ownerUid: user.uid,
+          ownerEmail: user.email,
+          createdAt: serverTimestamp(),
+        });
+
+        tx.set(slugRef, {
+          teamId: newTeamRef.id,
+          ownerUid: user.uid,
+          createdAt: serverTimestamp(),
+        });
       });
 
       history.push('/directory');
     } catch (err) {
       console.error('❌ Greška pri kreiranju tima:', err);
-      setError(err.message || 'Greška pri kreiranju tima.');
+      if (err.message && err.message.startsWith('SLUG_TAKEN:')) {
+        setError(`Slug "${slug}" je već zauzet. Odaberi drugi.`);
+      } else {
+        setError(err.message || 'Greška pri kreiranju tima.');
+      }
       setSubmitting(false);
     }
   };
