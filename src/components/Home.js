@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { db, collection, getDocs } from "../firebase";
 import { useTeam } from '../contexts/TeamContext';
+import { useTeamPath } from '../hooks/useTeamPath';
 import { useHistory } from "react-router-dom";
 import '../App.css';
 
@@ -15,6 +16,7 @@ const Home = () => {
   const [randomGif, setRandomGif] = useState("");
 
   const history = useHistory();
+  const tp = useTeamPath();
 
   useEffect(() => {
     if (!teamId) return;
@@ -118,7 +120,7 @@ const Home = () => {
             Pogledaj arhivu sezone
           </button>
           {nextMatch && (
-            <button className="btn btn-secondary" onClick={() => history.push(`/match/${nextMatch.id}`)}>
+            <button className="btn btn-secondary" onClick={() => history.push(tp(`/match/${nextMatch.id}`))}>
               Sljedeća utakmica: {nextMatch.date}
             </button>
           )}
@@ -144,7 +146,7 @@ const Home = () => {
               <article
                 key={match.id}
                 className="match-card"
-                onClick={() => history.push(`/match/${match.id}`)}
+                onClick={() => history.push(tp(`/match/${match.id}`))}
               >
                 <span className={`match-status ${past && withScore ? 'status-final' : 'status-upcoming'}`}>
                   {past && withScore ? 'Završeno' : 'Uskoro'}
