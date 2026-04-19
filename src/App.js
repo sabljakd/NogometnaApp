@@ -13,6 +13,7 @@ import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import CreateTeam from './components/CreateTeam';
+import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
 
@@ -45,6 +46,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
         <Link to={tp('/leaderboard')} onClick={closeMenu}>Rang Lista</Link>
         <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>
         <Link to="/directory" onClick={closeMenu}>Timovi</Link>
+        {isTeamOwner && <Link to={tp('/settings')} onClick={closeMenu}>Postavke</Link>}
         {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
         <button onClick={() => { onLogout(); closeMenu(); }}>Odjava</button>
       </div>
@@ -176,6 +178,16 @@ const AppBody = () => {
                 )}
               />
               <Route
+                path="/t/:slug/settings"
+                component={() => (
+                  <TeamScope>
+                    <OwnerOnly user={user}>
+                      <TeamSettings />
+                    </OwnerOnly>
+                  </TeamScope>
+                )}
+              />
+              <Route
                 path="/t/:slug"
                 exact
                 component={() => (
@@ -187,6 +199,9 @@ const AppBody = () => {
               <Route path="/" exact component={Home} />
               <Route path="/schedule" component={() => (
                 <OwnerOnly user={user} redirectTo="/"><Schedule user={user} /></OwnerOnly>
+              )} />
+              <Route path="/settings" component={() => (
+                <OwnerOnly user={user} redirectTo="/"><TeamSettings /></OwnerOnly>
               )} />
               <Route path="/profile" component={() => <Profile user={user} />} />
               <Route path="/profile/:email" component={Profile} />
