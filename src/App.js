@@ -62,22 +62,24 @@ const AppBody = () => {
       if (authUser) {
         if (authUser.emailVerified) {
           try {
-            const userRef = doc(db, "users", authUser.uid);
-            const userSnap = await getDoc(userRef);
-
-            if (userSnap.exists()) {
-              setUser({
-                uid: authUser.uid,
-                email: authUser.email,
-                isAdmin: userSnap.data().isAdmin || false
-              });
+            // User dokumenti su indeksirani po emailu (isti ključ koristi Login).
+            // Prvo probamo po emailu, pa fallback na uid ako nema (zbog legacy zapisa).
+            let isAdmin = false;
+            const byEmailSnap = await getDoc(doc(db, "users", authUser.email));
+            if (byEmailSnap.exists()) {
+              isAdmin = byEmailSnap.data().isAdmin === true;
             } else {
-              setUser({
-                uid: authUser.uid,
-                email: authUser.email,
-                isAdmin: false
-              });
+              const byUidSnap = await getDoc(doc(db, "users", authUser.uid));
+              if (byUidSnap.exists()) {
+                isAdmin = byUidSnap.data().isAdmin === true;
+              }
             }
+
+            setUser({
+              uid: authUser.uid,
+              email: authUser.email,
+              isAdmin,
+            });
           } catch (error) {
             console.error("❌ Greška pri dohvaćanju korisnika iz Firestore:", error);
           }
