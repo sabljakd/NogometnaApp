@@ -1,16 +1,3 @@
-// ============================================================
-// TeamContext — pruža trenutni teamId, teamData, slug.
-//
-// Lookup flow:
-//   1. getDoc(slugs/{slug}) → meta o timu
-//   2. getDoc(teams/{teamId}) → team podaci
-//
-// Soft lock model:
-//   - team je i dalje čitljiv
-//   - ako teamData.passwordEnabled === true, označimo locked=true
-//   - TeamScope onda odlučuje hoće li prikazati UnlockTeam
-// ============================================================
-
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { db, doc, getDoc } from '../firebase';
@@ -27,7 +14,6 @@ const TeamContext = createContext({
   slugMeta: null,
 });
 
-// Izvuci slug iz /t/:slug/... putanje
 const getSlugFromPath = (pathname) => {
   const match = pathname.match(/^\/t\/([a-z0-9-]+)/);
   return match ? match[1] : DEFAULT_SLUG;
@@ -56,7 +42,6 @@ export const TeamProvider = ({ children }) => {
       setSlugMeta(null);
 
       try {
-        // 1. Resolve slug -> meta preko slugs registry
         const slugSnap = await getDoc(doc(db, 'slugs', slug));
         if (cancelled) return;
 
@@ -69,14 +54,13 @@ export const TeamProvider = ({ children }) => {
         const slugData = slugSnap.data();
         setSlugMeta(slugData);
 
-        const { teamId: resolvedTeamId } = slugData;
+        const resolvedTeamId = slugData?.teamId;
         if (!resolvedTeamId) {
           setError(`Slug "${slug}" je oštećen (nema teamId).`);
           setLoading(false);
           return;
         }
 
-        // 2. Učitaj team doc
         const teamSnap = await getDoc(doc(db, 'teams', resolvedTeamId));
         if (cancelled) return;
 
@@ -87,10 +71,17 @@ export const TeamProvider = ({ children }) => {
         }
 
         const resolvedTeamData = { id: teamSnap.id, ...teamSnap.data() };
+        const isUnlocked =
+          localStorage.getItem(`team-unlocked:${slug}`) === 'true';
 
         setTeamId(teamSnap.id);
         setTeamData(resolvedTeamData);
-        setLocked(!!resolvedTeamData.passwordEnabled);
+
+        if (resolvedTeamData.passwordEnabled && !isUnlocked) {
+          setLocked(true);
+        } else {
+          setLocked(false);
+        }
       } catch (e) {
         console.error('❌ Greška pri dohvaćanju tima:', e);
 

@@ -1,37 +1,28 @@
-// ============================================================
-// TeamScope — wrapper za rute ispod /t/:slug.
-// Ako je tim zaključan lozinkom i nije otključan na ovom browseru,
-// renderira UnlockTeam.
-// Ako ne postoji, renderira TeamNotFound.
-// ============================================================
-
 import React from 'react';
 import { useTeam } from '../contexts/TeamContext';
 import TeamNotFound from './TeamNotFound';
 import UnlockTeam from './UnlockTeam';
 
 const TeamScope = ({ children }) => {
-  const { loading, error, teamId, teamData, locked, slug, slugMeta } = useTeam();
+  const { loading, error, teamId, locked, slug, slugMeta, teamData } = useTeam();
 
   if (loading) {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
 
-  if (error || !teamId) {
-    return <TeamNotFound />;
-  }
-
-  const isUnlocked = localStorage.getItem(`team-unlocked:${slug}`) === 'true';
-
-  if (locked && !isUnlocked) {
+  if (locked) {
     return (
       <UnlockTeam
         slug={slug}
-        teamName={teamData?.name || slugMeta?.teamName}
-        passwordHash={teamData?.passwordHash}
+        teamName={teamData?.name || slugMeta?.teamName || slug}
+        passwordHash={teamData?.passwordHash || null}
         onUnlocked={() => window.location.reload()}
       />
     );
+  }
+
+  if (error || !teamId) {
+    return <TeamNotFound />;
   }
 
   return <>{children}</>;

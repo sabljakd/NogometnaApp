@@ -11,7 +11,9 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
     e.preventDefault();
     setError('');
 
-    if (!password) {
+    const trimmedPassword = password.trim();
+
+    if (!trimmedPassword) {
       setError('Upiši lozinku.');
       return;
     }
@@ -23,11 +25,10 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
 
     setLoading(true);
     try {
-      const ok = await bcrypt.compare(password, passwordHash);
+      const ok = await bcrypt.compare(trimmedPassword, passwordHash);
 
       if (!ok) {
         setError('Pogrešna lozinka.');
-        setLoading(false);
         return;
       }
 
@@ -46,9 +47,13 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
   return (
     <div className="settings-page">
       <div className="section-header">
-        <h2><span role="img" aria-label="games">🔐</span> Tim je zaključan</h2>
+        <h2>🔐 Tim je zaključan</h2>
         <span className="section-badge">{teamName || slug}</span>
       </div>
+
+      <p style={{ color: 'var(--text-3)', marginBottom: 16 }}>
+        Ovaj tim je vidljiv, ali za ulaz traži lozinku.
+      </p>
 
       {error && <div className="form-error">{error}</div>}
 
@@ -61,6 +66,7 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Upiši lozinku"
+            autoFocus
             required
           />
         </div>
