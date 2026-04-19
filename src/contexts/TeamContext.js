@@ -80,6 +80,12 @@ export const TeamProvider = ({ children }) => {
         if (!data.visibility) missing.visibility = 'public';
         if (!data.createdAt) missing.createdAt = serverTimestamp();
 
+        // Legacy migracijski dokumenti zapisali su vlasnika kao ownerId.
+        // Normaliziraj na ownerUid (koje koristi ostatak aplikacije).
+        if (!data.ownerUid && data.ownerId) {
+          missing.ownerUid = data.ownerId;
+        }
+
         if (Object.keys(missing).length > 0) {
           await setDoc(doc(db, 'teams', docSnap.id), missing, { merge: true });
         }
