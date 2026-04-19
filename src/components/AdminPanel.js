@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
+import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
 const AdminPanel = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
+  const isTeamOwner = useIsTeamOwner(user);
   const [players, setPlayers] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState('');
   const [goals, setGoals] = useState(0);
@@ -40,7 +42,7 @@ const AdminPanel = ({ user }) => {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
 
-  if (!user || !user.isAdmin) {
+  if (!isTeamOwner) {
     return <p>Nemate ovlasti za pristup ovoj stranici.</p>;
   }
 
