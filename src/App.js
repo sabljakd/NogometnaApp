@@ -20,6 +20,7 @@ import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
 
 import Home from "./components/Home";
+import MyDashboard from "./components/MyDashboard";
 import { TeamProvider } from './contexts/TeamContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner } from './hooks/useIsTeamOwner';
@@ -197,8 +198,12 @@ const AppBody = () => {
                 )}
               />
 
+              {/* Početna ruta za ulogirane korisnike — pokaži njihove timove.
+                  VAŽNO: prije je ovdje bio Home koji je povlačio default Infobip tim.
+                  Sada MyDashboard pokazuje timove kojima korisnik pripada. */}
+              <Route path="/" exact component={() => <MyDashboard user={user} />} />
+
               {/* Legacy Infobip rute — default slug (TeamContext uzima "infobip") */}
-              <Route path="/" exact component={Home} />
               <Route path="/schedule" component={() => (
                 <OwnerOnly user={user} redirectTo="/"><Schedule user={user} /></OwnerOnly>
               )} />
