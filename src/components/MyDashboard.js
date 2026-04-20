@@ -1,13 +1,3 @@
-// ============================================================
-// MyDashboard — početna stranica za ulogovane korisnike.
-// Zamjenjuje stari Home na "/" ruti (koji je učitavao Infobip tim).
-// Pokazuje:
-//   - Timove koje korisnik posjeduje (ownerUid === user.uid)
-//   - Ako ima jedan tim → auto redirect na /t/{slug}
-//   - Ako ima više → grid kartica za brzi odabir
-//   - Ako nema niti jedan → welcome CTA "Kreiraj prvi tim"
-// ============================================================
-
 import React, { useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import { db, collection, getDocs, query, where } from '../firebase';
@@ -19,8 +9,10 @@ const MyDashboard = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const userUid = user?.uid;
+
   useEffect(() => {
-    if (!user?.uid) {
+    if (!userUid) {
       setLoading(false);
       return;
     }
@@ -31,7 +23,7 @@ const MyDashboard = ({ user }) => {
       try {
         const q = query(
           collection(db, 'teams'),
-          where('ownerUid', '==', user.uid)
+          where('ownerUid', '==', userUid)
         );
         const snap = await getDocs(q);
         if (cancelled) return;
@@ -41,7 +33,6 @@ const MyDashboard = ({ user }) => {
 
         setMyTeams(list);
 
-        // Ako user ima točno jedan tim, odmah ga odvedi u njegov tim.
         if (list.length === 1) {
           const slug = list[0].slug || list[0].id;
           history.replace(`/t/${slug}`);
@@ -55,10 +46,11 @@ const MyDashboard = ({ user }) => {
     };
 
     fetchMyTeams();
+
     return () => {
       cancelled = true;
     };
-  }, [user?.uid, history]);
+  }, [userUid, history]);
 
   const initials = (name) => {
     if (!name) return '?';
@@ -83,7 +75,6 @@ const MyDashboard = ({ user }) => {
     );
   }
 
-  // ── Slučaj 1: user nema nijedan vlastiti tim ─────────────────
   if (myTeams.length === 0) {
     return (
       <div className="container">
@@ -107,8 +98,6 @@ const MyDashboard = ({ user }) => {
     );
   }
 
-  // ── Slučaj 2: user ima više timova ──────────────────────────
-  // (slučaj s točno 1 timom je već redirektan gore u useEffect-u)
   return (
     <div className="container">
       <section className="hero">
