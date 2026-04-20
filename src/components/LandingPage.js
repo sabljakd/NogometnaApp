@@ -47,7 +47,7 @@ const LandingPage = () => {
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <div className="landing-logo">
-            <span className="landing-logo-mark">⚽</span>
+            <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
             <span className="landing-logo-text">StatArena</span>
           </div>
           <nav className="landing-nav-links">
@@ -84,10 +84,10 @@ const LandingPage = () => {
           </a>
         </div>
         <div className="landing-hero-trust">
-          <span>⚽ Rasporedi termine</span>
-          <span>🧠 Automatska podjela timova</span>
-          <span>📊 Statistika i rang lista</span>
-          <span>🏆 Arhiva sezona</span>
+          <span><span role="img" aria-label="Nogomet">⚽</span> Rasporedi termine</span>
+          <span><span role="img" aria-label="Mozak">🧠</span> Automatska podjela timova</span>
+          <span><span role="img" aria-label="Statistika">📊</span> Statistika i rang lista</span>
+          <span><span role="img" aria-label="Trofej">🏆</span> Arhiva sezona</span>
         </div>
       </section>
 
@@ -103,7 +103,9 @@ const LandingPage = () => {
 
         <div className="landing-features">
           <article className="landing-feature">
-            <div className="landing-feature-icon">📅</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Kalendar">📅</span>
+            </div>
             <h3>Raspored termina i prijave</h3>
             <p>
               Jedan link za cijelu ekipu. Igrači se prijavljuju na termin,
@@ -113,7 +115,9 @@ const LandingPage = () => {
           </article>
 
           <article className="landing-feature">
-            <div className="landing-feature-icon">⚖️</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Vaga">⚖️</span>
+            </div>
             <h3>Automatska podjela timova</h3>
             <p>
               Pametni algoritam dijeli igrače u balansirane timove prema
@@ -123,7 +127,9 @@ const LandingPage = () => {
           </article>
 
           <article className="landing-feature">
-            <div className="landing-feature-icon">📊</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Statistika">📊</span>
+            </div>
             <h3>Statistika igrača</h3>
             <p>
               Golovi, asistencije, pobjede, porazi, prosjek po utakmici.
@@ -133,7 +139,9 @@ const LandingPage = () => {
           </article>
 
           <article className="landing-feature">
-            <div className="landing-feature-icon">🏆</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Trofej">🏆</span>
+            </div>
             <h3>Rang lista (MVP)</h3>
             <p>
               Tko je MVP ove sezone? Rang lista se automatski ažurira nakon
@@ -143,7 +151,9 @@ const LandingPage = () => {
           </article>
 
           <article className="landing-feature">
-            <div className="landing-feature-icon">👥</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Ekipa">👥</span>
+            </div>
             <h3>Više timova na jednom računu</h3>
             <p>
               Vodite više ekipa? Jedan račun, više timova. Svaki tim ima svoj
@@ -152,7 +162,9 @@ const LandingPage = () => {
           </article>
 
           <article className="landing-feature">
-            <div className="landing-feature-icon">🗂️</div>
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Arhiva">🗂️</span>
+            </div>
             <h3>Arhiva sezona</h3>
             <p>
               Sve prošle sezone ostaju zapisane. Pogledaj tko je bio najbolji
@@ -215,21 +227,21 @@ const LandingPage = () => {
         </div>
         <div className="landing-audience">
           <div className="landing-audience-card">
-            <h3>🏢 Firma koja igra nogomet srijedom</h3>
+            <h3><span role="img" aria-label="Zgrada firme">🏢</span> Firma koja igra nogomet srijedom</h3>
             <p>
               Umjesto kaosa u grupnom chatu, jedan link za prijavu i jasni
               timovi. Nema više "ko ide" i "ko ne ide" 5 minuta prije termina.
             </p>
           </div>
           <div className="landing-audience-card">
-            <h3>👥 Ekipa prijatelja koja igra malu školu</h3>
+            <h3><span role="img" aria-label="Ekipa prijatelja">👥</span> Ekipa prijatelja koja igra malu školu</h3>
             <p>
               Cijela sezona zapisana. Tko je MVP? Tko je najveći "bek"?
               Statistika ne laže — i savršen je izvor za natezanja uz pivu.
             </p>
           </div>
           <div className="landing-audience-card">
-            <h3>⚽ Amaterski klubovi i rekreativne lige</h3>
+            <h3><span role="img" aria-label="Nogomet">⚽</span> Amaterski klubovi i rekreativne lige</h3>
             <p>
               Organiziraš malonogometni turnir ili ligu? Vodi više timova,
               prati rezultate i rang listu — sve iz jednog sučelja.
@@ -259,7 +271,7 @@ const LandingPage = () => {
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
-            <span className="landing-logo-mark">⚽</span>
+            <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
             <span className="landing-logo-text">StatArena</span>
             <span className="landing-footer-tag">
               Aplikacija za rekreativni nogomet
