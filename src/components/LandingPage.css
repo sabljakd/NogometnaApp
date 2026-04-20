@@ -191,18 +191,25 @@
   padding-right: 24px;
 }
 
-.landing-section-header {
-  text-align: center;
-  margin-bottom: 48px;
-  border: none;
-  display: block;
+/* Override-amo globalni .section-header iz App.css (flex + border) */
+.landing .landing-section-header,
+.landing-section-header.section-header {
+  display: block !important;
+  text-align: center !important;
+  margin-bottom: 48px !important;
+  border: none !important;
+  padding: 0 !important;
+  justify-content: center !important;
 }
 
 .landing-section-header h2 {
   font-size: clamp(28px, 4vw, 40px);
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
   letter-spacing: -0.02em;
+  text-align: center;
 }
+
+.landing-section-header .section-badge { display: none; }
 
 .landing-section-sub {
   color: var(--text-2);
@@ -223,8 +230,12 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 28px 24px;
+  padding: 32px 24px;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .landing-feature:hover {
@@ -235,7 +246,7 @@
 
 .landing-feature-icon {
   font-size: 32px;
-  margin-bottom: 14px;
+  margin: 0 auto 18px;
   width: 56px;
   height: 56px;
   border-radius: var(--radius);
@@ -249,12 +260,15 @@
 .landing-feature h3 {
   font-size: 18px;
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .landing-feature p {
   color: var(--text-2);
   font-size: 15px;
   line-height: 1.6;
+  text-align: center;
+  max-width: 340px;
 }
 
 /* ── HOW IT WORKS ─────────────────────────────────────────── */
@@ -271,6 +285,10 @@
   border-radius: var(--radius-lg);
   padding: 28px 22px;
   position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .landing-step-num {
@@ -285,19 +303,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  margin: 0 auto 16px;
   box-shadow: var(--glow);
 }
 
 .landing-step h3 {
   font-size: 17px;
   margin-bottom: 8px;
+  text-align: center;
 }
 
 .landing-step p {
   color: var(--text-2);
   font-size: 14px;
   line-height: 1.55;
+  text-align: center;
 }
 
 /* ── AUDIENCE ─────────────────────────────────────────────── */
@@ -311,19 +331,22 @@
   background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 28px 24px;
+  padding: 32px 24px;
+  text-align: center;
 }
 
 .landing-audience-card h3 {
   font-size: 17px;
   margin-bottom: 12px;
   color: var(--text);
+  text-align: center;
 }
 
 .landing-audience-card p {
   color: var(--text-2);
   font-size: 15px;
   line-height: 1.6;
+  text-align: center;
 }
 
 /* ── CTA ──────────────────────────────────────────────────── */
