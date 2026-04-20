@@ -1,3 +1,10 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+
+# Ne indeksiraj privatne team-scope rute s podacima
+Disallow: /t/
+Disallow: /admin-stats
+Disallow: /settings
+
+Sitemap: https://statarena.app/sitemap.xml

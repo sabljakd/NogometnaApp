@@ -12,6 +12,7 @@ import AdminStats from './components/AdminStats';
 import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
+import LandingPage from './components/LandingPage';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
@@ -214,16 +215,28 @@ const AppBody = () => {
           </div>
         </>
       ) : (
-        <div className="auth-container">
-          <Switch>
-            <Route path="/login" component={() => <Login setUser={setUser} />} />
-            <Route path="/register" component={() => <Register setUser={setUser} />} />
-            <Redirect to="/login" />
-          </Switch>
-          <p>
-            Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
-          </p>
-        </div>
+        <Switch>
+          {/* Login i Register — zasebne stranice bez landing nav-a */}
+          <Route path="/login" render={() => (
+            <div className="auth-container">
+              <Login setUser={setUser} />
+              <p>
+                Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
+              </p>
+            </div>
+          )} />
+          <Route path="/register" render={() => (
+            <div className="auth-container">
+              <Register setUser={setUser} />
+              <p>
+                Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
+              </p>
+            </div>
+          )} />
+
+          {/* Javni SEO landing — sve ostale rute (uključujući "/") */}
+          <Route path="/" component={LandingPage} />
+        </Switch>
       )}
       <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
         v{APP_VERSION} · {APP_COMMIT}
