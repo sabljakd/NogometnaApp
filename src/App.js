@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import Login from './components/Login';
 import Register from './components/Register';
+import ForgotPassword from './components/ForgotPassword';
 import Schedule from './components/Schedule';
 import Profile from './components/Profile';
 import Leaderboard from './components/Leaderboard';
@@ -231,6 +232,11 @@ const AppBody = () => {
               <p>
                 Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
               </p>
+            </div>
+          )} />
+          <Route path="/forgot-password" render={() => (
+            <div className="auth-container">
+              <ForgotPassword />
             </div>
           )} />
 

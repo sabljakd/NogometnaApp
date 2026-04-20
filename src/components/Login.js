@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useHistory, Link } from 'react-router-dom';
 import { auth, db, signInWithEmailAndPassword, getDoc, doc } from '../firebase';
 import '../App.css';
 
@@ -41,6 +41,9 @@ const Login = ({ setUser }) => {
         <input type="password" placeholder="Lozinka" className="input-field" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button type="submit">Prijavi se</button>
       </form>
+      <p style={{ marginTop: 12, textAlign: 'right' }}>
+        <Link to="/forgot-password">Zaboravljena lozinka?</Link>
+      </p>
     </div>
   );
 };
