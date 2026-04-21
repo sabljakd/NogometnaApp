@@ -5,7 +5,6 @@ import { useParams } from 'react-router-dom';
 import { RadialBarChart, RadialBar, Legend, ResponsiveContainer, PolarAngleAxis } from 'recharts';
 import '../App.css';
 
-// Helper — generiraj inicijale iz imena ili emaila
 const getInitials = (name, email) => {
   if (name && name.trim()) {
     const parts = name.trim().split(/\s+/);
@@ -16,14 +15,12 @@ const getInitials = (name, email) => {
   return '??';
 };
 
-// Helper — deterministički hue iz stringa (za različite boje avatara po igraču)
 const hashHue = (str = '') => {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
   return h;
 };
 
-// Helper — hrvatska pluralizacija (1 utakmica, 2-4 utakmice, 5+ utakmica)
 const pluralizeMatches = (n) => {
   const mod10 = n % 10;
   const mod100 = n % 100;
@@ -60,7 +57,7 @@ const Profile = ({ user }) => {
         }, { goals: 0, assists: 0, matchesPlayed: 0 });
         setPlayerStats({ ...data, mergedStats });
       } else {
-        console.warn("⚠ Igrač nije pronađen u Firestore-u!");
+        console.warn("Igrač nije pronađen u Firestore-u!");
         setPlayerStats(null);
       }
       setLoading(false);
@@ -69,7 +66,6 @@ const Profile = ({ user }) => {
     return () => unsubscribe();
   }, [email, user, teamId]);
 
-  // Derivirani podaci — useMemo zbog stabilnih referenci na chart data
   const derived = useMemo(() => {
     if (!playerStats) return null;
     const goals = playerStats.mergedStats?.goals || 0;
@@ -83,7 +79,6 @@ const Profile = ({ user }) => {
     const aPerM = matches ? (assists / matches).toFixed(2) : '0.00';
     const cPerM = matches ? (contributions / matches).toFixed(2) : '0.00';
 
-    // Skaliramo radial chart 0–100 da izgleda čisto čak i s malim brojevima
     const maxVal = Math.max(goals, assists, matches, 1);
     const chartData = [
       { name: 'Utakmice', value: Math.round((matches / maxVal) * 100), raw: matches, fill: '#38bdf8' },
@@ -94,7 +89,6 @@ const Profile = ({ user }) => {
     return { goals, assists, matches, avgGoals, avgAssists, contributions, gPerM, aPerM, cPerM, chartData };
   }, [playerStats]);
 
-  // ——— Loading / error states ———
   if (teamLoading || loading) {
     return (
       <div className="profile-container">
@@ -106,7 +100,7 @@ const Profile = ({ user }) => {
           </div>
         </div>
         <div className="stats-grid">
-          {[0, 1, 2].map(i => (
+          {[0, 1, 2].map((i) => (
             <div key={i} className="stat-card stat-card--hero">
               <SkeletonBlock w={32} h={32} r={8} />
               <SkeletonBlock w="50%" h={32} style={{ marginTop: 12 }} />
@@ -122,7 +116,9 @@ const Profile = ({ user }) => {
     return (
       <div className="profile-container">
         <div className="profile-empty">
-          <div className="profile-empty-icon">⚠</div>
+          <div className="profile-empty-icon">
+            <span role="img" aria-label="Upozorenje">⚠</span>
+          </div>
           <h3>Nema podataka za ovog igrača</h3>
           <p>Provjeri je li email ispravan ili je igrač dodan u momčad.</p>
         </div>
@@ -135,7 +131,6 @@ const Profile = ({ user }) => {
 
   return (
     <div className="profile-container">
-      {/* ——— HERO HEADER ——— */}
       <div className="profile-hero">
         <div
           className="profile-avatar"
@@ -161,29 +156,33 @@ const Profile = ({ user }) => {
         </div>
       </div>
 
-      {/* ——— HERO STATS ——— */}
       <div className="stats-grid stats-grid--hero">
         <div className="stat-card stat-card--hero stat-card--accent">
-          <div className="stat-card-icon">⚽</div>
+          <div className="stat-card-icon">
+            <span role="img" aria-label="Golovi">⚽</span>
+          </div>
           <h3 className="stat-number">{derived.goals}</h3>
           <p>Golovi</p>
           <span className="stat-sub">{derived.gPerM} po utakmici</span>
         </div>
         <div className="stat-card stat-card--hero">
-          <div className="stat-card-icon">🎯</div>
+          <div className="stat-card-icon">
+            <span role="img" aria-label="Asistencije">🎯</span>
+          </div>
           <h3 className="stat-number">{derived.assists}</h3>
           <p>Asistencije</p>
           <span className="stat-sub">{derived.aPerM} po utakmici</span>
         </div>
         <div className="stat-card stat-card--hero">
-          <div className="stat-card-icon">🏟️</div>
+          <div className="stat-card-icon">
+            <span role="img" aria-label="Utakmice">🏟️</span>
+          </div>
           <h3 className="stat-number">{derived.matches}</h3>
           <p>Utakmice</p>
           <span className="stat-sub">{derived.cPerM} G+A / utakmici</span>
         </div>
       </div>
 
-      {/* ——— SECONDARY — PROSJEK ——— */}
       <div className="profile-section">
         <div className="profile-section-head">
           <h4>Prosjeci</h4>
@@ -217,7 +216,6 @@ const Profile = ({ user }) => {
         </div>
       </div>
 
-      {/* ——— GRAFIKON ——— */}
       <div className="profile-section">
         <div className="profile-section-head">
           <h4>Pregled statistike</h4>
@@ -244,7 +242,7 @@ const Profile = ({ user }) => {
                   fill: '#05070a',
                   fontSize: 11,
                   fontWeight: 700,
-                  formatter: (v, _name, entry) => entry?.payload?.raw ?? v,
+                  formatter: (v, _name, entry) => (entry?.payload?.raw ?? v),
                 }}
               />
               <Legend
