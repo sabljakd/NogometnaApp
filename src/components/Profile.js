@@ -1,9 +1,40 @@
-import React, { useState, useEffect } from 'react';
-import { db, doc, onSnapshot } from '../firebase'; // 🔄 Importamo onSnapshot
+import React, { useState, useEffect, useMemo } from 'react';
+import { db, doc, onSnapshot } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useParams } from 'react-router-dom';
-import { RadialBarChart, RadialBar, Legend, ResponsiveContainer } from 'recharts';
+import { RadialBarChart, RadialBar, Legend, ResponsiveContainer, PolarAngleAxis } from 'recharts';
 import '../App.css';
+
+// Helper — generiraj inicijale iz imena ili emaila
+const getInitials = (name, email) => {
+  if (name && name.trim()) {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  if (email) return email.slice(0, 2).toUpperCase();
+  return '??';
+};
+
+// Helper — deterministički hue iz stringa (za različite boje avatara po igraču)
+const hashHue = (str = '') => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+  return h;
+};
+
+// Helper — hrvatska pluralizacija (1 utakmica, 2-4 utakmice, 5+ utakmica)
+const pluralizeMatches = (n) => {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'utakmica';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'utakmice';
+  return 'utakmica';
+};
+
+const SkeletonBlock = ({ w = '100%', h = 20, r = 6, style }) => (
+  <span className="skeleton-block" style={{ width: w, height: h, borderRadius: r, ...style }} />
+);
 
 const Profile = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
@@ -13,14 +44,12 @@ const Profile = ({ user }) => {
 
   useEffect(() => {
     if (!teamId) return;
-    if (!email && !user?.email) return; // Ako nema emaila, izađi
+    if (!email && !user?.email) return;
 
     const playerRef = doc(db, "teams", teamId, "players", email || user?.email);
 
-    // 🔄 Postavljamo real-time slušatelja na dokument igrača
     const unsubscribe = onSnapshot(playerRef, (playerSnap) => {
       if (playerSnap.exists()) {
-        
         const data = playerSnap.data();
         const stats = data.stats || {};
         const mergedStats = Object.values(stats).reduce((acc, day) => {
@@ -30,7 +59,6 @@ const Profile = ({ user }) => {
           return acc;
         }, { goals: 0, assists: 0, matchesPlayed: 0 });
         setPlayerStats({ ...data, mergedStats });
-    
       } else {
         console.warn("⚠ Igrač nije pronađen u Firestore-u!");
         setPlayerStats(null);
@@ -38,75 +66,198 @@ const Profile = ({ user }) => {
       setLoading(false);
     });
 
-    return () => unsubscribe(); // ✅ Očisti slušatelja kad komponenta izađe
+    return () => unsubscribe();
   }, [email, user, teamId]);
 
-  if (teamLoading) return <div className="loading-screen">Učitavanje tima…</div>;
-  if (loading) return <p> Učitavanje podataka...</p>;
-  if (!playerStats) return <p>⚠ Nema podataka za ovog igrača.</p>;
+  // Derivirani podaci — useMemo zbog stabilnih referenci na chart data
+  const derived = useMemo(() => {
+    if (!playerStats) return null;
+    const goals = playerStats.mergedStats?.goals || 0;
+    const assists = playerStats.mergedStats?.assists || 0;
+    const matches = playerStats.mergedStats?.matchesPlayed || 0;
+    const safeMatches = matches || 1;
+    const avgGoals = goals / safeMatches;
+    const avgAssists = assists / safeMatches;
+    const contributions = goals + assists;
+    const gPerM = matches ? (goals / matches).toFixed(2) : '0.00';
+    const aPerM = matches ? (assists / matches).toFixed(2) : '0.00';
+    const cPerM = matches ? (contributions / matches).toFixed(2) : '0.00';
 
-  // Izračun prosjeka
-  const totalMatches = playerStats.matchesPlayed || 1;
-  const avgGoals = (playerStats.mergedStats?.goals || 0) / totalMatches;
-  const avgAssists = (playerStats.mergedStats?.assists || 0) / totalMatches;
+    // Skaliramo radial chart 0–100 da izgleda čisto čak i s malim brojevima
+    const maxVal = Math.max(goals, assists, matches, 1);
+    const chartData = [
+      { name: 'Utakmice', value: Math.round((matches / maxVal) * 100), raw: matches, fill: '#38bdf8' },
+      { name: 'Asistencije', value: Math.round((assists / maxVal) * 100), raw: assists, fill: '#fbbf24' },
+      { name: 'Golovi', value: Math.round((goals / maxVal) * 100), raw: goals, fill: '#00f5a0' },
+    ];
 
-  // Podaci za grafikon
-  const chartData = [
-    { name: "Golovi", value: playerStats.mergedStats?.goals || 0, fill: "#007bff" },
-    { name: "Asistencije", value: playerStats.mergedStats?.assists || 0, fill: "#28a745" },
-    { name: "Utakmice", value: playerStats.mergedStats?.matchesPlayed || 0, fill: "#ffc107" },
-  ];
+    return { goals, assists, matches, avgGoals, avgAssists, contributions, gPerM, aPerM, cPerM, chartData };
+  }, [playerStats]);
+
+  // ——— Loading / error states ———
+  if (teamLoading || loading) {
+    return (
+      <div className="profile-container">
+        <div className="profile-hero skeleton-hero">
+          <div className="profile-avatar skeleton-shimmer" />
+          <div className="profile-hero-text">
+            <SkeletonBlock w="60%" h={28} />
+            <SkeletonBlock w="40%" h={14} style={{ marginTop: 10 }} />
+          </div>
+        </div>
+        <div className="stats-grid">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="stat-card stat-card--hero">
+              <SkeletonBlock w={32} h={32} r={8} />
+              <SkeletonBlock w="50%" h={32} style={{ marginTop: 12 }} />
+              <SkeletonBlock w="70%" h={10} style={{ marginTop: 8 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!playerStats) {
+    return (
+      <div className="profile-container">
+        <div className="profile-empty">
+          <div className="profile-empty-icon">⚠</div>
+          <h3>Nema podataka za ovog igrača</h3>
+          <p>Provjeri je li email ispravan ili je igrač dodan u momčad.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const initials = getInitials(playerStats.name, playerStats.email);
+  const hue = hashHue(playerStats.email || playerStats.name || '');
 
   return (
     <div className="profile-container">
-      <h2>Profil Igrača</h2>
-      <div className="profile-info">
-        <p><strong>Ime:</strong> {playerStats.name}</p>
-        <p><strong>Email:</strong> {playerStats.email}</p>
+      {/* ——— HERO HEADER ——— */}
+      <div className="profile-hero">
+        <div
+          className="profile-avatar"
+          style={{
+            background: `linear-gradient(135deg, hsl(${hue} 85% 55%) 0%, hsl(${(hue + 40) % 360} 85% 45%) 100%)`,
+          }}
+          aria-hidden="true"
+        >
+          <span>{initials}</span>
+        </div>
+        <div className="profile-hero-text">
+          <div className="profile-eyebrow">Profil igrača</div>
+          <h1 className="profile-name">{playerStats.name || 'Nepoznat igrač'}</h1>
+          <div className="profile-email">{playerStats.email}</div>
+          <div className="profile-chips">
+            <span className="profile-chip">
+              <span className="chip-dot" /> {derived.matches} {pluralizeMatches(derived.matches)}
+            </span>
+            <span className="profile-chip">
+              {derived.contributions} G+A
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Statistika */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span role="img" aria-label="goal">⚽</span>
-          <h3>{playerStats.mergedStats?.goals || 0}</h3>
+      {/* ——— HERO STATS ——— */}
+      <div className="stats-grid stats-grid--hero">
+        <div className="stat-card stat-card--hero stat-card--accent">
+          <div className="stat-card-icon">⚽</div>
+          <h3 className="stat-number">{derived.goals}</h3>
           <p>Golovi</p>
+          <span className="stat-sub">{derived.gPerM} po utakmici</span>
         </div>
-        <div className="stat-card">
-          <span role="img" aria-label="assist">🎯</span>
-          <h3>{playerStats.mergedStats?.assists || 0}</h3>
+        <div className="stat-card stat-card--hero">
+          <div className="stat-card-icon">🎯</div>
+          <h3 className="stat-number">{derived.assists}</h3>
           <p>Asistencije</p>
+          <span className="stat-sub">{derived.aPerM} po utakmici</span>
         </div>
-        <div className="stat-card">
-          <span role="img" aria-label="games">🏆</span>
-          <h3>{playerStats.mergedStats?.matchesPlayed || 0}</h3>
-          <p>Odigrane Utakmice</p>
-        </div>
-      </div>
-
-      {/* Prosjek */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span role="img" aria-label="average-goals">📊</span>
-          <h3>{avgGoals.toFixed(2)}</h3>
-          <p>Prosjek golova po utakmici</p>
-        </div>
-        <div className="stat-card">
-          <span role="img" aria-label="average-assists">📊</span>
-          <h3>{avgAssists.toFixed(2)}</h3>
-          <p>Prosjek asistencija po utakmici</p>
+        <div className="stat-card stat-card--hero">
+          <div className="stat-card-icon">🏟️</div>
+          <h3 className="stat-number">{derived.matches}</h3>
+          <p>Utakmice</p>
+          <span className="stat-sub">{derived.cPerM} G+A / utakmici</span>
         </div>
       </div>
 
-      {/* Grafikon */}
-      <div className="chart-container">
-        <h3>Statistika</h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <RadialBarChart cx="50%" cy="50%" innerRadius="10%" outerRadius="80%" data={chartData}>
-            <RadialBar minAngle={15} label={{ position: "insideStart", fill: "#fff" }} background dataKey="value" />
-            <Legend iconSize={10} layout="horizontal" verticalAlign="bottom" align="center" />
-          </RadialBarChart>
-        </ResponsiveContainer>
+      {/* ——— SECONDARY — PROSJEK ——— */}
+      <div className="profile-section">
+        <div className="profile-section-head">
+          <h4>Prosjeci</h4>
+          <span className="profile-section-sub">po odigranoj utakmici</span>
+        </div>
+        <div className="stats-grid stats-grid--secondary">
+          <div className="stat-card stat-card--compact">
+            <div className="stat-card-row">
+              <span className="stat-label">Golovi / utakmici</span>
+              <span className="stat-pill stat-pill--accent">{derived.avgGoals.toFixed(2)}</span>
+            </div>
+            <div className="stat-bar">
+              <div
+                className="stat-bar-fill stat-bar-fill--accent"
+                style={{ width: `${Math.min(derived.avgGoals * 50, 100)}%` }}
+              />
+            </div>
+          </div>
+          <div className="stat-card stat-card--compact">
+            <div className="stat-card-row">
+              <span className="stat-label">Asistencije / utakmici</span>
+              <span className="stat-pill stat-pill--info">{derived.avgAssists.toFixed(2)}</span>
+            </div>
+            <div className="stat-bar">
+              <div
+                className="stat-bar-fill stat-bar-fill--info"
+                style={{ width: `${Math.min(derived.avgAssists * 50, 100)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ——— GRAFIKON ——— */}
+      <div className="profile-section">
+        <div className="profile-section-head">
+          <h4>Pregled statistike</h4>
+          <span className="profile-section-sub">relativni odnos golova, asistencija i utakmica</span>
+        </div>
+        <div className="chart-container chart-container--radial">
+          <ResponsiveContainer width="100%" height={280}>
+            <RadialBarChart
+              cx="50%"
+              cy="50%"
+              innerRadius="30%"
+              outerRadius="100%"
+              data={derived.chartData}
+              startAngle={90}
+              endAngle={-270}
+            >
+              <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+              <RadialBar
+                background={{ fill: '#1e2732' }}
+                dataKey="value"
+                cornerRadius={8}
+                label={{
+                  position: 'insideStart',
+                  fill: '#05070a',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  formatter: (v, _name, entry) => entry?.payload?.raw ?? v,
+                }}
+              />
+              <Legend
+                iconSize={8}
+                iconType="circle"
+                layout="horizontal"
+                verticalAlign="bottom"
+                align="center"
+                wrapperStyle={{ fontSize: '0.75rem', color: '#94a3b8', paddingTop: 12 }}
+              />
+            </RadialBarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );

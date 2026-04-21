@@ -830,8 +830,13 @@ strong { color: var(--text); font-weight: 600; }
 /* ═══════════════════════════════════════════════════════════════
    PROFILE
    ═══════════════════════════════════════════════════════════════ */
-.profile-container { max-width: 640px; margin: 0 auto; }
+.profile-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 0 32px;
+}
 
+/* — Legacy — neke druge komponente i dalje koriste .profile-info — */
 .profile-info {
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
   border: 1px solid var(--border);
@@ -849,6 +854,335 @@ strong { color: var(--text); font-weight: 600; }
   background: linear-gradient(90deg, var(--accent), transparent);
 }
 .profile-info p { margin: 6px 0; font-size: 0.93rem; }
+
+/* — Hero header — */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background:
+    radial-gradient(ellipse 80% 100% at 0% 0%, var(--accent-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 28px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.profile-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent 70%);
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  color: #05070a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 -6px 20px rgba(0, 0, 0, 0.25);
+  position: relative;
+}
+.profile-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  z-index: -1;
+}
+
+.profile-hero-text { flex: 1; min-width: 0; }
+
+.profile-eyebrow {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--text-3);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.profile-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.85rem;
+  margin: 0 0 4px 0;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  word-break: break-word;
+}
+.profile-email {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  word-break: break-all;
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+@media (max-width: 540px) {
+  .profile-hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 26px 20px;
+    gap: 16px;
+  }
+  .profile-chips { justify-content: center; }
+  .profile-name { font-size: 1.5rem; }
+  .profile-avatar { width: 76px; height: 76px; font-size: 1.7rem; }
+}
+
+/* — Hero stat varijanta — */
+.stats-grid--hero {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 24px;
+}
+@media (max-width: 540px) {
+  .stats-grid--hero { grid-template-columns: 1fr; }
+}
+
+.stat-card--hero {
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background:
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+}
+.stat-card--hero .stat-card-icon {
+  font-size: 1.5rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.stat-card--hero .stat-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.4rem;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin: 0 0 6px 0;
+}
+.stat-card--hero p {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  margin: 0;
+  font-weight: 700;
+}
+.stat-sub {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.stat-card--accent .stat-card-icon {
+  background: var(--accent-soft);
+  border-color: rgba(0, 245, 160, 0.3);
+}
+.stat-card--accent .stat-number {
+  color: var(--accent);
+  text-shadow: 0 0 28px var(--accent-glow);
+}
+.stat-card--accent {
+  border-color: rgba(0, 245, 160, 0.25);
+  box-shadow: 0 0 0 1px rgba(0, 245, 160, 0.05), 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* — Sekundarna mjerila s mini-bar grafom — */
+.stats-grid--secondary {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (max-width: 540px) {
+  .stats-grid--secondary { grid-template-columns: 1fr; }
+}
+.stat-card--compact {
+  padding: 18px 18px 16px;
+  text-align: left;
+}
+.stat-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.stat-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.stat-pill--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(0, 245, 160, 0.25);
+}
+.stat-pill--info {
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--info);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.stat-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 99px;
+  overflow: hidden;
+  position: relative;
+}
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat-bar-fill--accent {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.stat-bar-fill--info {
+  background: linear-gradient(90deg, var(--info), #0ea5e9);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+/* — Sekcije — */
+.profile-section { margin-top: 26px; }
+.profile-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+.profile-section-head h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-2);
+  margin: 0;
+  font-weight: 700;
+}
+.profile-section-sub {
+  font-size: 0.7rem;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+.chart-container--radial {
+  margin-top: 0;
+  padding: 18px 18px 14px;
+}
+
+/* — Empty state — */
+.profile-empty {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+  padding: 48px 28px;
+  text-align: center;
+}
+.profile-empty-icon {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+  opacity: 0.7;
+}
+.profile-empty h3 {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+.profile-empty p {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+/* — Skeleton loader — */
+.skeleton-block,
+.skeleton-shimmer {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    var(--surface-3) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-shimmer { display: block; }
+.skeleton-hero .profile-avatar {
+  background: var(--surface-3) !important;
+  box-shadow: none;
+}
+@keyframes skeleton-pulse {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
 
 /* ═══════════════════════════════════════════════════════════════
    LEADERBOARD
