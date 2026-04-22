@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import { db, doc, getDoc, collection, getDocs, query, where } from '../firebase';
-import { getUserMemberships } from '../utils/membership';
+import { getAccessibleMemberships } from '../utils/membership';
 import '../App.css';
 
 const MyDashboard = ({ user }) => {
@@ -11,6 +11,7 @@ const MyDashboard = ({ user }) => {
   const [error, setError] = useState(null);
 
   const userUid = user?.uid;
+  const userEmail = user?.email;
 
   useEffect(() => {
     if (!userUid) {
@@ -22,66 +23,71 @@ const MyDashboard = ({ user }) => {
 
     const fetchMyTeams = async () => {
       try {
-        // A) Teams where this user is the OWNER.
         const ownerQ = query(
           collection(db, 'teams'),
           where('ownerUid', '==', userUid)
         );
+
         const [ownerSnap, memberships] = await Promise.all([
           getDocs(ownerQ),
-          // B) Teams where this user is claimed as a PLAYER (via members).
-          getUserMemberships(userUid).catch((e) => {
-            console.warn('getUserMemberships nije uspio (nastavljamo bez player timova):', e);
+          getAccessibleMemberships({ uid: userUid, email: userEmail }).catch((e) => {
+            console.warn(
+              'getAccessibleMemberships nije uspio (nastavljamo bez member timova):',
+              e
+            );
             return [];
           }),
         ]);
+
         if (cancelled) return;
 
-        // Seed with owner teams.
         const byId = new Map();
         ownerSnap.docs.forEach((d) => {
           byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
         });
 
-        // Merge in player memberships. If already present (owner also
-        // plays), tag with 'owner+player'. Otherwise fetch the team doc.
-        const playerTeamIds = memberships
+        const memberTeamIds = memberships
           .map((m) => m.teamId)
           .filter((id) => id && !byId.has(id));
 
-        if (playerTeamIds.length > 0) {
+        if (memberTeamIds.length > 0) {
           const teamDocs = await Promise.all(
-            playerTeamIds.map((id) => getDoc(doc(db, 'teams', id)))
+            memberTeamIds.map((id) => getDoc(doc(db, 'teams', id)))
           );
           if (cancelled) return;
+
           teamDocs.forEach((snap) => {
-            if (snap.exists()) {
-              byId.set(snap.id, { id: snap.id, myRole: 'player', ...snap.data() });
-            }
+            if (!snap.exists()) return;
+            const membership = memberships.find((m) => m.teamId === snap.id);
+            byId.set(snap.id, {
+              id: snap.id,
+              myRole: membership?.claimed ? 'player' : 'pending-player',
+              ...snap.data(),
+            });
           });
         }
 
-        // Mark owner+player for overlap.
-        memberships.forEach((m) => {
-          if (byId.has(m.teamId) && byId.get(m.teamId).myRole === 'owner') {
-            byId.get(m.teamId).myRole = 'owner+player';
-          }
+        memberships.forEach((membership) => {
+          const existing = byId.get(membership.teamId);
+          if (!existing || existing.myRole !== 'owner') return;
+          existing.myRole = membership.claimed
+            ? 'owner+player'
+            : 'owner+pending-player';
         });
 
-        const list = Array.from(byId.values());
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        const list = Array.from(byId.values()).sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '')
+        );
         setMyTeams(list);
 
-        // Auto-redirect only when the user has exactly one team AND is its owner.
-        // For pure-player users we prefer showing the dashboard so they see
-        // the "teams I belong to" context.
         if (list.length === 1 && list[0].myRole && list[0].myRole.includes('owner')) {
-          const slug = list[0].slug || list[0].id;
-          history.replace(`/t/${slug}`);
+          history.replace(`/t/${list[0].slug || list[0].id}`);
         }
       } catch (e) {
-        console.error('❌ Greška pri dohvaćanju timova korisnika:', e);
-        if (!cancelled) setError(e.message || 'Greška pri dohvaćanju timova.');
+        console.error('Greska pri dohvacanju timova korisnika:', e);
+        if (!cancelled) {
+          setError(e.message || 'Greska pri dohvacanju timova.');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -92,7 +98,7 @@ const MyDashboard = ({ user }) => {
     return () => {
       cancelled = true;
     };
-  }, [userUid, history]);
+  }, [history, userUid, userEmail]);
 
   const initials = (name) => {
     if (!name) return '?';
@@ -105,14 +111,22 @@ const MyDashboard = ({ user }) => {
       .toUpperCase();
   };
 
+  const roleLabel = (role) => {
+    if (role === 'owner+player') return 'Vlasnik + igrac';
+    if (role === 'owner+pending-player') return 'Vlasnik + pozvan';
+    if (role === 'owner') return 'Vlasnik';
+    if (role === 'pending-player') return 'Pozvan igrac';
+    return 'Igrac';
+  };
+
   if (loading) {
-    return <div className="loading-screen">Učitavanje tvojih timova…</div>;
+    return <div className="loading-screen">Ucitavanje tvojih timova...</div>;
   }
 
   if (error) {
     return (
       <div className="container">
-        <div className="empty-state">Greška: {error}</div>
+        <div className="empty-state">Greska: {error}</div>
       </div>
     );
   }
@@ -121,11 +135,11 @@ const MyDashboard = ({ user }) => {
     return (
       <div className="container">
         <section className="hero">
-          <span className="hero-eyebrow">Dobrodošao na StatArena</span>
+          <span className="hero-eyebrow">Dobrodosao na StatArena</span>
           <h1 className="hero-title">Kreiraj svoj prvi tim</h1>
           <p className="hero-subtitle">
-            Još nemaš svoj tim. Pokreni svoju ekipu za par klikova — dodaj
-            igrače, zakaži termin i aplikacija će se pobrinuti za sve ostalo.
+            Jos nemas svoj tim. Pokreni svoju ekipu za par klikova - dodaj igrace,
+            zakazi termin i aplikacija ce se pobrinuti za ostalo.
           </p>
           <div className="hero-actions">
             <Link to="/create-team" className="btn btn-primary btn-lg">
@@ -146,8 +160,7 @@ const MyDashboard = ({ user }) => {
         <span className="hero-eyebrow">Tvoj prostor</span>
         <h1 className="hero-title">Odaberi tim</h1>
         <p className="hero-subtitle">
-          Vodiš više ekipa. Klikni na tim da otvoriš njegov raspored, statistiku
-          i rang listu.
+          Klikni na tim da otvoris njegov raspored, statistiku i rang listu.
         </p>
       </section>
 
@@ -183,11 +196,7 @@ const MyDashboard = ({ user }) => {
                       borderColor: 'transparent',
                     }}
                   >
-                    {team.myRole === 'owner+player'
-                      ? 'Vlasnik + igrač'
-                      : team.myRole === 'owner'
-                      ? 'Vlasnik'
-                      : 'Igrač'}
+                    {roleLabel(team.myRole)}
                   </span>
                 )}
               </div>

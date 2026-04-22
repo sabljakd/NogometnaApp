@@ -223,8 +223,7 @@ export const claimMembership = async (uid, email) => {
 
   const q = query(
     collectionGroup(db, 'members'),
-    where('email', '==', normalized),
-    where('claimed', '==', false)
+    where('email', '==', normalized)
   );
 
   const snap = await getDocs(q);
@@ -234,6 +233,7 @@ export const claimMembership = async (uid, email) => {
   const results = [];
 
   snap.docs.forEach((d) => {
+    if (d.data().claimed) return;
     batch.update(d.ref, {
       uid,
       claimed: true,
@@ -246,6 +246,50 @@ export const claimMembership = async (uid, email) => {
 
   await batch.commit();
   return results;
+};
+
+export const getMembershipsByEmail = async (email) => {
+  if (!isValidEmail(email)) return [];
+  const normalized = normalizeEmail(email);
+
+  const q = query(
+    collectionGroup(db, 'members'),
+    where('email', '==', normalized)
+  );
+
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => {
+    const parts = d.ref.path.split('/');
+    return { teamId: parts[1], memberId: parts[3], ...d.data() };
+  });
+};
+
+export const getAccessibleMemberships = async ({ uid, email }) => {
+  const [claimedRows, emailRows] = await Promise.all([
+    getUserMemberships(uid).catch(() => []),
+    getMembershipsByEmail(email).catch(() => []),
+  ]);
+
+  const byKey = new Map();
+
+  emailRows.forEach((row) => {
+    byKey.set(`${row.teamId}:${row.memberId}`, {
+      ...row,
+      access: row.claimed ? 'email+claimed' : 'email-pending',
+    });
+  });
+
+  claimedRows.forEach((row) => {
+    byKey.set(`${row.teamId}:${row.memberId}`, {
+      ...byKey.get(`${row.teamId}:${row.memberId}`),
+      ...row,
+      access: 'uid',
+    });
+  });
+
+  return Array.from(byKey.values()).sort((a, b) =>
+    (a.displayName || '').localeCompare(b.displayName || '')
+  );
 };
 
 /**

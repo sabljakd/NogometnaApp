@@ -90,8 +90,14 @@ describe('claimMembership', () => {
     firebase.getDocs.mockResolvedValue({
       empty: false,
       docs: [
-        { ref: { path: 'teams/team-a/members/pero@example.com' } },
-        { ref: { path: 'teams/team-b/members/pero@example.com' } },
+        {
+          ref: { path: 'teams/team-a/members/pero@example.com' },
+          data: () => ({ claimed: false }),
+        },
+        {
+          ref: { path: 'teams/team-b/members/pero@example.com' },
+          data: () => ({ claimed: false }),
+        },
       ],
     });
 

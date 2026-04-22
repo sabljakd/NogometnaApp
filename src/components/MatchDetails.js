@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { buildRoster } from '../utils/roster';
 import '../App.css';
-
-/* eslint-disable jsx-a11y/accessible-emoji */
 
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
@@ -16,62 +15,71 @@ const MatchDetails = ({ user }) => {
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);
-  const [players, setPlayers] = useState([]);
+  const [roster, setRoster] = useState([]);
   const [teamA, setTeamA] = useState([]);
   const [teamB, setTeamB] = useState([]);
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
   const [stats, setStats] = useState({});
-  const [statsData, setStatsData] = useState([]);
 
   useEffect(() => {
     if (!teamId) return;
 
     const fetchMatch = async () => {
       try {
-        const matchRef = doc(db, "teams", teamId, "matches", id);
+        const matchRef = doc(db, 'teams', teamId, 'matches', id);
         const matchSnap = await getDoc(matchRef);
-        if (matchSnap.exists()) {
-          const matchData = matchSnap.data();
-          setMatch({ id: matchSnap.id, ...matchData });
-
-          setTeamA(matchData.teamA || []);
-          setTeamB(matchData.teamB || []);
-          setScoreA(matchData.scoreA || 0);
-          setScoreB(matchData.scoreB || 0);
-          setStats(matchData.stats || {});
-
-          if (matchData.stats) {
-            const formattedStats = Object.keys(matchData.stats).map(player => ({
-              name: player,
-              goals: matchData.stats[player].goals || 0,
-              assists: matchData.stats[player].assists || 0,
-            }));
-            setStatsData(formattedStats);
-          }
-        } else {
-          history.push(tp("/schedule"));
+        if (!matchSnap.exists()) {
+          history.push(tp('/schedule'));
+          return;
         }
+
+        const matchData = matchSnap.data();
+        setMatch({ id: matchSnap.id, ...matchData });
+        setTeamA(matchData.teamA || []);
+        setTeamB(matchData.teamB || []);
+        setScoreA(matchData.scoreA || 0);
+        setScoreB(matchData.scoreB || 0);
+        setStats(matchData.stats || {});
       } catch (error) {
-        console.error("Greška pri dohvaćanju utakmice:", error);
+        console.error('Greska pri dohvacanju utakmice:', error);
       }
     };
 
-    const fetchPlayers = async () => {
+    const fetchRoster = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
-        setPlayers(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        const [playersSnapshot, membersSnapshot] = await Promise.all([
+          getDocs(collection(db, 'teams', teamId, 'players')),
+          getDocs(collection(db, 'teams', teamId, 'members')),
+        ]);
+
+        setRoster(
+          buildRoster(
+            playersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })),
+            membersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+          )
+        );
       } catch (error) {
-        console.error("Greška pri dohvaćanju igrača:", error);
+        console.error('Greska pri dohvacanju igraca:', error);
       }
     };
 
     fetchMatch();
-    fetchPlayers();
-  }, [id, history, teamId, tp]);
+    fetchRoster();
+  }, [history, id, teamId, tp]);
 
-  const handleAddToTeam = (team, playerId) => {
-    const player = players.find(p => p.id === playerId);
+  const statsData = useMemo(
+    () =>
+      Object.keys(stats || {}).map((player) => ({
+        name: player,
+        goals: stats[player]?.goals || 0,
+        assists: stats[player]?.assists || 0,
+      })),
+    [stats]
+  );
+
+  const handleAddToTeam = (team, playerKey) => {
+    const player = roster.find((p) => p.key === playerKey);
     if (!player) return;
 
     if (team === 'A' && !teamA.includes(player.name)) {
@@ -81,73 +89,125 @@ const MatchDetails = ({ user }) => {
     }
   };
 
+  const updateRosterEntryTotals = async (entry, delta) => {
+    if (!teamId || !entry) return;
+    const currentGoals = Number(entry.goals || 0);
+    const currentAssists = Number(entry.assists || 0);
+    const currentMatches = Number(entry.matchesPlayed || 0);
+
+    const patch = {
+      goals: Math.max(0, currentGoals + delta.goals),
+      assists: Math.max(0, currentAssists + delta.assists),
+      matchesPlayed: Math.max(0, currentMatches + delta.matchesPlayed),
+    };
+
+    const ref =
+      entry.kind === 'member'
+        ? doc(db, 'teams', teamId, 'members', entry.id)
+        : doc(db, 'teams', teamId, 'players', entry.id);
+
+    await updateDoc(ref, patch);
+  };
+
   const handleSaveMatch = async () => {
-    if (!teamId) return;
+    if (!teamId || !match) return;
+
     try {
-      const matchRef = doc(db, "teams", teamId, "matches", id);
+      const previousTeamA = match.teamA || [];
+      const previousTeamB = match.teamB || [];
+      const previousStats = match.stats || {};
+      const nextStats = stats || {};
+      const matchRef = doc(db, 'teams', teamId, 'matches', id);
+
       await updateDoc(matchRef, {
-        teamA: teamA,
-        teamB: teamB,
-        scoreA: parseInt(scoreA),
-        scoreB: parseInt(scoreB),
-        stats
+        teamA,
+        teamB,
+        scoreA: Number(scoreA) || 0,
+        scoreB: Number(scoreB) || 0,
+        stats: nextStats,
       });
 
-      const playerSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
+      const rosterByName = new Map(roster.map((entry) => [entry.name, entry]));
+      const affectedNames = new Set([
+        ...previousTeamA,
+        ...previousTeamB,
+        ...teamA,
+        ...teamB,
+        ...Object.keys(previousStats),
+        ...Object.keys(nextStats),
+      ]);
 
-      for (const playerDoc of playerSnapshot.docs) {
-        const playerRef = doc(db, "teams", teamId, "players", playerDoc.id);
-        const playerData = playerDoc.data();
+      for (const name of affectedNames) {
+        const entry = rosterByName.get(name);
+        if (!entry) continue;
 
-        const playerName = playerData.name;
+        const oldPlayed = previousTeamA.includes(name) || previousTeamB.includes(name) ? 1 : 0;
+        const newPlayed = teamA.includes(name) || teamB.includes(name) ? 1 : 0;
+        const delta = {
+          matchesPlayed: newPlayed - oldPlayed,
+          goals: (nextStats[name]?.goals || 0) - (previousStats[name]?.goals || 0),
+          assists: (nextStats[name]?.assists || 0) - (previousStats[name]?.assists || 0),
+        };
 
-        const isInTeamA = teamA.includes(playerName);
-        const isInTeamB = teamB.includes(playerName);
-
-        if (isInTeamA || isInTeamB) {
-          const goals = stats[playerName]?.goals || 0;
-          const assists = stats[playerName]?.assists || 0;
-          const currentMatchesPlayed = playerData.matchesPlayed || 0;
-
-          await updateDoc(playerRef, {
-            matchesPlayed: currentMatchesPlayed + 1,
-            goals: (playerData.goals || 0) + goals,
-            assists: (playerData.assists || 0) + assists
-          });
-
-          console.log(`✅ Ažurirano: ${playerName} - +1 utakmica`);
-        }
+        if (!delta.matchesPlayed && !delta.goals && !delta.assists) continue;
+        await updateRosterEntryTotals(entry, delta);
       }
 
-      alert("Utakmica i statistika igrača su ažurirani!");
+      setMatch({
+        ...match,
+        teamA,
+        teamB,
+        scoreA: Number(scoreA) || 0,
+        scoreB: Number(scoreB) || 0,
+        stats: nextStats,
+      });
+
+      setRoster((prev) =>
+        prev.map((entry) => {
+          const oldPlayed = previousTeamA.includes(entry.name) || previousTeamB.includes(entry.name) ? 1 : 0;
+          const newPlayed = teamA.includes(entry.name) || teamB.includes(entry.name) ? 1 : 0;
+          const deltaGoals =
+            (nextStats[entry.name]?.goals || 0) - (previousStats[entry.name]?.goals || 0);
+          const deltaAssists =
+            (nextStats[entry.name]?.assists || 0) - (previousStats[entry.name]?.assists || 0);
+          const deltaMatches = newPlayed - oldPlayed;
+
+          if (!deltaGoals && !deltaAssists && !deltaMatches) return entry;
+          return {
+            ...entry,
+            goals: Math.max(0, Number(entry.goals || 0) + deltaGoals),
+            assists: Math.max(0, Number(entry.assists || 0) + deltaAssists),
+            matchesPlayed: Math.max(0, Number(entry.matchesPlayed || 0) + deltaMatches),
+          };
+        })
+      );
+
+      alert('Utakmica i statistika igraca su azurirani.');
     } catch (error) {
-      console.error("❌ Greška pri spremanju utakmice:", error);
+      console.error('Greska pri spremanju utakmice:', error);
     }
   };
 
   if (teamLoading) {
-    return <div className="loading-screen">Učitavanje tima…</div>;
+    return <div className="loading-screen">Ucitavanje tima...</div>;
   }
 
   if (!match) {
-    return <div className="empty-state" style={{ margin: 40 }}>Učitavanje podataka…</div>;
+    return <div className="empty-state" style={{ margin: 40 }}>Ucitavanje podataka...</div>;
   }
 
   return (
     <div className="match-details">
-      {/* HERO */}
       <section className="match-hero">
         <div className="match-hero-meta">
-          <span>📅 {match.date}</span>
-          <span>⏰ {match.time}</span>
-          <span>📍 {match.location}</span>
+          <span>{match.date}</span>
+          <span>{match.time}</span>
+          <span>{match.location}</span>
         </div>
         <div className="match-hero-score">
           <div className="match-hero-team">
             <span className="team-label">Tim A</span>
-            <div className="team-players-list">
-              {teamA.length > 0 ? teamA.join(", ") : "—"}
-            </div>
+            <div className="team-players-list">{teamA.length > 0 ? teamA.join(', ') : '—'}</div>
           </div>
           <div className="match-hero-score-number">
             <span>{scoreA}</span>
@@ -156,9 +216,7 @@ const MatchDetails = ({ user }) => {
           </div>
           <div className="match-hero-team right">
             <span className="team-label">Tim B</span>
-            <div className="team-players-list">
-              {teamB.length > 0 ? teamB.join(", ") : "—"}
-            </div>
+            <div className="team-players-list">{teamB.length > 0 ? teamB.join(', ') : '—'}</div>
           </div>
         </div>
       </section>
@@ -166,23 +224,27 @@ const MatchDetails = ({ user }) => {
       {isTeamOwner && (
         <>
           <section className="match-section">
-            <h3>Dodaj igrače u timove</h3>
+            <h3>Dodaj igrace u timove</h3>
             <div className="dual-select">
               <div>
                 <label>Tim A</label>
                 <select onChange={(e) => handleAddToTeam('A', e.target.value)} value="">
-                  <option value="">Odaberi igrača</option>
-                  {players.map(player => (
-                    <option key={player.id} value={player.id}>{player.name}</option>
+                  <option value="">Odaberi igraca</option>
+                  {roster.map((player) => (
+                    <option key={player.key} value={player.key}>
+                      {player.name}
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label>Tim B</label>
                 <select onChange={(e) => handleAddToTeam('B', e.target.value)} value="">
-                  <option value="">Odaberi igrača</option>
-                  {players.map(player => (
-                    <option key={player.id} value={player.id}>{player.name}</option>
+                  <option value="">Odaberi igraca</option>
+                  {roster.map((player) => (
+                    <option key={player.key} value={player.key}>
+                      {player.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -190,31 +252,55 @@ const MatchDetails = ({ user }) => {
 
             <div className="team-columns">
               <div>
-                <label style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Tim A</label>
+                <label
+                  style={{
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    color: 'var(--text-3)',
+                    fontWeight: 600,
+                    display: 'block',
+                    marginBottom: 8,
+                  }}
+                >
+                  Tim A
+                </label>
                 <ul className="team-roster">
-                  {teamA.length > 0 ? teamA.map((p, i) => <li key={i}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Još nema igrača</li>}
+                  {teamA.length > 0 ? teamA.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
               <div>
-                <label style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', fontWeight: 600, display: 'block', marginBottom: 8 }}>Tim B</label>
+                <label
+                  style={{
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    color: 'var(--text-3)',
+                    fontWeight: 600,
+                    display: 'block',
+                    marginBottom: 8,
+                  }}
+                >
+                  Tim B
+                </label>
                 <ul className="team-roster">
-                  {teamB.length > 0 ? teamB.map((p, i) => <li key={i}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Još nema igrača</li>}
+                  {teamB.length > 0 ? teamB.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
             </div>
           </section>
 
           <section className="match-section">
-            <h3>⚽ Rezultat</h3>
+            <h3>Rezultat</h3>
             <div className="score-row">
-              <input type="number" value={scoreA} onChange={(e) => setScoreA(parseInt(e.target.value))} />
+              <input type="number" value={scoreA} onChange={(e) => setScoreA(Number(e.target.value) || 0)} />
               <span className="divider">:</span>
-              <input type="number" value={scoreB} onChange={(e) => setScoreB(parseInt(e.target.value))} />
+              <input type="number" value={scoreB} onChange={(e) => setScoreB(Number(e.target.value) || 0)} />
             </div>
           </section>
 
           <section className="match-section">
-            <h3>Statistika igrača</h3>
+            <h3>Statistika igraca</h3>
             {[...teamA, ...teamB]
               .sort((a, b) => a.localeCompare(b))
               .map((playerName) => (
@@ -230,7 +316,7 @@ const MatchDetails = ({ user }) => {
                           ...stats,
                           [playerName]: {
                             ...stats[playerName],
-                            goals: parseInt(e.target.value),
+                            goals: Number(e.target.value) || 0,
                           },
                         })
                       }
@@ -246,7 +332,7 @@ const MatchDetails = ({ user }) => {
                           ...stats,
                           [playerName]: {
                             ...stats[playerName],
-                            assists: parseInt(e.target.value),
+                            assists: Number(e.target.value) || 0,
                           },
                         })
                       }
@@ -256,14 +342,14 @@ const MatchDetails = ({ user }) => {
               ))}
 
             <button onClick={handleSaveMatch} className="btn btn-primary btn-lg" style={{ marginTop: 16 }}>
-              💾 Spremi utakmicu
+              Spremi utakmicu
             </button>
           </section>
         </>
       )}
 
       <section className="match-section">
-        <h3>📊 Statistika utakmice</h3>
+        <h3>Statistika utakmice</h3>
         {statsData.length > 0 ? (
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={statsData}>
@@ -282,7 +368,5 @@ const MatchDetails = ({ user }) => {
     </div>
   );
 };
-
-/* eslint-enable jsx-a11y/accessible-emoji */
 
 export default MatchDetails;
