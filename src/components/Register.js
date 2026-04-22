@@ -50,7 +50,7 @@ const Register = ({ setUser }) => {
         const claimed = await claimMembership(user.uid, normalized);
         setClaimedTeams(claimed);
       } catch (claimErr) {
-        console.warn('Claim pri registraciji nije uspio (nastavljamo):', claimErr);
+        console.warn('Claim pri registraciji nije uspio:', claimErr);
       }
 
       setUser(user);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import { db, doc, getDoc, collection, getDocs, query, where } from '../firebase';
-import { getAccessibleMemberships } from '../utils/membership';
+import { claimMembership, getAccessibleMemberships, normalizeEmail } from '../utils/membership';
 import '../App.css';
 
 const MyDashboard = ({ user }) => {
@@ -23,6 +23,14 @@ const MyDashboard = ({ user }) => {
 
     const fetchMyTeams = async () => {
       try {
+        if (userUid && userEmail) {
+          try {
+            await claimMembership(userUid, normalizeEmail(userEmail));
+          } catch (claimError) {
+            console.warn('MyDashboard claim retry nije uspio:', claimError);
+          }
+        }
+
         const ownerQ = query(
           collection(db, 'teams'),
           where('ownerUid', '==', userUid)
