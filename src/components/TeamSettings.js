@@ -249,6 +249,7 @@ const TeamSettings = () => {
     setDeleting(true);
     try {
       await deleteAllDocsIn(`teams/${teamId}/players`);
+      await deleteAllDocsIn(`teams/${teamId}/members`);
       await deleteAllDocsIn(`teams/${teamId}/matches`);
 
       const seasonsSnap = await getDocs(collection(db, `teams/${teamId}/seasons`));

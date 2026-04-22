@@ -2,8 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { db, doc, getDoc } from '../firebase';
 
-const DEFAULT_SLUG = 'infobip';
-
 const TeamContext = createContext({
   teamId: null,
   teamData: null,
@@ -16,7 +14,7 @@ const TeamContext = createContext({
 
 const getSlugFromPath = (pathname) => {
   const match = pathname.match(/^\/t\/([a-z0-9-]+)/);
-  return match ? match[1] : DEFAULT_SLUG;
+  return match ? match[1] : null;
 };
 
 export const TeamProvider = ({ children }) => {
@@ -33,13 +31,22 @@ export const TeamProvider = ({ children }) => {
   useEffect(() => {
     let cancelled = false;
 
-    const fetchTeam = async () => {
-      setLoading(true);
+    const reset = () => {
       setError(null);
       setTeamId(null);
       setTeamData(null);
       setLocked(false);
       setSlugMeta(null);
+    };
+
+    const fetchTeam = async () => {
+      setLoading(true);
+      reset();
+
+      if (!slug) {
+        setLoading(false);
+        return;
+      }
 
       try {
         const slugSnap = await getDoc(doc(db, 'slugs', slug));
@@ -56,7 +63,7 @@ export const TeamProvider = ({ children }) => {
 
         const resolvedTeamId = slugData?.teamId;
         if (!resolvedTeamId) {
-          setError(`Slug "${slug}" je oštećen (nema teamId).`);
+          setError(`Slug "${slug}" je ostecen (nema teamId).`);
           setLoading(false);
           return;
         }
@@ -71,25 +78,18 @@ export const TeamProvider = ({ children }) => {
         }
 
         const resolvedTeamData = { id: teamSnap.id, ...teamSnap.data() };
-        const isUnlocked =
-          localStorage.getItem(`team-unlocked:${slug}`) === 'true';
+        const isUnlocked = localStorage.getItem(`team-unlocked:${slug}`) === 'true';
 
         setTeamId(teamSnap.id);
         setTeamData(resolvedTeamData);
-
-        if (resolvedTeamData.passwordEnabled && !isUnlocked) {
-          setLocked(true);
-        } else {
-          setLocked(false);
-        }
+        setLocked(Boolean(resolvedTeamData.passwordEnabled && !isUnlocked));
       } catch (e) {
-        console.error('❌ Greška pri dohvaćanju tima:', e);
-
+        console.error('Greska pri dohvacanju tima:', e);
         if (!cancelled) {
-          if (e && e.code === 'permission-denied') {
+          if (e?.code === 'permission-denied') {
             setError(`Nemate pristup timu "${slug}".`);
           } else {
-            setError(e.message || 'Greška pri dohvaćanju tima.');
+            setError(e.message || 'Greska pri dohvacanju tima.');
           }
         }
       } finally {
