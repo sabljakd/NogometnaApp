@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Switch, Redirect, Link, useHistory } from 'react-router-dom';
 import { auth, db, signOut } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import Login from './components/Login';
 import Register from './components/Register';
 import ForgotPassword from './components/ForgotPassword';
@@ -91,6 +91,19 @@ const AppBody = () => {
                 isAdmin = byEmailSnap.data().isAdmin === true;
                 displayName = byEmailSnap.data().displayName || displayName;
               }
+            }
+
+            if (authUser.email) {
+              await setDoc(
+                doc(db, "users", authUser.uid),
+                {
+                  uid: authUser.uid,
+                  email: normalizeEmail(authUser.email),
+                  displayName,
+                  updatedAt: serverTimestamp(),
+                },
+                { merge: true }
+              );
             }
 
             setUser({

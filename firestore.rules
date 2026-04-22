@@ -27,9 +27,15 @@ service cloud.firestore {
     }
 
     function authEmail() {
-      return isSignedIn() && request.auth.token.email is string
-             ? request.auth.token.email
-             : null;
+      return isSignedIn()
+             && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+             && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email is string
+             ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email
+             : (
+                 isSignedIn() && request.auth.token.email is string
+                 ? request.auth.token.email
+                 : null
+               );
     }
 
     function isOwnMemberEmail(email) {
