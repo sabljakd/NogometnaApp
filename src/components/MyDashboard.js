@@ -92,9 +92,9 @@ const MyDashboard = ({ user }) => {
           history.replace(`/t/${list[0].slug || list[0].id}`);
         }
       } catch (e) {
-        console.error('Greska pri dohvacanju timova korisnika:', e);
+        console.error('Greška pri dohvaćanju timova korisnika:', e);
         if (!cancelled) {
-          setError(e.message || 'Greska pri dohvacanju timova.');
+          setError(e.message || 'Greška pri dohvaćanju timova.');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -120,21 +120,21 @@ const MyDashboard = ({ user }) => {
   };
 
   const roleLabel = (role) => {
-    if (role === 'owner+player') return 'Vlasnik + igrac';
+    if (role === 'owner+player') return 'Vlasnik + igrač';
     if (role === 'owner+pending-player') return 'Vlasnik + pozvan';
     if (role === 'owner') return 'Vlasnik';
-    if (role === 'pending-player') return 'Pozvan igrac';
-    return 'Igrac';
+    if (role === 'pending-player') return 'Pozvan igrač';
+    return 'Igrač';
   };
 
   if (loading) {
-    return <div className="loading-screen">Ucitavanje tvojih timova...</div>;
+    return <div className="loading-screen">Učitavanje tvojih timova...</div>;
   }
 
   if (error) {
     return (
       <div className="container">
-        <div className="empty-state">Greska: {error}</div>
+        <div className="empty-state">Greška: {error}</div>
       </div>
     );
   }
@@ -143,11 +143,11 @@ const MyDashboard = ({ user }) => {
     return (
       <div className="container">
         <section className="hero">
-          <span className="hero-eyebrow">Dobrodosao na StatArena</span>
+          <span className="hero-eyebrow">Dobrodošao na StatArena</span>
           <h1 className="hero-title">Kreiraj svoj prvi tim</h1>
           <p className="hero-subtitle">
-            Jos nemas svoj tim. Pokreni svoju ekipu za par klikova - dodaj igrace,
-            zakazi termin i aplikacija ce se pobrinuti za ostalo.
+            Još nemaš svoj tim. Pokreni svoju ekipu za par klikova - dodaj igrače,
+            zakaži termin i aplikacija će se pobrinuti za ostalo.
           </p>
           <div className="hero-actions">
             <Link to="/create-team" className="btn btn-primary btn-lg">
@@ -168,7 +168,7 @@ const MyDashboard = ({ user }) => {
         <span className="hero-eyebrow">Tvoj prostor</span>
         <h1 className="hero-title">Odaberi tim</h1>
         <p className="hero-subtitle">
-          Klikni na tim da otvoris njegov raspored, statistiku i rang listu.
+          Klikni na tim da otvoriš njegov raspored, statistiku i rang listu.
         </p>
       </section>
 

@@ -1,36 +1,33 @@
-// ============================================================
-// Landing — javni direktorij svih timova.
-// Prikazuje kartice svih timova s visibility === "public".
-// Ako tim ima passwordEnabled, prikazuje se kao locked.
-// ============================================================
-
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, collection, getDocs, query, where } from '../firebase';
+import { useSeo } from '../hooks/useSeo';
 import '../App.css';
-
-/* eslint-disable jsx-a11y/accessible-emoji */
 
 const Landing = () => {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  useSeo({
+    title: 'StatArena | Javni direktorij nogometnih timova',
+    description:
+      'Pregledaj javne nogometne timove na StatAreni, njihove rezultate, raspored i statistike igrača.',
+    canonical: 'https://statarena.app/directory',
+    robots: 'index, follow, max-image-preview:large',
+    ogUrl: 'https://statarena.app/directory',
+  });
+
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const q = query(
-          collection(db, 'teams'),
-          where('visibility', '==', 'public')
-        );
-
+        const q = query(collection(db, 'teams'), where('visibility', '==', 'public'));
         const snap = await getDocs(q);
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
         list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setTeams(list);
       } catch (e) {
-        console.error('❌ Greška pri dohvaćanju timova:', e);
+        console.error('Greška pri dohvaćanju timova:', e);
         setError(e.message);
       } finally {
         setLoading(false);
@@ -54,10 +51,10 @@ const Landing = () => {
   return (
     <div className="landing-page">
       <section className="landing-hero">
-        <span className="hero-eyebrow">Nogometni Termini</span>
-        <h1 className="landing-title">Svi timovi na jednom mjestu</h1>
+        <span className="hero-eyebrow">StatArena direktorij</span>
+        <h1 className="landing-title">Svi javni timovi na jednom mjestu</h1>
         <p className="landing-subtitle">
-          Pregledaj rezultate, raspored i statistike timova iz cijele mreže.
+          Pregledaj rezultate, raspored i statistike javnih timova iz cijele mreže.
         </p>
         <div className="landing-hero-cta">
           <Link to="/create-team" className="btn btn-primary btn-lg">
@@ -68,12 +65,16 @@ const Landing = () => {
 
       <section className="landing-section">
         <div className="landing-section-header">
-          <h2>Timovi</h2>
+          <h2>Javni timovi</h2>
           {!loading && <span className="landing-count">{teams.length}</span>}
         </div>
 
-        {loading && <div className="empty-inline">Učitavanje timova…</div>}
-        {error && <div className="empty-inline">⚠ {error}</div>}
+        {loading && <div className="empty-inline">Učitavanje timova...</div>}
+        {error && (
+          <div className="empty-inline">
+            <span role="img" aria-label="Upozorenje">⚠</span> {error}
+          </div>
+        )}
 
         {!loading && !error && teams.length === 0 && (
           <div className="empty-inline">Još nema javnih timova.</div>
@@ -89,33 +90,30 @@ const Landing = () => {
                 title={team.name}
               >
                 <div className="team-card-avatar">{initials(team.name)}</div>
-
                 <div className="team-card-body">
                   <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
 
                   <div className="team-card-meta">
                     <span className="team-card-slug">@{team.slug || team.id}</span>
-
                     <span className={`team-card-badge badge-${team.visibility}`}>
                       {team.visibility === 'public' ? 'Javno' : 'Privatno'}
                     </span>
-
                     {team.passwordEnabled && (
                       <span className="team-card-badge badge-locked">
-                        🔒 Locked
+                        <span role="img" aria-label="Zaključano">🔒</span> Zaključano
                       </span>
                     )}
                   </div>
 
-                  {team.passwordEnabled && (
+                  {team.description && (
                     <p
                       style={{
-                        marginTop: 8,
-                        fontSize: '0.85rem',
-                        color: 'var(--text-3)',
+                        marginTop: 10,
+                        fontSize: '0.9rem',
+                        color: 'var(--text-2)',
                       }}
                     >
-                      Za ulazak u tim potrebna je lozinka.
+                      {team.description}
                     </p>
                   )}
                 </div>

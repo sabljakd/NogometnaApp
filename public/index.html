@@ -5,135 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#00f5a0" />
 
-    <!-- ═══ PRIMARY META — Google search result ═══ -->
-    <title>StatArena — Raspored, statistika i podjela timova za rekreativni nogomet</title>
+    <title>StatArena | Raspored, statistika i podjela timova za rekreativni nogomet</title>
     <meta
       name="description"
-      content="StatArena je besplatna web aplikacija za rekreativni nogomet: raspored termina, automatska podjela timova, statistika igrača, MVP rang lista i arhiva sezona. Organiziraj svoj nogometni termin bez WhatsApp kaosa."
+      content="StatArena je besplatna web aplikacija za rekreativni nogomet: raspored termina, automatska podjela timova, statistika igraca, MVP rang lista i arhiva sezona."
     />
     <meta
       name="keywords"
-      content="nogomet, aplikacija za nogomet, raspored nogometnih termina, podjela timova, rang lista igrača, statistika nogomet, mali nogomet, rekreativni nogomet, nogometni termini, statarena, futsal, nogometna aplikacija"
+      content="nogomet, aplikacija za nogomet, raspored nogometnih termina, podjela timova, rang lista igraca, statistika nogomet, mali nogomet, rekreativni nogomet, nogometni termini, StatArena"
     />
     <meta name="author" content="StatArena" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow" />
     <link rel="canonical" href="https://statarena.app/" />
 
-    <!-- ═══ OPEN GRAPH — Facebook, LinkedIn, Slack ═══ -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="hr_HR" />
     <meta property="og:site_name" content="StatArena" />
     <meta property="og:url" content="https://statarena.app/" />
     <meta
       property="og:title"
-      content="StatArena — Raspored, statistika i podjela timova za rekreativni nogomet"
+      content="StatArena | Raspored, statistika i podjela timova za rekreativni nogomet"
     />
     <meta
       property="og:description"
-      content="Besplatna aplikacija za organizaciju nogometnih termina: prijave, automatska podjela timova, statistika igrača i MVP rang lista."
+      content="Besplatna aplikacija za organizaciju nogometnih termina: prijave, automatska podjela timova, statistika igraca i MVP rang lista."
     />
     <meta property="og:image" content="https://statarena.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
-    <!-- ═══ TWITTER CARD ═══ -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="StatArena — Aplikacija za rekreativni nogomet" />
+    <meta name="twitter:title" content="StatArena | Aplikacija za rekreativni nogomet" />
     <meta
       name="twitter:description"
-      content="Raspored termina, podjela timova, statistika i rang lista igrača — sve na jednom mjestu."
+      content="Raspored termina, podjela timova, statistika i rang lista igraca - sve na jednom mjestu."
     />
     <meta name="twitter:image" content="https://statarena.app/og-image.png" />
 
-    <!-- ═══ PWA ═══ -->
-    <link rel="icon" href="https://img.icons8.com/?size=100&id=xsj5Zlx99Bjv&format=png&color=000000" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/icon-192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-    <!-- ═══ STRUCTURED DATA (JSON-LD) — Rich snippets u Googleu ═══ -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "StatArena",
-      "alternateName": "StatArena nogometna aplikacija",
-      "url": "https://statarena.app",
-      "description": "Besplatna web aplikacija za organizaciju rekreativnog nogometa: raspored termina, automatska podjela timova, statistika igrača i rang lista.",
-      "applicationCategory": "SportsApplication",
-      "operatingSystem": "Web",
-      "inLanguage": "hr",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR"
-      },
-      "featureList": [
-        "Raspored nogometnih termina",
-        "Automatska podjela timova",
-        "Statistika igrača",
-        "MVP rang lista",
-        "Arhiva sezona",
-        "Više timova na jednom računu"
-      ]
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "StatArena",
+        "alternateName": "StatArena nogometna aplikacija",
+        "url": "https://statarena.app",
+        "description": "Besplatna web aplikacija za organizaciju rekreativnog nogometa: raspored termina, automatska podjela timova, statistika igraca i rang lista.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "hr",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "featureList": [
+          "Raspored nogometnih termina",
+          "Automatska podjela timova",
+          "Statistika igraca",
+          "MVP rang lista",
+          "Arhiva sezona",
+          "Vise timova na jednom racunu"
+        ]
+      }
     </script>
 
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "StatArena",
-      "url": "https://statarena.app",
-      "logo": "https://statarena.app/logo512.png"
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "StatArena",
+        "url": "https://statarena.app",
+        "logo": "https://statarena.app/icon-512.png"
+      }
     </script>
   </head>
   <body>
-    <!-- ═══ NOSCRIPT / CRAWLER FALLBACK ═══
-         Ovaj sadržaj Google bot čita i bez JS-a.
-         Potpuno valjana HTML verzija landing stranice za SEO indeksiranje. -->
     <noscript>
       <div style="max-width:900px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;color:#1a1a1a;background:#fff">
-        <h1>StatArena — Aplikacija za rekreativni nogomet</h1>
+        <h1>StatArena - aplikacija za rekreativni nogomet</h1>
         <p>
           <strong>StatArena</strong> je besplatna web aplikacija za organizaciju
-          rekreativnog nogometa. Zakaži termine, pravedno podijeli timove,
-          prati statistiku igrača i rang listu — sve na jednom mjestu.
+          rekreativnog nogometa. Zakazi termine, pravedno podijeli timove,
+          prati statistiku igraca i rang listu - sve na jednom mjestu.
         </p>
 
-        <h2>Ključne mogućnosti</h2>
+        <h2>Ključne mogucnosti</h2>
         <ul>
-          <li><strong>Raspored nogometnih termina</strong> — igrači se prijavljuju jednim klikom, organizator vidi popis u realnom vremenu.</li>
-          <li><strong>Automatska podjela timova</strong> — pametni algoritam dijeli igrače u balansirane timove prema njihovoj statistici.</li>
-          <li><strong>Statistika igrača</strong> — golovi, asistencije, pobjede, prosjek po utakmici, grafički prikaz napretka.</li>
-          <li><strong>MVP rang lista</strong> — automatski se ažurira nakon svake utakmice.</li>
-          <li><strong>Arhiva sezona</strong> — sve prošle sezone ostaju zapisane i usporedive.</li>
-          <li><strong>Više timova na jednom računu</strong> — idealno za organizatore više ekipa.</li>
+          <li><strong>Raspored nogometnih termina</strong> - igraci se prijavljuju jednim klikom, organizator vidi popis u realnom vremenu.</li>
+          <li><strong>Automatska podjela timova</strong> - pametni algoritam dijeli igrace u balansirane timove prema njihovoj statistici.</li>
+          <li><strong>Statistika igraca</strong> - golovi, asistencije, pobjede i prosjek po utakmici.</li>
+          <li><strong>MVP rang lista</strong> - automatski se azurira nakon svake utakmice.</li>
+          <li><strong>Arhiva sezona</strong> - sve prosle sezone ostaju zapisane i usporedive.</li>
+          <li><strong>Vise timova na jednom racunu</strong> - idealno za organizatore vise ekipa.</li>
         </ul>
 
-        <h2>Za koga je StatArena?</h2>
         <p>
-          Idealno za firme koje igraju nogomet srijedom, ekipe prijatelja koje
-          igraju malu školu, amaterske klubove i rekreativne malonogometne lige.
-          Umjesto kaosa u WhatsApp grupi, sve je organizirano na jednom mjestu.
-        </p>
-
-        <h2>Kako radi?</h2>
-        <ol>
-          <li>Registriraj se besplatno na <a href="https://statarena.app/register">statarena.app/register</a>.</li>
-          <li>Kreiraj tim i dodaj igrače.</li>
-          <li>Zakaži termin — ekipa se prijavljuje, algoritam slaže timove.</li>
-          <li>Unesi rezultat i statistika se automatski ažurira.</li>
-        </ol>
-
-        <p>
-          <a href="https://statarena.app/register">Kreni besplatno →</a> ·
+          <a href="https://statarena.app/register">Kreni besplatno</a> ·
           <a href="https://statarena.app/login">Prijava</a>
-        </p>
-
-        <p style="margin-top:32px;color:#666;font-size:13px">
-          Za punu funkcionalnost aplikacije molimo omogućite JavaScript u vašem pregledniku.
         </p>
       </div>
     </noscript>

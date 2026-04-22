@@ -14,20 +14,18 @@ const Login = ({ setUser }) => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      // Prijava s Firebase autentifikacijom
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       const normalizedEmail = normalizeEmail(user.email || email);
 
-      // Canonical user profil je users/{uid}; users/{email} je legacy fallback.
       let isAdmin = false;
       let displayName = user.displayName || '';
-      const byUidSnap = await getDoc(doc(db, "users", user.uid));
+      const byUidSnap = await getDoc(doc(db, 'users', user.uid));
       if (byUidSnap.exists()) {
         isAdmin = byUidSnap.data().isAdmin === true;
         displayName = byUidSnap.data().displayName || displayName;
       } else if (user.email) {
-        const byEmailSnap = await getDoc(doc(db, "users", normalizeEmail(user.email)));
+        const byEmailSnap = await getDoc(doc(db, 'users', normalizeEmail(user.email)));
         if (byEmailSnap.exists()) {
           isAdmin = byEmailSnap.data().isAdmin === true;
           displayName = byEmailSnap.data().displayName || displayName;
@@ -51,14 +49,10 @@ const Login = ({ setUser }) => {
         console.warn('Claim pri loginu nije uspio:', claimError);
       }
 
-      // Postavljanje korisnika s informacijom je li admin
       setUser({ ...user, email: normalizedEmail, displayName, isAdmin });
-      
-      // Ako je admin, preusmjeri na admin panel, inače na raspored
-      history.push(isAdmin ? '/admin-stats' : '/'); 
-      
+      history.push(isAdmin ? '/admin-stats' : '/');
     } catch (err) {
-      setError("Neispravni podaci za prijavu.");
+      setError('Neispravni podaci za prijavu.');
     }
   };
 

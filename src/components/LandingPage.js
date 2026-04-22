@@ -1,49 +1,21 @@
-import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
-import "../App.css";
-import "./LandingPage.css";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import '../App.css';
+import './LandingPage.css';
+import { useSeo } from '../hooks/useSeo';
 
-/**
- * LandingPage — javna stranica za neulogovane posjetitelje.
- * Ovo je SEO landing page za domenu statarena.app.
- * Cilj: predstaviti aplikaciju, pokazati ključne funkcije i usmjeriti
- * posjetitelje na registraciju.
- *
- * Sadržaj je optimiziran za hrvatske pretrage tipa:
- *   - "aplikacija za nogomet"
- *   - "raspored nogometnih termina"
- *   - "podjela timova nogomet"
- *   - "rang lista igrača amaterski nogomet"
- */
 const LandingPage = () => {
-  // Postavi <title> i <meta description> dinamički za ovu rutu
-  useEffect(() => {
-    document.title =
-      "StatArena — Aplikacija za raspored, statistiku i podjelu nogometnih timova";
-
-    const setMeta = (name, content) => {
-      let el = document.querySelector(`meta[name="${name}"]`);
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute("name", name);
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", content);
-    };
-
-    setMeta(
-      "description",
-      "StatArena je besplatna web aplikacija za organizaciju rekreativnog nogometa: raspored termina, automatska podjela timova, statistika igrača, rang lista i arhiva sezona."
-    );
-    setMeta(
-      "keywords",
-      "nogomet, aplikacija za nogomet, raspored termina, podjela timova, rang lista igrača, statistika nogomet, mali nogomet, rekreativni nogomet, nogometni termini, statarena"
-    );
-  }, []);
+  useSeo({
+    title: 'StatArena | Aplikacija za raspored, statistiku i podjelu nogometnih timova',
+    description:
+      'StatArena je besplatna web aplikacija za organizaciju rekreativnog nogometa: raspored termina, automatska podjela timova, statistika igrača, rang lista i arhiva sezona.',
+    canonical: 'https://statarena.app/',
+    robots: 'index, follow, max-image-preview:large',
+    ogUrl: 'https://statarena.app/',
+  });
 
   return (
     <div className="landing">
-      {/* ─── TOP BAR ─────────────────────────────────────────── */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <div className="landing-logo">
@@ -64,7 +36,6 @@ const LandingPage = () => {
         </div>
       </header>
 
-      {/* ─── HERO ────────────────────────────────────────────── */}
       <section className="landing-hero">
         <span className="hero-eyebrow">Besplatno · Hrvatski · Web + mobilno</span>
         <h1 className="landing-hero-title">
@@ -73,7 +44,7 @@ const LandingPage = () => {
         <p className="landing-hero-subtitle">
           StatArena je web aplikacija za rekreativne nogometne grupe. Zakaži
           termine, pravedno podijeli timove, prati statistiku igrača i gledaj
-          kako raste rang lista tvoje ekipe — sve na jednom mjestu.
+          kako raste rang lista tvoje ekipe - sve na jednom mjestu.
         </p>
         <div className="landing-hero-actions">
           <Link to="/register" className="btn btn-primary btn-lg">
@@ -91,13 +62,12 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ─── FEATURES ────────────────────────────────────────── */}
       <section id="mogucnosti" className="landing-section">
         <div className="section-header landing-section-header">
           <h2>Sve što trebaš za organizaciju rekreativnog nogometa</h2>
           <p className="landing-section-sub">
             Prestani raditi Excele i WhatsApp ankete. StatArena pokriva cijeli
-            ciklus — od prijave na termin do kraja sezone.
+            ciklus - od prijave na termin do kraja sezone.
           </p>
         </div>
 
@@ -157,7 +127,7 @@ const LandingPage = () => {
             <h3>Više timova na jednom računu</h3>
             <p>
               Vodite više ekipa? Jedan račun, više timova. Svaki tim ima svoj
-              raspored, svoju rang listu i svoju arhivu — potpuno odvojeno.
+              raspored, svoju rang listu i svoju arhivu - potpuno odvojeno.
             </p>
           </article>
 
@@ -168,19 +138,17 @@ const LandingPage = () => {
             <h3>Arhiva sezona</h3>
             <p>
               Sve prošle sezone ostaju zapisane. Pogledaj tko je bio najbolji
-              strijelac 2024., koji tim je imao najbolji omjer i uspoređuj
-              sezone kroz godine.
+              strijelac i uspoređuj sezone kroz godine.
             </p>
           </article>
         </div>
       </section>
 
-      {/* ─── HOW IT WORKS ────────────────────────────────────── */}
       <section id="kako-radi" className="landing-section landing-section-alt">
         <div className="section-header landing-section-header">
           <h2>Kako radi StatArena</h2>
           <p className="landing-section-sub">
-            Od prve prijave do prve utakmice — manje od 5 minuta.
+            Od prve prijave do prve utakmice - manje od 5 minuta.
           </p>
         </div>
 
@@ -188,39 +156,26 @@ const LandingPage = () => {
           <div className="landing-step">
             <div className="landing-step-num">1</div>
             <h3>Registriraj se</h3>
-            <p>
-              Brza registracija e-mailom. Bez kartica, bez trial perioda —
-              aplikacija je besplatna za tvoju ekipu.
-            </p>
+            <p>Brza registracija e-mailom. Aplikacija je besplatna za tvoju ekipu.</p>
           </div>
           <div className="landing-step">
             <div className="landing-step-num">2</div>
             <h3>Kreiraj tim</h3>
-            <p>
-              Otvori svoj tim, dodaj igrače i pošalji im link za prijavu.
-              Svaki tim dobiva svoju URL adresu.
-            </p>
+            <p>Otvori svoj tim, dodaj igrače i pošalji im link za prijavu.</p>
           </div>
           <div className="landing-step">
             <div className="landing-step-num">3</div>
             <h3>Zakaži termin</h3>
-            <p>
-              Datum, sat, lokacija — i ekipa se prijavljuje. Kad je popis
-              gotov, algoritam ti slaže balansirane timove.
-            </p>
+            <p>Datum, sat, lokacija - i ekipa se prijavljuje, a algoritam slaže timove.</p>
           </div>
           <div className="landing-step">
             <div className="landing-step-num">4</div>
             <h3>Prati statistiku</h3>
-            <p>
-              Unesi rezultat i golove, aplikacija automatski ažurira
-              statistiku svakog igrača i rang listu tima.
-            </p>
+            <p>Unesi rezultat i aplikacija automatski ažurira statistiku i rang listu.</p>
           </div>
         </div>
       </section>
 
-      {/* ─── FOR WHOM ────────────────────────────────────────── */}
       <section id="za-koga" className="landing-section">
         <div className="section-header landing-section-header">
           <h2>Za koga je StatArena?</h2>
@@ -228,34 +183,24 @@ const LandingPage = () => {
         <div className="landing-audience">
           <div className="landing-audience-card">
             <h3><span role="img" aria-label="Zgrada firme">🏢</span> Firma koja igra nogomet srijedom</h3>
-            <p>
-              Umjesto kaosa u grupnom chatu, jedan link za prijavu i jasni
-              timovi. Nema više "ko ide" i "ko ne ide" 5 minuta prije termina.
-            </p>
+            <p>Umjesto kaosa u grupnom chatu, jedan link za prijavu i jasni timovi.</p>
           </div>
           <div className="landing-audience-card">
-            <h3><span role="img" aria-label="Ekipa prijatelja">👥</span> Ekipa prijatelja koja igra malu školu</h3>
-            <p>
-              Cijela sezona zapisana. Tko je MVP? Tko je najveći "bek"?
-              Statistika ne laže — i savršen je izvor za natezanja uz pivu.
-            </p>
+            <h3><span role="img" aria-label="Ekipa prijatelja">👥</span> Ekipa prijatelja</h3>
+            <p>Cijela sezona zapisana. Tko je MVP? Tko ima najviše golova? Statistika ne laže.</p>
           </div>
           <div className="landing-audience-card">
             <h3><span role="img" aria-label="Nogomet">⚽</span> Amaterski klubovi i rekreativne lige</h3>
-            <p>
-              Organiziraš malonogometni turnir ili ligu? Vodi više timova,
-              prati rezultate i rang listu — sve iz jednog sučelja.
-            </p>
+            <p>Vodi više timova, prati rezultate i rang listu - sve iz jednog sučelja.</p>
           </div>
         </div>
       </section>
 
-      {/* ─── CTA ─────────────────────────────────────────────── */}
       <section className="landing-cta">
         <h2>Spreman da digneš svoj termin na novi nivo?</h2>
         <p>
-          Registracija traje manje od minute. Dodaj prvi tim i pozovi ekipu
-          — ostalo rješava StatArena.
+          Registracija traje manje od minute. Dodaj prvi tim i pozovi ekipu -
+          ostalo rješava StatArena.
         </p>
         <div className="landing-cta-actions">
           <Link to="/register" className="btn btn-primary btn-lg">
@@ -267,15 +212,12 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ─── FOOTER ──────────────────────────────────────────── */}
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
             <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
             <span className="landing-logo-text">StatArena</span>
-            <span className="landing-footer-tag">
-              Aplikacija za rekreativni nogomet
-            </span>
+            <span className="landing-footer-tag">Aplikacija za rekreativni nogomet</span>
           </div>
           <div className="landing-footer-links">
             <a href="#mogucnosti">Mogućnosti</a>

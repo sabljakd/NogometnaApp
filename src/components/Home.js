@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { db, collection, getDocs } from "../firebase";
-import { useTeam } from '../contexts/TeamContext';
-import { useTeamPath } from '../hooks/useTeamPath';
+import { useTeam } from "../contexts/TeamContext";
+import { useTeamPath } from "../hooks/useTeamPath";
 import { useHistory } from "react-router-dom";
-import '../App.css';
+import { useSeo } from "../hooks/useSeo";
+import "../App.css";
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
 const Home = () => {
-  const { teamId, loading: teamLoading } = useTeam();
+  const { teamId, teamData, slug, loading: teamLoading } = useTeam();
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
   const [members, setMembers] = useState([]);
@@ -18,6 +19,22 @@ const Home = () => {
 
   const history = useHistory();
   const tp = useTeamPath();
+
+  const publicTeamUrl = slug ? `https://statarena.app/t/${slug}` : "";
+  const teamName = teamData?.name || "StatArena tim";
+  const teamDescription =
+    teamData?.description ||
+    `${teamName} na StatAreni: raspored utakmica, igrači i nogometna statistika na jednom mjestu.`;
+
+  useSeo({
+    title: slug ? `${teamName} | StatArena tim` : "StatArena tim",
+    description: teamDescription,
+    canonical: slug ? publicTeamUrl : undefined,
+    robots: teamData?.visibility === "public" ? "index, follow, max-image-preview:large" : "noindex, nofollow",
+    ogUrl: teamData?.visibility === "public" ? publicTeamUrl : undefined,
+    ogTitle: slug ? `${teamName} | StatArena` : undefined,
+    ogDescription: teamDescription,
+  });
 
   useEffect(() => {
     if (!teamId) return;
@@ -33,7 +50,7 @@ const Home = () => {
         matchList.sort((a, b) => new Date(b.date) - new Date(a.date));
         setMatches(matchList);
       } catch (error) {
-        console.error("❌ Greška pri dohvaćanju utakmica:", error);
+        console.error("Greška pri dohvaćanju utakmica:", error);
       }
     };
 
@@ -48,7 +65,7 @@ const Home = () => {
           .filter((player) => !player.migratedToMemberId);
         setPlayers(playersList);
       } catch (error) {
-        console.error("❌ Greška pri dohvaćanju igrača:", error);
+        console.error("Greška pri dohvaćanju igrača:", error);
       }
     };
 
@@ -63,17 +80,17 @@ const Home = () => {
           .filter((member) => !member.removed);
         setMembers(membersList);
       } catch (error) {
-        console.error("GreÅ¡ka pri dohvaÄ‡anju Älanova:", error);
+        console.error("Greška pri dohvaćanju članova:", error);
       }
     };
 
     const fetchSeason1Players = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "teams", teamId, "seasons", "1", "players"));
-        const playerList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const playerList = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         setPlayersSeason1(playerList);
       } catch (error) {
-        console.error("❌ Greška pri dohvaćanju arhive igrača:", error);
+        console.error("Greška pri dohvaćanju arhive igrača:", error);
       }
     };
 
@@ -86,27 +103,25 @@ const Home = () => {
   const roster = useMemo(() => {
     const byName = new Map();
     players.forEach((player) => {
-      byName.set((player.name || '').trim().toLowerCase(), {
+      byName.set((player.name || "").trim().toLowerCase(), {
         id: player.id,
-        name: player.name || '(bez imena)',
+        name: player.name || "(bez imena)",
         goals: player.goals || 0,
         assists: player.assists || 0,
         matchesPlayed: player.matchesPlayed || 0,
       });
     });
     members.forEach((member) => {
-      const key = (member.displayName || '').trim().toLowerCase();
+      const key = (member.displayName || "").trim().toLowerCase();
       byName.set(key, {
         id: member.id,
-        name: member.displayName || member.email || '(bez imena)',
+        name: member.displayName || member.email || "(bez imena)",
         goals: member.goals || byName.get(key)?.goals || 0,
         assists: member.assists || byName.get(key)?.assists || 0,
         matchesPlayed: member.matchesPlayed || byName.get(key)?.matchesPlayed || 0,
       });
     });
-    return Array.from(byName.values()).sort((a, b) =>
-      (a.name || '').localeCompare(b.name || '')
-    );
+    return Array.from(byName.values()).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   }, [players, members]);
 
   const getRandomFootballMeme = () => {
@@ -125,27 +140,32 @@ const Home = () => {
   };
 
   const scrollToArchive = () => {
-    const archiveSection = document.getElementById('archive');
-    if (archiveSection) archiveSection.scrollIntoView({ behavior: 'smooth' });
+    const archiveSection = document.getElementById("archive");
+    if (archiveSection) archiveSection.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Dohvati inicijale za avatar
   const initials = (name) => {
     if (!name) return "?";
-    return name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    return name
+      .trim()
+      .split(/\s+/)
+      .map((word) => word[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
   };
 
-  // Pronađi nadolazeću utakmicu
   const { nextMatch } = useMemo(() => {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const upcoming = matches
-      .filter(m => m.date && new Date(m.date) >= today)
+      .filter((match) => match.date && new Date(match.date) >= today)
       .sort((a, b) => new Date(a.date) - new Date(b.date));
     return { nextMatch: upcoming[0] || null };
   }, [matches]);
 
-  const isPast = (m) => m && m.date && new Date(m.date) < new Date(new Date().setHours(0, 0, 0, 0));
-  const hasScore = (m) => m && (m.scoreA !== undefined || m.scoreB !== undefined);
+  const isPast = (match) => match && match.date && new Date(match.date) < new Date(new Date().setHours(0, 0, 0, 0));
+  const hasScore = (match) => match && (match.scoreA !== undefined || match.scoreB !== undefined);
 
   if (teamLoading) {
     return <div className="loading-screen">Učitavanje tima…</div>;
@@ -153,12 +173,11 @@ const Home = () => {
 
   return (
     <div>
-      {/* HERO */}
       <section className="hero">
         <span className="hero-eyebrow">Nogometni Termini · Sezona 2</span>
         <h1 className="hero-title">Dobrodošao natrag. Spreman za novi gol?</h1>
         <p className="hero-subtitle">
-          Prati termine, statistiku i MVP rang-listu. Analiziraj utakmice, usporedi igrače i planiraj nove sastave — sve na jednom mjestu.
+          Prati termine, statistiku i MVP rang-listu. Analiziraj utakmice, usporedi igrače i planiraj nove sastave - sve na jednom mjestu.
         </p>
         <div className="hero-actions">
           <button className="btn btn-primary" onClick={scrollToArchive}>
@@ -172,7 +191,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* MATCHES */}
       <div className="section-header">
         <h2>Nadolazeće i odigrane utakmice</h2>
         <span className="section-badge">{matches.length} ukupno</span>
@@ -183,21 +201,20 @@ const Home = () => {
           matches.map((match) => {
             const past = isPast(match);
             const withScore = hasScore(match);
-            const sA = Number(match.scoreA) || 0;
-            const sB = Number(match.scoreB) || 0;
-            let scoreClass = '';
-            if (withScore && past) scoreClass = sA > sB ? 'win-left' : sB > sA ? 'win-right' : '';
+            const scoreA = Number(match.scoreA) || 0;
+            const scoreB = Number(match.scoreB) || 0;
+            let scoreClass = "";
+            if (withScore && past) scoreClass = scoreA > scoreB ? "win-left" : scoreB > scoreA ? "win-right" : "";
+
             return (
-              <article
-                key={match.id}
-                className="match-card"
-                onClick={() => history.push(tp(`/match/${match.id}`))}
-              >
-                <span className={`match-status ${past && withScore ? 'status-final' : 'status-upcoming'}`}>
-                  {past && withScore ? 'Završeno' : 'Uskoro'}
+              <article key={match.id} className="match-card" onClick={() => history.push(tp(`/match/${match.id}`))}>
+                <span className={`match-status ${past && withScore ? "status-final" : "status-upcoming"}`}>
+                  {past && withScore ? "Završeno" : "Uskoro"}
                 </span>
                 <div className="match-meta">
-                  <span className="match-date">{match.date} · {match.time || "—"}</span>
+                  <span className="match-date">
+                    {match.date} · {match.time || "—"}
+                  </span>
                   <span className="match-venue">📍 {match.location || "—"}</span>
                 </div>
                 <div className="match-teams">
@@ -227,7 +244,6 @@ const Home = () => {
         )}
       </div>
 
-      {/* PLAYERS */}
       <div className="section-header">
         <h2>Lista igrača</h2>
         <span className="section-badge">{roster.length} aktivnih</span>
@@ -237,7 +253,7 @@ const Home = () => {
           roster.map((player) => (
             <div
               key={player.id}
-              className={`player-card ${selectedPlayer?.id === player.id ? 'selected' : ''}`}
+              className={`player-card ${selectedPlayer?.id === player.id ? "selected" : ""}`}
               onClick={() => handlePlayerClick(player)}
             >
               <div className="player-avatar">{initials(player.name)}</div>
@@ -249,7 +265,6 @@ const Home = () => {
         )}
       </div>
 
-      {/* SELECTED PLAYER STATS */}
       {selectedPlayer && (
         <div style={{ marginTop: 24 }}>
           <div className="section-header">
@@ -275,16 +290,12 @@ const Home = () => {
           <div className="stats-grid">
             <div className="stat-card">
               <span role="img" aria-label="avg-goals">📊</span>
-              <h3>
-                {((selectedPlayer.goals || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}
-              </h3>
+              <h3>{((selectedPlayer.goals || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}</h3>
               <p>Golovi / utakmica</p>
             </div>
             <div className="stat-card">
               <span role="img" aria-label="avg-assists">📊</span>
-              <h3>
-                {((selectedPlayer.assists || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}
-              </h3>
+              <h3>{((selectedPlayer.assists || 0) / (selectedPlayer.matchesPlayed || 1)).toFixed(2)}</h3>
               <p>Asistencije / utakmica</p>
             </div>
           </div>
@@ -296,7 +307,6 @@ const Home = () => {
         </div>
       )}
 
-      {/* ARCHIVE */}
       <div id="archive" style={{ marginTop: 60 }}>
         <div className="section-header">
           <h2>Arhiva · Sezona 1</h2>
@@ -306,9 +316,20 @@ const Home = () => {
           <table className="leaderboard-table">
             <thead>
               <tr>
-                <th>#</th><th>Igrač</th><th>Golovi</th><th>Asist.</th><th>U × B</th>
-                <th>Uspješ.</th><th>Bodovi</th><th>GR</th><th>Post.</th><th>Prim.</th>
-                <th>W</th><th>D</th><th>L</th><th>P</th>
+                <th>#</th>
+                <th>Igrač</th>
+                <th>Golovi</th>
+                <th>Asist.</th>
+                <th>U × B</th>
+                <th>Uspješ.</th>
+                <th>Bodovi</th>
+                <th>GR</th>
+                <th>Post.</th>
+                <th>Prim.</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>P</th>
               </tr>
             </thead>
             <tbody>
@@ -335,7 +356,9 @@ const Home = () => {
                     </tr>
                   ))
               ) : (
-                <tr><td colSpan="14">Nema arhiviranih podataka.</td></tr>
+                <tr>
+                  <td colSpan="14">Nema arhiviranih podataka.</td>
+                </tr>
               )}
             </tbody>
           </table>

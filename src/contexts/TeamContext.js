@@ -63,7 +63,7 @@ export const TeamProvider = ({ children }) => {
 
         const resolvedTeamId = slugData?.teamId;
         if (!resolvedTeamId) {
-          setError(`Slug "${slug}" je ostecen (nema teamId).`);
+          setError(`Slug "${slug}" je oštećen (nema teamId).`);
           setLoading(false);
           return;
         }
@@ -84,12 +84,12 @@ export const TeamProvider = ({ children }) => {
         setTeamData(resolvedTeamData);
         setLocked(Boolean(resolvedTeamData.passwordEnabled && !isUnlocked));
       } catch (e) {
-        console.error('Greska pri dohvacanju tima:', e);
+        console.error('Greška pri dohvaćanju tima:', e);
         if (!cancelled) {
           if (e?.code === 'permission-denied') {
             setError(`Nemate pristup timu "${slug}".`);
           } else {
-            setError(e.message || 'Greska pri dohvacanju tima.');
+            setError(e.message || 'Greška pri dohvaćanju tima.');
           }
         }
       } finally {

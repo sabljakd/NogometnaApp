@@ -45,7 +45,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
       <h1>Nogometni Termini</h1>
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>Pocetna</Link>
+        <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>Početna</Link>
         {hasScopedTeam && isTeamOwner && (
           <Link to={tp('/schedule')} onClick={closeMenu}>Raspored</Link>
         )}
@@ -130,7 +130,7 @@ const AppBody = () => {
           });
         }
       } catch (error) {
-        console.error('Greska pri dohvacanju korisnika iz Firestore:', error);
+        console.error('Greška pri dohvaćanju korisnika iz Firestore:', error);
       } finally {
         setLoading(false);
       }
@@ -145,12 +145,12 @@ const AppBody = () => {
       setUser(null);
       history.push('/login');
     } catch (error) {
-      console.error('Greska pri odjavi:', error);
+      console.error('Greška pri odjavi:', error);
     }
   };
 
   if (loading) {
-    return <div className="loading-screen">Ucitavanje...</div>;
+    return <div className="loading-screen">Učitavanje...</div>;
   }
 
   return (
@@ -245,7 +245,7 @@ const AppBody = () => {
               <div className="auth-container">
                 <Login setUser={setUser} />
                 <p>
-                  Nemate racun? <Link to="/register">Registrirajte se ovdje</Link>.
+                  Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
                 </p>
               </div>
             )}
@@ -256,7 +256,7 @@ const AppBody = () => {
               <div className="auth-container">
                 <Register setUser={setUser} />
                 <p>
-                  Vec imate racun? <Link to="/login">Prijavite se ovdje</Link>.
+                  Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
                 </p>
               </div>
             )}

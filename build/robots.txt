@@ -2,9 +2,15 @@
 User-agent: *
 Allow: /
 
-# Ne indeksiraj privatne team-scope rute s podacima
-Disallow: /t/
+# Ne indeksiraj osjetljive ili thin-content rute
 Disallow: /admin-stats
-Disallow: /settings
+Disallow: /create-team
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /t/*/schedule
+Disallow: /t/*/settings
+Disallow: /t/*/profile
+Disallow: /t/*/match/
 
 Sitemap: https://statarena.app/sitemap.xml

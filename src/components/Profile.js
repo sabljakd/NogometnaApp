@@ -188,7 +188,7 @@ const Profile = ({ user }) => {
           setPlayerStats(null);
         }
       } catch (err) {
-        console.warn('Profile nije mogao ucitati legacy podatke:', err);
+        console.warn('Profile nije mogao učitati legacy podatke:', err);
         setPlayerStats(null);
       } finally {
         if (!cancelled) setLoading(false);
@@ -265,8 +265,8 @@ const Profile = ({ user }) => {
           <div className="profile-empty-icon">
             <span role="img" aria-label="Upozorenje">⚠</span>
           </div>
-          <h3>Nema podataka za ovog igraca</h3>
-          <p>Provjeri je li igrac dodan u momcad.</p>
+          <h3>Nema podataka za ovog igrača</h3>
+          <p>Provjeri je li igrač dodan u momčad.</p>
         </div>
       </div>
     );
@@ -288,8 +288,8 @@ const Profile = ({ user }) => {
           <span>{initials}</span>
         </div>
         <div className="profile-hero-text">
-          <div className="profile-eyebrow">Profil igraca</div>
-          <h1 className="profile-name">{playerStats.name || 'Nepoznat igrac'}</h1>
+          <div className="profile-eyebrow">Profil igrača</div>
+          <h1 className="profile-name">{playerStats.name || 'Nepoznat igrač'}</h1>
           <div className="profile-email">{playerStats.email}</div>
           <div className="profile-chips">
             <span className="profile-chip">

@@ -1,6 +1,6 @@
 {
-  "short_name": "Termini",
-  "name": "Nogometni Termini",
+  "short_name": "StatArena",
+  "name": "StatArena - aplikacija za rekreativni nogomet",
   "icons": [
     {
       "src": "icon-192.png",
@@ -15,6 +15,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#007bff",
-  "background_color": "#ffffff"
+  "theme_color": "#00f5a0",
+  "background_color": "#05070a"
 }
