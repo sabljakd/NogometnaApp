@@ -1,0 +1,114 @@
+// ============================================================
+// Proposed Firestore security rules additions for the
+// members-based team model.
+//
+// This is NOT deployed yet — it's a draft to be merged into
+// `firestore.rules` once Phase 4 (data migration) is ready.
+//
+// Key concepts:
+//   - `teams/{teamId}/members/{memberId}` is the new per-team
+//     member slot, keyed by email. Writable by the team owner.
+//     Claim update (a user attaching their uid to their own
+//     email slot) is allowed only if:
+//       * request.auth is non-null and email_verified
+//       * the doc's email field matches the auth email
+//       * only claim fields change (uid, claimed, claimedAt)
+//
+//   - `users/{uid}` is the canonical user profile (replaces
+//     legacy root `players/{email}`). Writable only by the
+//     owning auth user. `email` stored as a field so that
+//     lookups by email still work via a single-field index.
+//
+//   - Collection-group query over `members` requires a
+//     composite index on { email, claimed } and { uid }.
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------
+    // Helpers
+    // --------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function emailVerified() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true;
+    }
+
+    function authEmail() {
+      return request.auth.token.email;
+    }
+
+    function isTeamOwner(teamId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/teams/$(teamId))
+        && get(/databases/$(database)/documents/teams/$(teamId)).data.ownerUid
+           == request.auth.uid;
+    }
+
+    function teamIsPublic(teamId) {
+      return exists(/databases/$(database)/documents/teams/$(teamId))
+        && get(/databases/$(database)/documents/teams/$(teamId)).data.visibility
+           == 'public';
+    }
+
+    // Allow only the three claim fields to change between
+    // `resource` and `request.resource`.
+    function onlyClaimFieldsChanged() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['uid', 'claimed', 'claimedAt']);
+    }
+
+    // --------------------------------------------------------
+    // /users/{uid}
+    // --------------------------------------------------------
+    match /users/{uid} {
+      // Anyone signed-in can read their own or a teammate's
+      // minimal profile (for leaderboard name lookup).
+      allow read: if isSignedIn();
+
+      // Only the owning auth user can write their own profile doc.
+      allow create, update: if emailVerified()
+        && uid == request.auth.uid
+        && request.resource.data.email == authEmail()
+        && request.resource.data.uid == request.auth.uid;
+
+      allow delete: if false;
+    }
+
+    // --------------------------------------------------------
+    // /teams/{teamId}/members/{memberId}
+    // --------------------------------------------------------
+    match /teams/{teamId}/members/{memberId} {
+
+      // Read: team owner always; otherwise public teams only.
+      allow read: if isTeamOwner(teamId) || teamIsPublic(teamId);
+
+      // Create / full update / delete: only team owner.
+      allow create: if isTeamOwner(teamId);
+      allow delete: if isTeamOwner(teamId);
+
+      // Update path split in two:
+      //   1) Owner updating any fields (stats, displayName, role).
+      //   2) Claim-only update by the authenticated user whose
+      //      email matches the member slot.
+      allow update: if isTeamOwner(teamId)
+        || (
+          emailVerified()
+          && resource.data.email == authEmail()
+          && onlyClaimFieldsChanged()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.claimed == true
+        );
+    }
+
+    // --------------------------------------------------------
+    // Legacy kept readable during migration; writes locked to owner.
+    // (Existing teams/{teamId}/players rule can stay as-is.)
+    // --------------------------------------------------------
+  }
+}

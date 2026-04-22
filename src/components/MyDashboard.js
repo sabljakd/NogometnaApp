@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
-import { db, collection, getDocs, query, where } from '../firebase';
+import { db, doc, getDoc, collection, getDocs, query, where } from '../firebase';
+import { getUserMemberships } from '../utils/membership';
 import '../App.css';
 
 const MyDashboard = ({ user }) => {
@@ -21,19 +22,60 @@ const MyDashboard = ({ user }) => {
 
     const fetchMyTeams = async () => {
       try {
-        const q = query(
+        // A) Teams where this user is the OWNER.
+        const ownerQ = query(
           collection(db, 'teams'),
           where('ownerUid', '==', userUid)
         );
-        const snap = await getDocs(q);
+        const [ownerSnap, memberships] = await Promise.all([
+          getDocs(ownerQ),
+          // B) Teams where this user is claimed as a PLAYER (via members).
+          getUserMemberships(userUid).catch((e) => {
+            console.warn('getUserMemberships nije uspio (nastavljamo bez player timova):', e);
+            return [];
+          }),
+        ]);
         if (cancelled) return;
 
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        // Seed with owner teams.
+        const byId = new Map();
+        ownerSnap.docs.forEach((d) => {
+          byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
+        });
 
+        // Merge in player memberships. If already present (owner also
+        // plays), tag with 'owner+player'. Otherwise fetch the team doc.
+        const playerTeamIds = memberships
+          .map((m) => m.teamId)
+          .filter((id) => id && !byId.has(id));
+
+        if (playerTeamIds.length > 0) {
+          const teamDocs = await Promise.all(
+            playerTeamIds.map((id) => getDoc(doc(db, 'teams', id)))
+          );
+          if (cancelled) return;
+          teamDocs.forEach((snap) => {
+            if (snap.exists()) {
+              byId.set(snap.id, { id: snap.id, myRole: 'player', ...snap.data() });
+            }
+          });
+        }
+
+        // Mark owner+player for overlap.
+        memberships.forEach((m) => {
+          if (byId.has(m.teamId) && byId.get(m.teamId).myRole === 'owner') {
+            byId.get(m.teamId).myRole = 'owner+player';
+          }
+        });
+
+        const list = Array.from(byId.values());
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setMyTeams(list);
 
-        if (list.length === 1) {
+        // Auto-redirect only when the user has exactly one team AND is its owner.
+        // For pure-player users we prefer showing the dashboard so they see
+        // the "teams I belong to" context.
+        if (list.length === 1 && list[0].myRole && list[0].myRole.includes('owner')) {
           const slug = list[0].slug || list[0].id;
           history.replace(`/t/${slug}`);
         }
@@ -130,6 +172,24 @@ const MyDashboard = ({ user }) => {
                 <span className={`team-card-badge badge-${team.visibility}`}>
                   {team.visibility === 'public' ? 'Javno' : 'Privatno'}
                 </span>
+                {team.myRole && (
+                  <span
+                    className="team-card-badge"
+                    style={{
+                      background: team.myRole.includes('owner')
+                        ? 'rgba(0, 245, 160, 0.12)'
+                        : 'rgba(56, 189, 248, 0.12)',
+                      color: team.myRole.includes('owner') ? '#00f5a0' : '#38bdf8',
+                      borderColor: 'transparent',
+                    }}
+                  >
+                    {team.myRole === 'owner+player'
+                      ? 'Vlasnik + igrač'
+                      : team.myRole === 'owner'
+                      ? 'Vlasnik'
+                      : 'Igrač'}
+                  </span>
+                )}
               </div>
             </div>
           </Link>

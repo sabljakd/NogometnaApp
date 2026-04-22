@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp, onSnapshot } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { addMember, isValidEmail, normalizeEmail, memberIdFromEmail } from '../utils/membership';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
 const AdminPanel = ({ user }) => {
-  const { teamId, loading: teamLoading } = useTeam();
+  const { teamId, teamData, loading: teamLoading } = useTeam();
   const isTeamOwner = useIsTeamOwner(user);
-  const [players, setPlayers] = useState([]);
+  const [players, setPlayers] = useState([]);     // legacy: teams/{id}/players
+  const [members, setMembers] = useState([]);     // new model: teams/{id}/members
   const [selectedPlayer, setSelectedPlayer] = useState('');
   const [goals, setGoals] = useState(0);
   const [assists, setAssists] = useState(0);
@@ -17,6 +19,8 @@ const AdminPanel = ({ user }) => {
 
   // PlayerManager state
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [newPlayerEmail, setNewPlayerEmail] = useState('');
+  const [addError, setAddError] = useState('');
   const [addingPlayer, setAddingPlayer] = useState(false);
   const [editingPlayerId, setEditingPlayerId] = useState(null);
   const [editingPlayerName, setEditingPlayerName] = useState('');
@@ -28,19 +32,86 @@ const AdminPanel = ({ user }) => {
 
   useEffect(() => {
     if (!teamId) return;
-    const unsubscribe = onSnapshot(
+    const unsubPlayers = onSnapshot(
       collection(db, "teams", teamId, "players"),
       (snapshot) => {
         const playersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         setPlayers(playersList);
       },
       (error) => {
-        console.error("Greška pri dohvaćanju igrača:", error);
+        console.error("Greška pri dohvaćanju igrača (legacy):", error);
+      }
+    );
+    const unsubMembers = onSnapshot(
+      collection(db, "teams", teamId, "members"),
+      (snapshot) => {
+        const list = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => !m.removed);
+        setMembers(list);
+      },
+      (error) => {
+        console.error("Greška pri dohvaćanju članova:", error);
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      unsubPlayers();
+      unsubMembers();
+    };
   }, [teamId]);
+
+  // ---------------------------------------------------------
+  // Combined roster: union members + legacy players by name.
+  // Members (novi model) imaju prioritet; legacy se prikazuje
+  // samo ako isto ime još nije prebačeno u members.
+  // ---------------------------------------------------------
+  const roster = useMemo(() => {
+    const byName = new Map();
+    for (const m of members) {
+      const key = (m.displayName || '').trim().toLowerCase();
+      byName.set(key, {
+        kind: 'member',
+        id: m.id,
+        name: m.displayName || '(bez imena)',
+        email: m.email || null,
+        role: m.role || 'player',
+        claimed: !!m.claimed,
+        goals: m.goals || 0,
+        assists: m.assists || 0,
+        matchesPlayed: m.matchesPlayed || 0,
+        raw: m,
+      });
+    }
+    for (const p of players) {
+      const key = (p.name || '').trim().toLowerCase();
+      if (byName.has(key)) continue; // already represented by a member
+      byName.set(key, {
+        kind: 'legacy',
+        id: p.id,
+        name: p.name || '(bez imena)',
+        email: null,
+        role: 'player',
+        claimed: false,
+        goals: p.goals || 0,
+        assists: p.assists || 0,
+        matchesPlayed: p.matchesPlayed || 0,
+        raw: p,
+      });
+    }
+    return Array.from(byName.values()).sort((a, b) =>
+      (a.name || '').localeCompare(b.name || '')
+    );
+  }, [members, players]);
+
+  useEffect(() => {
+    if (!selectedPlayer) return;
+    const current = roster.find((entry) => `${entry.kind}:${entry.id}` === selectedPlayer);
+    if (!current) return;
+    setGoals(current.goals || 0);
+    setAssists(current.assists || 0);
+    setMatchesPlayed(current.matchesPlayed || 0);
+  }, [selectedPlayer, roster]);
 
   if (teamLoading) {
     return <div className="loading-screen">Učitavanje tima…</div>;
@@ -58,38 +129,57 @@ const AdminPanel = ({ user }) => {
   // =============================================================
   const handleAddPlayer = async (e) => {
     e.preventDefault();
+    setAddError('');
     if (!teamId) return;
     const name = newPlayerName.trim();
-    if (!name) return;
+    const email = normalizeEmail(newPlayerEmail);
+    if (!name) {
+      setAddError('Unesi ime igrača.');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setAddError('Unesi ispravnu email adresu.');
+      return;
+    }
 
-    // Spriječi duplikate unutar istog tima.
-    if (players.some(p => (p.name || '').trim().toLowerCase() === name.toLowerCase())) {
-      alert("Igrač s tim imenom već postoji.");
+    // Duplicate guards.
+    const lowerName = name.toLowerCase();
+    if (roster.some(r => r.name.trim().toLowerCase() === lowerName)) {
+      setAddError('Igrač s tim imenom već postoji.');
+      return;
+    }
+    const memberId = memberIdFromEmail(email);
+    if (members.some(m => m.id === memberId)) {
+      setAddError('Ovaj email je već u timu.');
+      return;
+    }
+    if (teamData?.ownerEmail && normalizeEmail(teamData.ownerEmail) === email) {
+      setAddError('Ovaj email već pripada vlasniku tima.');
       return;
     }
 
     setAddingPlayer(true);
     try {
-      await addDoc(collection(db, "teams", teamId, "players"), {
-        name,
-        goals: 0,
-        assists: 0,
-        matchesPlayed: 0,
-        stats: {},
-        createdAt: serverTimestamp(),
+      await addMember(teamId, {
+        email,
+        displayName: name,
+        role: 'player',
+        createdBy: user?.uid || null,
       });
       setNewPlayerName('');
+      setNewPlayerEmail('');
     } catch (error) {
-      console.error("Greška pri dodavanju igrača:", error);
-      alert("❌ Greška pri dodavanju igrača.");
+      console.error('Greška pri dodavanju igrača:', error);
+      setAddError(error.message || 'Greška pri dodavanju igrača.');
     } finally {
       setAddingPlayer(false);
     }
   };
 
-  const handleStartEditPlayer = (player) => {
-    setEditingPlayerId(player.id);
-    setEditingPlayerName(player.name || '');
+  const handleStartEditPlayer = (entry) => {
+    // entry.id is "member:xxx" or "legacy:xxx" scoped key; we store both
+    setEditingPlayerId(`${entry.kind}:${entry.id}`);
+    setEditingPlayerName(entry.name || '');
   };
 
   const handleCancelEditPlayer = () => {
@@ -102,19 +192,26 @@ const AdminPanel = ({ user }) => {
     const name = editingPlayerName.trim();
     if (!name) return;
 
-    // Sačuvaj staro ime PRIJE updatea, da možemo propagirati promjenu.
-    const oldPlayer = players.find(p => p.id === editingPlayerId);
-    const oldName = oldPlayer?.name;
+    const [kind, rawId] = editingPlayerId.split(':');
+    const current = roster.find(r => r.kind === kind && r.id === rawId);
+    if (!current) return;
+    const oldName = current.name;
 
-    // Spriječi duplikate (osim samog sebe).
-    if (players.some(p => p.id !== editingPlayerId && (p.name || '').trim().toLowerCase() === name.toLowerCase())) {
-      alert("Drugi igrač već ima to ime.");
+    // Spriječi duplikate (osim samog sebe) — po combined rosteru.
+    const lower = name.toLowerCase();
+    if (roster.some(r => !(r.kind === kind && r.id === rawId) && r.name.trim().toLowerCase() === lower)) {
+      alert('Drugi igrač već ima to ime.');
       return;
     }
 
     try {
-      const playerRef = doc(db, "teams", teamId, "players", editingPlayerId);
-      await updateDoc(playerRef, { name });
+      if (kind === 'member') {
+        const memberRef = doc(db, 'teams', teamId, 'members', rawId);
+        await updateDoc(memberRef, { displayName: name });
+      } else {
+        const playerRef = doc(db, 'teams', teamId, 'players', rawId);
+        await updateDoc(playerRef, { name });
+      }
 
       // Ako je ime doista promijenjeno, propagiraj ga kroz utakmice
       // (teamA, teamB, stats[ime]) da statistika i povijest ostanu konzistentni.
@@ -155,19 +252,25 @@ const AdminPanel = ({ user }) => {
     }
   };
 
-  const handleDeletePlayer = async (player) => {
+  const handleDeletePlayer = async (entry) => {
     if (!teamId) return;
     const confirmMsg =
-      `Obrisati igrača "${player.name}"?\n\n` +
+      `Obrisati igrača "${entry.name}"?\n\n` +
       "Ovo briše samo zapis igrača — postojeće utakmice u kojima je sudjelovao ostaju netaknute " +
       "(ime se i dalje prikazuje u povijesti). Nastaviti?";
     if (!window.confirm(confirmMsg)) return;
 
     try {
-      await deleteDoc(doc(db, "teams", teamId, "players", player.id));
+      if (entry.kind === 'member') {
+        // Soft delete: članstva čuvamo radi povijesti i claim stanja.
+        const memberRef = doc(db, 'teams', teamId, 'members', entry.id);
+        await updateDoc(memberRef, { removed: true });
+      } else {
+        await deleteDoc(doc(db, 'teams', teamId, 'players', entry.id));
+      }
     } catch (error) {
-      console.error("Greška pri brisanju igrača:", error);
-      alert("❌ Greška pri brisanju igrača.");
+      console.error('Greška pri brisanju igrača:', error);
+      alert('❌ Greška pri brisanju igrača.');
     }
   };
 
@@ -226,13 +329,18 @@ const AdminPanel = ({ user }) => {
   const updateStats = async () => {
     if (!teamId) return;
     if (!selectedPlayer) return;
+    // selectedPlayer is "member:xxx" ili "legacy:xxx"
+    const [kind, rawId] = selectedPlayer.split(':');
+    if (!kind || !rawId) return;
 
     try {
-      const playerRef = doc(db, "teams", teamId, "players", selectedPlayer);
-      await updateDoc(playerRef, { goals, assists, matchesPlayed });
-      alert("Statistika igrača ažurirana!");
+      const ref = kind === 'member'
+        ? doc(db, 'teams', teamId, 'members', rawId)
+        : doc(db, 'teams', teamId, 'players', rawId);
+      await updateDoc(ref, { goals, assists, matchesPlayed });
+      alert('Statistika igrača ažurirana!');
     } catch (error) {
-      console.error("Greška pri ažuriranju statistike:", error);
+      console.error('Greška pri ažuriranju statistike:', error);
     }
   };
 
@@ -247,6 +355,15 @@ const AdminPanel = ({ user }) => {
           goals: 0,
           assists: 0,
           matchesPlayed: 0
+        });
+      }
+      for (const m of members) {
+        const memberRef = doc(db, 'teams', teamId, 'members', m.id);
+        await updateDoc(memberRef, {
+          goals: 0,
+          assists: 0,
+          matchesPlayed: 0,
+          stats: {},
         });
       }
       alert("Sve statistike igrača su resetirane!");
@@ -384,8 +501,10 @@ const AdminPanel = ({ user }) => {
             <label>🎯 Odaberi igrača:</label>
             <select value={selectedPlayer} onChange={(e) => setSelectedPlayer(e.target.value)}>
               <option value="">-- Odaberi igrača --</option>
-              {players.map(player => (
-                <option key={player.id} value={player.id}>{player.name} - {player.goals} golova</option>
+              {roster.map(entry => (
+                <option key={`${entry.kind}:${entry.id}`} value={`${entry.kind}:${entry.id}`}>
+                  {entry.name} - {entry.goals} golova{entry.kind === 'legacy' ? ' (legacy)' : ''}
+                </option>
               ))}
             </select>
           </div>
@@ -408,8 +527,9 @@ const AdminPanel = ({ user }) => {
       <div className="admin-section">
         <h3>👥 Igrači tima</h3>
         <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
-          Dodaj igrače kao imena — ne moraju se registrirati da bi igrali. Ime možeš
-          naknadno promijeniti; promjena se propagira kroz sve utakmice.
+          Dodaj igrače imenom i emailom. Kad se netko s tim emailom registrira ili
+          prijavi, njegov profil se automatski povezuje s ovim slotom i vidi svoju
+          statistiku. Dok to ne napravi, slot je označen kao "čeka claim".
         </p>
 
         <form onSubmit={handleAddPlayer} className="player-add-form">
@@ -421,26 +541,36 @@ const AdminPanel = ({ user }) => {
             onChange={(e) => setNewPlayerName(e.target.value)}
             maxLength={60}
           />
+          <input
+            type="email"
+            className="input-field"
+            placeholder="Email (npr. pero@firma.com)"
+            value={newPlayerEmail}
+            onChange={(e) => setNewPlayerEmail(e.target.value)}
+            maxLength={120}
+            autoComplete="off"
+          />
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={addingPlayer || !newPlayerName.trim()}
+            disabled={addingPlayer || !newPlayerName.trim() || !newPlayerEmail.trim()}
           >
             {addingPlayer ? '⏳ Dodajem…' : '➕ Dodaj igrača'}
           </button>
         </form>
+        {addError && (
+          <p className="error-message" style={{ marginTop: 10 }}>{addError}</p>
+        )}
 
-        {players.length === 0 ? (
+        {roster.length === 0 ? (
           <div className="empty-inline" style={{ marginTop: 14 }}>
             Još nema igrača u ovom timu.
           </div>
         ) : (
           <ul className="player-list">
-            {[...players]
-              .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-              .map((player) => (
-                <li key={player.id} className="player-item player-item-editable">
-                  {editingPlayerId === player.id ? (
+            {roster.map((player) => (
+                <li key={`${player.kind}:${player.id}`} className="player-item player-item-editable">
+                  {editingPlayerId === `${player.kind}:${player.id}` ? (
                     <div className="player-edit-row">
                       <input
                         type="text"
@@ -470,7 +600,34 @@ const AdminPanel = ({ user }) => {
                   ) : (
                     <>
                       <div className="player-name-stats">
-                        <strong>{player.name || '(bez imena)'}</strong>
+                        <div>
+                          <strong>{player.name || '(bez imena)'}</strong>
+                          {player.kind === 'member' && (
+                            <span
+                              className={`player-badge ${player.claimed ? 'badge-claimed' : 'badge-shadow'}`}
+                              style={{ marginLeft: 8 }}
+                              title={player.claimed
+                                ? `Povezan s auth korisnikom (${player.email})`
+                                : `Čeka da se registrira (${player.email})`}
+                            >
+                              {player.claimed ? '✓ claimed' : '… čeka claim'}
+                            </span>
+                          )}
+                          {player.kind === 'legacy' && (
+                            <span
+                              className="player-badge badge-legacy"
+                              style={{ marginLeft: 8 }}
+                              title="Stari zapis bez emaila — migrirati u members"
+                            >
+                              legacy
+                            </span>
+                          )}
+                          {player.email && (
+                            <div style={{ color: 'var(--text-3)', fontSize: '0.8rem', marginTop: 2 }}>
+                              {player.email}
+                            </div>
+                          )}
+                        </div>
                         <span className="player-stat-pills">
                           <span>⚽ {player.goals || 0}</span>
                           <span>🎯 {player.assists || 0}</span>

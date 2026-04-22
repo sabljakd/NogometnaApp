@@ -24,6 +24,7 @@ import MyDashboard from "./components/MyDashboard";
 import { TeamProvider } from './contexts/TeamContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner } from './hooks/useIsTeamOwner';
+import { claimMembership, normalizeEmail } from './utils/membership';
 import { APP_VERSION, APP_COMMIT } from './version';
 import './App.css';
 
@@ -77,13 +78,15 @@ const AppBody = () => {
             // User dokumenti su indeksirani po emailu (isti ključ koristi Login).
             // Prvo probamo po emailu, pa fallback na uid ako nema (zbog legacy zapisa).
             let isAdmin = false;
-            const byEmailSnap = await getDoc(doc(db, "users", authUser.email));
-            if (byEmailSnap.exists()) {
-              isAdmin = byEmailSnap.data().isAdmin === true;
-            } else {
-              const byUidSnap = await getDoc(doc(db, "users", authUser.uid));
-              if (byUidSnap.exists()) {
-                isAdmin = byUidSnap.data().isAdmin === true;
+            const byUidSnap = await getDoc(doc(db, "users", authUser.uid));
+            if (byUidSnap.exists()) {
+              isAdmin = byUidSnap.data().isAdmin === true;
+            } else if (authUser.email) {
+              const byEmailSnap = await getDoc(
+                doc(db, "users", normalizeEmail(authUser.email))
+              );
+              if (byEmailSnap.exists()) {
+                isAdmin = byEmailSnap.data().isAdmin === true;
               }
             }
 
@@ -92,6 +95,24 @@ const AppBody = () => {
               email: authUser.email,
               isAdmin,
             });
+
+            // Claim-on-login: ako je netko vlasnik tima dodao igrača s
+            // ovim emailom PRIJE nego što se registrirao (ili prije nego
+            // što je claim-flow postojao), ovaj poziv spaja uid s tim
+            // shadow slotovima. Non-fatal.
+            if (authUser.email) {
+              claimMembership(authUser.uid, normalizeEmail(authUser.email))
+                .then((claimed) => {
+                  if (claimed.length > 0) {
+                    console.info(
+                      `Claim: povezano ${claimed.length} slot(ova) za ${authUser.email}.`
+                    );
+                  }
+                })
+                .catch((err) => {
+                  console.warn('Claim membership pri loginu nije uspio (nastavljamo):', err);
+                });
+            }
           } catch (error) {
             console.error("❌ Greška pri dohvaćanju korisnika iz Firestore:", error);
           }

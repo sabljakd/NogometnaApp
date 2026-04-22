@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, serverTimestamp, query, where, runTransaction, writeBatch } from 'firebase/firestore';
+import { getFirestore, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, serverTimestamp, query, where, runTransaction, writeBatch } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -16,4 +16,4 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-export { db, auth, collection, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, setDoc, serverTimestamp, query, where, runTransaction, writeBatch };
+export { db, auth, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, setDoc, serverTimestamp, query, where, runTransaction, writeBatch };

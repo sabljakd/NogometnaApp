@@ -1,0 +1,191 @@
+// ============================================================
+// membership.js
+//
+// Pure helpers + Firestore access layer for the new
+// `teams/{teamId}/members/{memberId}` data model.
+//
+// Kept intentionally free of JSX, component state, UI text and
+// non-ASCII characters. All user-facing strings live in the
+// components that call these functions.
+//
+// Contract:
+//   - memberId is derived from email (lowercased, slashes replaced).
+//   - A "shadow" member is one that has no linked auth user yet
+//     (uid === null, claimed === false).
+//   - A "claimed" member has { uid, claimed: true, claimedAt }.
+//   - Stats fields (goals / assists / matchesPlayed / stats) are
+//     initialized to zero on creation and are updated elsewhere
+//     (match write flows, AdminPanel manual overrides).
+// ============================================================
+
+import {
+  db,
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  getDocs,
+  collectionGroup,
+  query,
+  where,
+  writeBatch,
+  serverTimestamp,
+} from '../firebase';
+
+// ------------------------------------------------------------
+// Pure helpers (no Firestore)
+// ------------------------------------------------------------
+
+export const normalizeEmail = (email) => {
+  if (!email || typeof email !== 'string') return '';
+  return email.trim().toLowerCase();
+};
+
+// Firestore doc IDs cannot contain '/' and must be <= 1500 bytes.
+// Emails are safe except for '/', which we replace with '_'.
+export const memberIdFromEmail = (email) => {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return '';
+  return normalized.replace(/\//g, '_');
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const isValidEmail = (email) => {
+  const normalized = normalizeEmail(email);
+  return EMAIL_RE.test(normalized);
+};
+
+// ------------------------------------------------------------
+// Firestore operations
+// ------------------------------------------------------------
+
+/**
+ * Create or upsert a member slot under a team.
+ * If a slot with the same memberId already exists, it is left
+ * alone (we do NOT overwrite stats or claim state).
+ *
+ * Returns: { memberId, created: boolean }
+ */
+export const addMember = async (
+  teamId,
+  { email, displayName, role = 'player', createdBy = null }
+) => {
+  if (!teamId) throw new Error('addMember: teamId required');
+  if (!isValidEmail(email)) throw new Error('addMember: invalid email');
+
+  const memberId = memberIdFromEmail(email);
+  const ref = doc(db, 'teams', teamId, 'members', memberId);
+  const existing = await getDoc(ref);
+
+  if (existing.exists()) {
+    return { memberId, created: false };
+  }
+
+  await setDoc(ref, {
+    email: normalizeEmail(email),
+    displayName: (displayName || '').trim() || normalizeEmail(email),
+    role,
+    uid: null,
+    claimed: false,
+    invitedAt: serverTimestamp(),
+    claimedAt: null,
+    createdBy: createdBy || null,
+    goals: 0,
+    assists: 0,
+    matchesPlayed: 0,
+    stats: {},
+    removed: false,
+  });
+
+  return { memberId, created: true };
+};
+
+/**
+ * Fetch a single member by email within a team.
+ * Returns the raw document data plus { id } or null.
+ */
+export const getMemberByEmail = async (teamId, email) => {
+  if (!teamId || !email) return null;
+  const memberId = memberIdFromEmail(email);
+  const snap = await getDoc(doc(db, 'teams', teamId, 'members', memberId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() };
+};
+
+/**
+ * Claim all unclaimed member slots with the given email for the
+ * given auth uid. Runs a collection-group query across all teams
+ * and updates every shadow slot in one batch.
+ *
+ * Returns an array of { teamId, memberId } that were claimed.
+ */
+export const claimMembership = async (uid, email) => {
+  if (!uid || !isValidEmail(email)) return [];
+  const normalized = normalizeEmail(email);
+
+  const q = query(
+    collectionGroup(db, 'members'),
+    where('email', '==', normalized),
+    where('claimed', '==', false)
+  );
+
+  const snap = await getDocs(q);
+  if (snap.empty) return [];
+
+  const batch = writeBatch(db);
+  const results = [];
+
+  snap.docs.forEach((d) => {
+    batch.update(d.ref, {
+      uid,
+      claimed: true,
+      claimedAt: serverTimestamp(),
+    });
+    // d.ref.path = teams/{teamId}/members/{memberId}
+    const parts = d.ref.path.split('/');
+    results.push({ teamId: parts[1], memberId: parts[3] });
+  });
+
+  await batch.commit();
+  return results;
+};
+
+/**
+ * Return all members across all teams for a given auth uid.
+ * Used by MyDashboard to show "teams I belong to".
+ *
+ * Returns array of { teamId, memberId, ...data }.
+ */
+export const getUserMemberships = async (uid) => {
+  if (!uid) return [];
+
+  const q = query(
+    collectionGroup(db, 'members'),
+    where('uid', '==', uid)
+  );
+
+  const snap = await getDocs(q);
+  const rows = snap.docs.map((d) => {
+    const parts = d.ref.path.split('/');
+    return { teamId: parts[1], memberId: parts[3], ...d.data() };
+  });
+  rows.sort((a, b) =>
+    (a.displayName || '').localeCompare(b.displayName || '')
+  );
+  return rows;
+};
+
+/**
+ * List every member of a given team, sorted by displayName.
+ * Caller is responsible for deciding whether to also merge legacy
+ * `teams/{teamId}/players` entries.
+ */
+export const listTeamMembers = async (teamId) => {
+  if (!teamId) return [];
+  const snap = await getDocs(collection(db, 'teams', teamId, 'members'));
+  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  rows.sort((a, b) =>
+    (a.displayName || '').localeCompare(b.displayName || '')
+  );
+  return rows;
+};

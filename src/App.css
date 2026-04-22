@@ -2416,6 +2416,34 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
   min-width: 160px;
 }
 
+/* Member claim badges (Phase 3) */
+.player-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+.player-badge.badge-claimed {
+  background: rgba(0, 245, 160, 0.12);
+  color: #00f5a0;
+  border: 1px solid rgba(0, 245, 160, 0.35);
+}
+.player-badge.badge-shadow {
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.player-badge.badge-legacy {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
 .player-item-editable {
   justify-content: space-between;
   flex-wrap: wrap;

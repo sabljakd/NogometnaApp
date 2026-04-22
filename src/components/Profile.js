@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, doc, onSnapshot } from '../firebase';
+import { db, doc, onSnapshot, collection, query, where, getDocs } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useParams } from 'react-router-dom';
 import { RadialBarChart, RadialBar, Legend, ResponsiveContainer, PolarAngleAxis } from 'recharts';
+import { memberIdFromEmail, normalizeEmail } from '../utils/membership';
 import '../App.css';
 
 const getInitials = (name, email) => {
@@ -41,29 +42,89 @@ const Profile = ({ user }) => {
 
   useEffect(() => {
     if (!teamId) return;
-    if (!email && !user?.email) return;
+    const targetEmail = normalizeEmail(email || user?.email);
+    if (!targetEmail) return;
 
-    const playerRef = doc(db, "teams", teamId, "players", email || user?.email);
+    let memberUnsub = null;
+    let legacyUnsub = null;
+    let cancelled = false;
+    setLoading(true);
 
-    const unsubscribe = onSnapshot(playerRef, (playerSnap) => {
-      if (playerSnap.exists()) {
-        const data = playerSnap.data();
-        const stats = data.stats || {};
-        const mergedStats = Object.values(stats).reduce((acc, day) => {
-          acc.goals += day.goals || 0;
-          acc.assists += day.assists || 0;
-          acc.matchesPlayed += day.matchesPlayed || 0;
-          return acc;
-        }, { goals: 0, assists: 0, matchesPlayed: 0 });
-        setPlayerStats({ ...data, mergedStats });
-      } else {
-        console.warn("Igrač nije pronađen u Firestore-u!");
-        setPlayerStats(null);
+    // Helper: merge per-day stats map into running totals.
+    const withMergedStats = (data) => {
+      const stats = data.stats || {};
+      const mergedStats = Object.values(stats).reduce((acc, day) => {
+        acc.goals += day.goals || 0;
+        acc.assists += day.assists || 0;
+        acc.matchesPlayed += day.matchesPlayed || 0;
+        return acc;
+      }, {
+        goals: data.goals || 0,
+        assists: data.assists || 0,
+        matchesPlayed: data.matchesPlayed || 0,
+      });
+      return { ...data, mergedStats };
+    };
+
+    // 1. Preferred path: new members/{memberId} doc keyed by email.
+    const memberRef = doc(db, 'teams', teamId, 'members', memberIdFromEmail(targetEmail));
+    memberUnsub = onSnapshot(memberRef, (snap) => {
+      if (cancelled) return;
+      if (snap.exists() && !snap.data().removed) {
+        const data = snap.data();
+        // Normalize so downstream UI doesn't need to know the collection.
+        setPlayerStats(withMergedStats({
+          name: data.displayName || data.name || '',
+          email: data.email || targetEmail,
+          goals: data.goals || 0,
+          assists: data.assists || 0,
+          matchesPlayed: data.matchesPlayed || 0,
+          stats: data.stats || {},
+        }));
+        setLoading(false);
+        if (legacyUnsub) { legacyUnsub(); legacyUnsub = null; }
+        return;
       }
-      setLoading(false);
+
+      // 2. Legacy fallback A: teams/{id}/players/{email} direct doc.
+      const legacyRef = doc(db, 'teams', teamId, 'players', targetEmail);
+      if (legacyUnsub) legacyUnsub();
+      legacyUnsub = onSnapshot(legacyRef, async (legSnap) => {
+        if (cancelled) return;
+        if (legSnap.exists()) {
+          setPlayerStats(withMergedStats(legSnap.data()));
+          setLoading(false);
+          return;
+        }
+        // 3. Legacy fallback B: scan teams/{id}/players where email matches
+        //    (covers auto-id legacy docs that stored email as a field).
+        try {
+          const q = query(
+            collection(db, 'teams', teamId, 'players'),
+            where('email', '==', targetEmail)
+          );
+          const qsnap = await getDocs(q);
+          if (cancelled) return;
+          if (!qsnap.empty) {
+            setPlayerStats(withMergedStats(qsnap.docs[0].data()));
+          } else {
+            console.warn('Profile: igrač nije pronađen ni u members ni u players.');
+            setPlayerStats(null);
+          }
+        } catch (e) {
+          console.warn('Profile fallback pretraga players po emailu nije uspjela:', e);
+          setPlayerStats(null);
+        } finally {
+          if (!cancelled) setLoading(false);
+        }
+      });
     });
 
-    return () => unsubscribe();
+    return () => {
+      cancelled = true;
+      if (memberUnsub) memberUnsub();
+      if (legacyUnsub) legacyUnsub();
+    };
   }, [email, user, teamId]);
 
   const derived = useMemo(() => {
