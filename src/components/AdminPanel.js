@@ -118,12 +118,35 @@ const AdminPanel = ({ user }) => {
 
     const ownerMemberId = memberIdFromEmail(teamData.ownerEmail);
     if (!ownerMemberId) return;
-    if (members.some((m) => m.id === ownerMemberId)) return;
+    const existingOwnerMember = members.find((m) => m.id === ownerMemberId);
+    const preferredDisplayName =
+      (user.displayName || '').trim() || normalizeEmail(teamData.ownerEmail);
+
+    if (existingOwnerMember) {
+      const shouldRenameOwner =
+        preferredDisplayName &&
+        existingOwnerMember.role === 'owner' &&
+        existingOwnerMember.displayName !== preferredDisplayName &&
+        (
+          !existingOwnerMember.displayName ||
+          existingOwnerMember.displayName === teamData.name ||
+          normalizeEmail(existingOwnerMember.displayName) === normalizeEmail(teamData.ownerEmail)
+        );
+
+      if (!shouldRenameOwner) return;
+
+      updateDoc(doc(db, 'teams', teamId, 'members', ownerMemberId), {
+        displayName: preferredDisplayName,
+      }).catch((error) => {
+        console.warn('Nisam mogao ispraviti owner displayName:', error);
+      });
+      return;
+    }
 
     ensureOwnerMembership(teamId, {
       uid: user.uid,
       email: teamData.ownerEmail,
-      displayName: user.displayName || teamData.name || teamData.ownerEmail,
+      displayName: preferredDisplayName,
       createdBy: user.uid,
     }).catch((error) => {
       console.warn('Nisam mogao automatski kreirati owner membership:', error);

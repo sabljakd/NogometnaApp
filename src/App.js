@@ -78,21 +78,25 @@ const AppBody = () => {
             // User dokumenti su indeksirani po emailu (isti ključ koristi Login).
             // Prvo probamo po emailu, pa fallback na uid ako nema (zbog legacy zapisa).
             let isAdmin = false;
+            let displayName = authUser.displayName || '';
             const byUidSnap = await getDoc(doc(db, "users", authUser.uid));
             if (byUidSnap.exists()) {
               isAdmin = byUidSnap.data().isAdmin === true;
+              displayName = byUidSnap.data().displayName || displayName;
             } else if (authUser.email) {
               const byEmailSnap = await getDoc(
                 doc(db, "users", normalizeEmail(authUser.email))
               );
               if (byEmailSnap.exists()) {
                 isAdmin = byEmailSnap.data().isAdmin === true;
+                displayName = byEmailSnap.data().displayName || displayName;
               }
             }
 
             setUser({
               uid: authUser.uid,
               email: authUser.email,
+              displayName,
               isAdmin,
             });
 
