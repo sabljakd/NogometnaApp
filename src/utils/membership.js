@@ -24,6 +24,7 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  addDoc,
   collection,
   getDocs,
   collectionGroup,
@@ -60,6 +61,45 @@ export const isValidEmail = (email) => {
 // Firestore operations
 // ------------------------------------------------------------
 
+const ensureLegacyPlayerRecord = async (
+  teamId,
+  { email, displayName }
+) => {
+  const normalized = normalizeEmail(email);
+  const trimmedName = (displayName || '').trim();
+
+  const playersRef = collection(db, 'teams', teamId, 'players');
+  const [byEmailSnap, byNameSnap] = await Promise.all([
+    normalized
+      ? getDocs(query(playersRef, where('email', '==', normalized)))
+      : Promise.resolve({ empty: true, docs: [] }),
+    trimmedName
+      ? getDocs(query(playersRef, where('name', '==', trimmedName)))
+      : Promise.resolve({ empty: true, docs: [] }),
+  ]);
+
+  const existing = byEmailSnap.docs[0] || byNameSnap.docs[0];
+  if (existing) {
+    const data = existing.data();
+    if (!data.email && normalized) {
+      await updateDoc(existing.ref, { email: normalized });
+    }
+    return { legacyPlayerId: existing.id, created: false };
+  }
+
+  const created = await addDoc(playersRef, {
+    name: trimmedName || normalized,
+    email: normalized || null,
+    goals: 0,
+    assists: 0,
+    matchesPlayed: 0,
+    stats: {},
+    createdAt: serverTimestamp(),
+  });
+
+  return { legacyPlayerId: created.id, created: true };
+};
+
 /**
  * Create or upsert a member slot under a team.
  * If a slot with the same memberId already exists, it is left
@@ -79,7 +119,11 @@ export const addMember = async (
   const existing = await getDoc(ref);
 
   if (existing.exists()) {
-    return { memberId, created: false };
+    const legacy = await ensureLegacyPlayerRecord(teamId, {
+      email,
+      displayName,
+    });
+    return { memberId, created: false, legacyPlayerId: legacy.legacyPlayerId };
   }
 
   await setDoc(ref, {
@@ -98,7 +142,16 @@ export const addMember = async (
     removed: false,
   });
 
-  return { memberId, created: true };
+  const legacy = await ensureLegacyPlayerRecord(teamId, {
+    email,
+    displayName,
+  });
+
+  return {
+    memberId,
+    created: true,
+    legacyPlayerId: legacy.legacyPlayerId,
+  };
 };
 
 /**
@@ -125,7 +178,11 @@ export const ensureOwnerMembership = async (
   const existing = await getDoc(ref);
 
   if (existing.exists()) {
-    return { memberId, created: false };
+    const legacy = await ensureLegacyPlayerRecord(teamId, {
+      email,
+      displayName,
+    });
+    return { memberId, created: false, legacyPlayerId: legacy.legacyPlayerId };
   }
 
   await setDoc(ref, {
@@ -144,7 +201,16 @@ export const ensureOwnerMembership = async (
     removed: false,
   });
 
-  return { memberId, created: true };
+  const legacy = await ensureLegacyPlayerRecord(teamId, {
+    email,
+    displayName,
+  });
+
+  return {
+    memberId,
+    created: true,
+    legacyPlayerId: legacy.legacyPlayerId,
+  };
 };
 
 export const migrateLegacyPlayerToMember = async (
