@@ -51,19 +51,27 @@ const mergeLegacyStats = (primary, legacy) => {
 
 const withMergedStats = (data) => {
   const stats = data.stats || {};
-  const mergedStats = Object.values(stats).reduce(
-    (acc, day) => {
-      acc.goals += day.goals || 0;
-      acc.assists += day.assists || 0;
-      acc.matchesPlayed += day.matchesPlayed || 0;
-      return acc;
-    },
-    {
-      goals: data.goals || 0,
-      assists: data.assists || 0,
-      matchesPlayed: data.matchesPlayed || 0,
-    }
-  );
+  const statDays = Object.values(stats);
+  const hasBreakdown = statDays.length > 0;
+  const mergedStats = hasBreakdown
+    ? statDays.reduce(
+        (acc, day) => {
+          acc.goals += day.goals || 0;
+          acc.assists += day.assists || 0;
+          acc.matchesPlayed += day.matchesPlayed || 0;
+          return acc;
+        },
+        {
+          goals: 0,
+          assists: 0,
+          matchesPlayed: 0,
+        }
+      )
+    : {
+        goals: data.goals || 0,
+        assists: data.assists || 0,
+        matchesPlayed: data.matchesPlayed || 0,
+      };
   return { ...data, mergedStats };
 };
 
