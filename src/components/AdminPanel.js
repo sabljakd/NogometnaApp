@@ -68,24 +68,8 @@ const AdminPanel = ({ user }) => {
   // ---------------------------------------------------------
   const roster = useMemo(() => {
     const byName = new Map();
-    for (const m of members) {
-      const key = (m.displayName || '').trim().toLowerCase();
-      byName.set(key, {
-        kind: 'member',
-        id: m.id,
-        name: m.displayName || '(bez imena)',
-        email: m.email || null,
-        role: m.role || 'player',
-        claimed: !!m.claimed,
-        goals: m.goals || 0,
-        assists: m.assists || 0,
-        matchesPlayed: m.matchesPlayed || 0,
-        raw: m,
-      });
-    }
     for (const p of players) {
       const key = (p.name || '').trim().toLowerCase();
-      if (byName.has(key)) continue; // already represented by a member
       byName.set(key, {
         kind: 'legacy',
         id: p.id,
@@ -97,6 +81,24 @@ const AdminPanel = ({ user }) => {
         assists: p.assists || 0,
         matchesPlayed: p.matchesPlayed || 0,
         raw: p,
+      });
+    }
+    for (const m of members) {
+      const key = (m.displayName || '').trim().toLowerCase();
+      const legacy = byName.get(key);
+      byName.set(key, {
+        kind: 'member',
+        id: m.id,
+        name: m.displayName || '(bez imena)',
+        email: m.email || null,
+        role: m.role || 'player',
+        claimed: !!m.claimed,
+        goals: m.goals || legacy?.goals || 0,
+        assists: m.assists || legacy?.assists || 0,
+        matchesPlayed: m.matchesPlayed || legacy?.matchesPlayed || 0,
+        raw: m,
+        legacyId: legacy?.kind === 'legacy' ? legacy.id : null,
+        legacyMerged: legacy?.kind === 'legacy',
       });
     }
     return Array.from(byName.values()).sort((a, b) =>

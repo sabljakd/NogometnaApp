@@ -34,6 +34,20 @@ const SkeletonBlock = ({ w = '100%', h = 20, r = 6, style }) => (
   <span className="skeleton-block" style={{ width: w, height: h, borderRadius: r, ...style }} />
 );
 
+const mergeLegacyStats = (primary, legacy) => {
+  if (!legacy) return primary;
+  return {
+    ...primary,
+    goals: primary.goals || legacy.goals || 0,
+    assists: primary.assists || legacy.assists || 0,
+    matchesPlayed: primary.matchesPlayed || legacy.matchesPlayed || 0,
+    stats:
+      primary.stats && Object.keys(primary.stats).length > 0
+        ? primary.stats
+        : (legacy.stats || {}),
+  };
+};
+
 const Profile = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const { email } = useParams();
@@ -68,19 +82,37 @@ const Profile = ({ user }) => {
 
     // 1. Preferred path: new members/{memberId} doc keyed by email.
     const memberRef = doc(db, 'teams', teamId, 'members', memberIdFromEmail(targetEmail));
-    memberUnsub = onSnapshot(memberRef, (snap) => {
+    memberUnsub = onSnapshot(memberRef, async (snap) => {
       if (cancelled) return;
       if (snap.exists() && !snap.data().removed) {
         const data = snap.data();
-        // Normalize so downstream UI doesn't need to know the collection.
-        setPlayerStats(withMergedStats({
+        let merged = {
           name: data.displayName || data.name || '',
           email: data.email || targetEmail,
           goals: data.goals || 0,
           assists: data.assists || 0,
           matchesPlayed: data.matchesPlayed || 0,
           stats: data.stats || {},
-        }));
+        };
+
+        if (merged.name) {
+          try {
+            const legacyByName = await getDocs(
+              query(
+                collection(db, 'teams', teamId, 'players'),
+                where('name', '==', merged.name)
+              )
+            );
+            if (!cancelled && !legacyByName.empty) {
+              merged = mergeLegacyStats(merged, legacyByName.docs[0].data());
+            }
+          } catch (e) {
+            console.warn('Profile fallback pretraga legacy igrača po imenu nije uspjela:', e);
+          }
+        }
+
+        // Normalize so downstream UI doesn't need to know the collection.
+        setPlayerStats(withMergedStats(merged));
         setLoading(false);
         if (legacyUnsub) { legacyUnsub(); legacyUnsub = null; }
         return;
