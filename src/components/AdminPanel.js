@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp, onSnapshot } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
-import { addMember, isValidEmail, normalizeEmail, memberIdFromEmail } from '../utils/membership';
+import { addMember, ensureOwnerMembership, isValidEmail, normalizeEmail, memberIdFromEmail } from '../utils/membership';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -112,6 +112,23 @@ const AdminPanel = ({ user }) => {
     setAssists(current.assists || 0);
     setMatchesPlayed(current.matchesPlayed || 0);
   }, [selectedPlayer, roster]);
+
+  useEffect(() => {
+    if (!isTeamOwner || !teamId || !teamData?.ownerEmail || !user?.uid) return;
+
+    const ownerMemberId = memberIdFromEmail(teamData.ownerEmail);
+    if (!ownerMemberId) return;
+    if (members.some((m) => m.id === ownerMemberId)) return;
+
+    ensureOwnerMembership(teamId, {
+      uid: user.uid,
+      email: teamData.ownerEmail,
+      displayName: user.displayName || teamData.name || teamData.ownerEmail,
+      createdBy: user.uid,
+    }).catch((error) => {
+      console.warn('Nisam mogao automatski kreirati owner membership:', error);
+    });
+  }, [isTeamOwner, teamId, teamData, user, members]);
 
   if (teamLoading) {
     return <div className="loading-screen">Učitavanje tima…</div>;

@@ -17,6 +17,7 @@ import {
   runTransaction,
   serverTimestamp,
 } from '../firebase';
+import { ensureOwnerMembership } from '../utils/membership';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -115,6 +116,15 @@ const CreateTeam = ({ user }) => {
           passwordEnabled: false,
           createdAt: serverTimestamp(),
         });
+      });
+
+      // Every owner is also a claimed team member so they appear in
+      // roster/profile flows immediately after team creation.
+      await ensureOwnerMembership(newTeamRef.id, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || user.email || name.trim(),
+        createdBy: user.uid,
       });
 
       history.push('/directory');

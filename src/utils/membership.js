@@ -101,6 +101,52 @@ export const addMember = async (
 };
 
 /**
+ * Ensure the team owner also has a claimed member slot.
+ * Used for:
+ *   - newly created teams
+ *   - legacy teams created before the members model existed
+ *
+ * Returns: { memberId, created: boolean }
+ */
+export const ensureOwnerMembership = async (
+  teamId,
+  { uid, email, displayName = '', createdBy = null }
+) => {
+  if (!teamId) throw new Error('ensureOwnerMembership: teamId required');
+  if (!uid) throw new Error('ensureOwnerMembership: uid required');
+  if (!isValidEmail(email)) {
+    throw new Error('ensureOwnerMembership: invalid email');
+  }
+
+  const normalized = normalizeEmail(email);
+  const memberId = memberIdFromEmail(normalized);
+  const ref = doc(db, 'teams', teamId, 'members', memberId);
+  const existing = await getDoc(ref);
+
+  if (existing.exists()) {
+    return { memberId, created: false };
+  }
+
+  await setDoc(ref, {
+    email: normalized,
+    displayName: (displayName || '').trim() || normalized,
+    role: 'owner',
+    uid,
+    claimed: true,
+    invitedAt: serverTimestamp(),
+    claimedAt: serverTimestamp(),
+    createdBy: createdBy || uid,
+    goals: 0,
+    assists: 0,
+    matchesPlayed: 0,
+    stats: {},
+    removed: false,
+  });
+
+  return { memberId, created: true };
+};
+
+/**
  * Fetch a single member by email within a team.
  * Returns the raw document data plus { id } or null.
  */
