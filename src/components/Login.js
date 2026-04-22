@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useHistory, Link } from 'react-router-dom';
 import { auth, db, signInWithEmailAndPassword, getDoc, doc } from '../firebase';
+import { normalizeEmail } from '../utils/membership';
 import '../App.css';
 
 const Login = ({ setUser }) => {
@@ -16,10 +17,15 @@ const Login = ({ setUser }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Provjera Firestore baze da vidimo je li admin
-      const userRef = doc(db, "users", user.email);
-      const userSnap = await getDoc(userRef);
-      const isAdmin = userSnap.exists() && userSnap.data().isAdmin === true;
+      // Canonical user profil je users/{uid}; users/{email} je legacy fallback.
+      let isAdmin = false;
+      const byUidSnap = await getDoc(doc(db, "users", user.uid));
+      if (byUidSnap.exists()) {
+        isAdmin = byUidSnap.data().isAdmin === true;
+      } else if (user.email) {
+        const byEmailSnap = await getDoc(doc(db, "users", normalizeEmail(user.email)));
+        isAdmin = byEmailSnap.exists() && byEmailSnap.data().isAdmin === true;
+      }
 
       // Postavljanje korisnika s informacijom je li admin
       setUser({ ...user, isAdmin });

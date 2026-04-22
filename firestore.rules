@@ -26,6 +26,28 @@ service cloud.firestore {
       return teamIsPublic(teamId) || isTeamOwner(teamId);
     }
 
+    function authEmail() {
+      return isSignedIn() && request.auth.token.email is string
+             ? request.auth.token.email
+             : null;
+    }
+
+    function isOwnMemberEmail(email) {
+      return authEmail() != null
+             && email is string
+             && authEmail() == email;
+    }
+
+    function isClaimingOwnMember() {
+      return isSignedIn()
+             && resource.data.claimed == false
+             && request.resource.data.claimed == true
+             && request.resource.data.uid == request.auth.uid
+             && isOwnMemberEmail(resource.data.email)
+             && request.resource.data.diff(resource.data).changedKeys()
+                  .hasOnly(['uid', 'claimed', 'claimedAt']);
+    }
+
     function isCreatingAsOwner() {
       return isSignedIn() &&
              request.resource.data.ownerUid == request.auth.uid;
@@ -62,6 +84,18 @@ service cloud.firestore {
       match /players/{playerId} {
         allow read:  if canReadTeamChild(teamId);
         allow write: if isTeamOwner(teamId);
+      }
+
+      match /members/{memberId} {
+        allow read: if canReadTeamChild(teamId)
+                       || isOwnMemberEmail(resource.data.email);
+
+        allow create: if isTeamOwner(teamId);
+
+        allow update: if isTeamOwner(teamId)
+                         || isClaimingOwnMember();
+
+        allow delete: if isTeamOwner(teamId);
       }
 
       match /matches/{matchId} {
