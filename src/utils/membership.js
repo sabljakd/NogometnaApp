@@ -57,6 +57,17 @@ export const isValidEmail = (email) => {
   return EMAIL_RE.test(normalized);
 };
 
+const getAllTeamIds = async () => {
+  const slugsSnap = await getDocs(collection(db, 'slugs'));
+  return Array.from(
+    new Set(
+      slugsSnap.docs
+        .map((entry) => entry.data()?.teamId)
+        .filter(Boolean)
+    )
+  );
+};
+
 // ------------------------------------------------------------
 // Firestore operations
 // ------------------------------------------------------------
@@ -286,48 +297,114 @@ export const getMemberByEmail = async (teamId, email) => {
 export const claimMembership = async (uid, email) => {
   if (!uid || !isValidEmail(email)) return [];
   const normalized = normalizeEmail(email);
+  const memberId = memberIdFromEmail(normalized);
 
-  const q = query(
-    collectionGroup(db, 'members'),
-    where('email', '==', normalized)
+  try {
+    const q = query(
+      collectionGroup(db, 'members'),
+      where('email', '==', normalized)
+    );
+
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const batch = writeBatch(db);
+      const results = [];
+
+      snap.docs.forEach((d) => {
+        if (d.data().claimed) return;
+        batch.update(d.ref, {
+          uid,
+          claimed: true,
+          claimedAt: serverTimestamp(),
+        });
+        const parts = d.ref.path.split('/');
+        results.push({ teamId: parts[1], memberId: parts[3] });
+      });
+
+      if (results.length > 0) {
+        await batch.commit();
+      }
+      return results;
+    }
+  } catch (error) {
+    console.warn('claimMembership: collectionGroup fallback na direct scan:', error);
+  }
+
+  const teamIds = await getAllTeamIds();
+  const refs = teamIds.map((teamId) => ({
+    teamId,
+    ref: doc(db, 'teams', teamId, 'members', memberId),
+  }));
+
+  const memberSnaps = await Promise.all(
+    refs.map(async ({ teamId, ref }) => {
+      try {
+        const snap = await getDoc(ref);
+        return { teamId, ref, snap };
+      } catch (error) {
+        return { teamId, ref, snap: null, error };
+      }
+    })
   );
 
-  const snap = await getDocs(q);
-  if (snap.empty) return [];
+  const claimable = memberSnaps.filter(
+    ({ snap }) =>
+      snap &&
+      snap.exists() &&
+      !snap.data().removed &&
+      normalizeEmail(snap.data().email) === normalized &&
+      !snap.data().claimed
+  );
+
+  if (claimable.length === 0) return [];
 
   const batch = writeBatch(db);
-  const results = [];
-
-  snap.docs.forEach((d) => {
-    if (d.data().claimed) return;
-    batch.update(d.ref, {
+  claimable.forEach(({ ref }) => {
+    batch.update(ref, {
       uid,
       claimed: true,
       claimedAt: serverTimestamp(),
     });
-    // d.ref.path = teams/{teamId}/members/{memberId}
-    const parts = d.ref.path.split('/');
-    results.push({ teamId: parts[1], memberId: parts[3] });
   });
-
   await batch.commit();
-  return results;
+
+  return claimable.map(({ teamId }) => ({ teamId, memberId }));
 };
 
 export const getMembershipsByEmail = async (email) => {
   if (!isValidEmail(email)) return [];
   const normalized = normalizeEmail(email);
+  const memberId = memberIdFromEmail(normalized);
 
-  const q = query(
-    collectionGroup(db, 'members'),
-    where('email', '==', normalized)
+  try {
+    const q = query(
+      collectionGroup(db, 'members'),
+      where('email', '==', normalized)
+    );
+
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const parts = d.ref.path.split('/');
+      return { teamId: parts[1], memberId: parts[3], ...d.data() };
+    });
+  } catch (error) {
+    console.warn('getMembershipsByEmail: collectionGroup fallback na direct scan:', error);
+  }
+
+  const teamIds = await getAllTeamIds();
+  const snaps = await Promise.all(
+    teamIds.map(async (teamId) => {
+      try {
+        const snap = await getDoc(doc(db, 'teams', teamId, 'members', memberId));
+        if (!snap.exists() || snap.data().removed) return null;
+        return { teamId, memberId, ...snap.data() };
+      } catch (error) {
+        return null;
+      }
+    })
   );
 
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => {
-    const parts = d.ref.path.split('/');
-    return { teamId: parts[1], memberId: parts[3], ...d.data() };
-  });
+  return snaps.filter(Boolean);
 };
 
 export const getAccessibleMemberships = async ({ uid, email }) => {
