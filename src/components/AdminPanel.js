@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, serverTimestamp, onSnapshot } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
-import { addMember, ensureOwnerMembership, isValidEmail, normalizeEmail, memberIdFromEmail } from '../utils/membership';
+import { addMember, ensureOwnerMembership, isValidEmail, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -69,6 +69,7 @@ const AdminPanel = ({ user }) => {
   const roster = useMemo(() => {
     const byName = new Map();
     for (const p of players) {
+      if (p.migratedToMemberId) continue;
       const key = (p.name || '').trim().toLowerCase();
       byName.set(key, {
         kind: 'legacy',
@@ -154,6 +155,38 @@ const AdminPanel = ({ user }) => {
       console.warn('Nisam mogao automatski kreirati owner membership:', error);
     });
   }, [isTeamOwner, teamId, teamData, user, members]);
+
+  useEffect(() => {
+    if (!isTeamOwner || !teamId || !teamData?.ownerEmail) return;
+    const preferredDisplayName = (user?.displayName || '').trim();
+    if (!preferredDisplayName) return;
+
+    const ownerMemberId = memberIdFromEmail(teamData.ownerEmail);
+    const ownerMember = members.find((m) => m.id === ownerMemberId);
+    const legacyOwner = players.find(
+      (p) =>
+        !p.migratedToMemberId &&
+        (p.name || '').trim().toLowerCase() === preferredDisplayName.toLowerCase()
+    );
+
+    if (!ownerMember || !legacyOwner) return;
+
+    const shouldMigrate =
+      ownerMember.displayName !== preferredDisplayName ||
+      (ownerMember.goals || 0) !== (legacyOwner.goals || 0) ||
+      (ownerMember.assists || 0) !== (legacyOwner.assists || 0) ||
+      (ownerMember.matchesPlayed || 0) !== (legacyOwner.matchesPlayed || 0);
+
+    if (!shouldMigrate) return;
+
+    migrateLegacyPlayerToMember(teamId, {
+      legacyPlayerId: legacyOwner.id,
+      memberEmail: teamData.ownerEmail,
+      displayName: preferredDisplayName,
+    }).catch((error) => {
+      console.warn('Nisam mogao migrirati legacy owner zapis u member:', error);
+    });
+  }, [isTeamOwner, teamId, teamData, user, members, players]);
 
   if (teamLoading) {
     return <div className="loading-screen">Učitavanje tima…</div>;

@@ -23,6 +23,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  updateDoc,
   collection,
   getDocs,
   collectionGroup,
@@ -144,6 +145,57 @@ export const ensureOwnerMembership = async (
   });
 
   return { memberId, created: true };
+};
+
+export const migrateLegacyPlayerToMember = async (
+  teamId,
+  { legacyPlayerId, memberEmail, displayName }
+) => {
+  if (!teamId) throw new Error('migrateLegacyPlayerToMember: teamId required');
+  if (!legacyPlayerId) {
+    throw new Error('migrateLegacyPlayerToMember: legacyPlayerId required');
+  }
+  if (!isValidEmail(memberEmail)) {
+    throw new Error('migrateLegacyPlayerToMember: invalid memberEmail');
+  }
+
+  const memberId = memberIdFromEmail(memberEmail);
+  const legacyRef = doc(db, 'teams', teamId, 'players', legacyPlayerId);
+  const memberRef = doc(db, 'teams', teamId, 'members', memberId);
+
+  const [legacySnap, memberSnap] = await Promise.all([
+    getDoc(legacyRef),
+    getDoc(memberRef),
+  ]);
+
+  if (!legacySnap.exists() || !memberSnap.exists()) {
+    return { migrated: false, memberId, legacyPlayerId };
+  }
+
+  const legacy = legacySnap.data();
+  const member = memberSnap.data();
+  if (legacy.migratedToMemberId === memberId) {
+    return { migrated: false, memberId, legacyPlayerId };
+  }
+
+  await updateDoc(memberRef, {
+    displayName: (displayName || legacy.name || member.displayName || '').trim(),
+    goals: legacy.goals || member.goals || 0,
+    assists: legacy.assists || member.assists || 0,
+    matchesPlayed: legacy.matchesPlayed || member.matchesPlayed || 0,
+    stats:
+      legacy.stats && Object.keys(legacy.stats).length > 0
+        ? legacy.stats
+        : (member.stats || {}),
+  });
+
+  await updateDoc(legacyRef, {
+    migratedToMemberId: memberId,
+    migratedToEmail: normalizeEmail(memberEmail),
+    migratedAt: serverTimestamp(),
+  });
+
+  return { migrated: true, memberId, legacyPlayerId };
 };
 
 /**

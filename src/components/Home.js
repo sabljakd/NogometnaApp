@@ -11,6 +11,7 @@ const Home = () => {
   const { teamId, loading: teamLoading } = useTeam();
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
+  const [members, setMembers] = useState([]);
   const [playersSeason1, setPlayersSeason1] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [randomGif, setRandomGif] = useState("");
@@ -39,13 +40,30 @@ const Home = () => {
     const fetchPlayers = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "teams", teamId, "players"));
-        const playersList = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        const playersList = querySnapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .filter((player) => !player.migratedToMemberId);
         setPlayers(playersList);
       } catch (error) {
         console.error("❌ Greška pri dohvaćanju igrača:", error);
+      }
+    };
+
+    const fetchMembers = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "teams", teamId, "members"));
+        const membersList = querySnapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .filter((member) => !member.removed);
+        setMembers(membersList);
+      } catch (error) {
+        console.error("GreÅ¡ka pri dohvaÄ‡anju Älanova:", error);
       }
     };
 
@@ -61,8 +79,35 @@ const Home = () => {
 
     fetchMatches();
     fetchPlayers();
+    fetchMembers();
     fetchSeason1Players();
   }, [teamId]);
+
+  const roster = useMemo(() => {
+    const byName = new Map();
+    players.forEach((player) => {
+      byName.set((player.name || '').trim().toLowerCase(), {
+        id: player.id,
+        name: player.name || '(bez imena)',
+        goals: player.goals || 0,
+        assists: player.assists || 0,
+        matchesPlayed: player.matchesPlayed || 0,
+      });
+    });
+    members.forEach((member) => {
+      const key = (member.displayName || '').trim().toLowerCase();
+      byName.set(key, {
+        id: member.id,
+        name: member.displayName || member.email || '(bez imena)',
+        goals: member.goals || byName.get(key)?.goals || 0,
+        assists: member.assists || byName.get(key)?.assists || 0,
+        matchesPlayed: member.matchesPlayed || byName.get(key)?.matchesPlayed || 0,
+      });
+    });
+    return Array.from(byName.values()).sort((a, b) =>
+      (a.name || '').localeCompare(b.name || '')
+    );
+  }, [players, members]);
 
   const getRandomFootballMeme = () => {
     const memes = [
@@ -185,11 +230,11 @@ const Home = () => {
       {/* PLAYERS */}
       <div className="section-header">
         <h2>Lista igrača</h2>
-        <span className="section-badge">{players.length} aktivnih</span>
+        <span className="section-badge">{roster.length} aktivnih</span>
       </div>
       <div className="player-grid">
-        {players.length > 0 ? (
-          players.map((player) => (
+        {roster.length > 0 ? (
+          roster.map((player) => (
             <div
               key={player.id}
               className={`player-card ${selectedPlayer?.id === player.id ? 'selected' : ''}`}
