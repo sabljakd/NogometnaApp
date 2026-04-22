@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, doc, onSnapshot, collection, query, where, getDocs } from '../firebase';
+import { db, doc, onSnapshot, collection, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useParams } from 'react-router-dom';
 import { RadialBarChart, RadialBar, Legend, ResponsiveContainer, PolarAngleAxis } from 'recharts';
@@ -18,7 +18,7 @@ const getInitials = (name, email) => {
 
 const hashHue = (str = '') => {
   let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+  for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) % 360;
   return h;
 };
 
@@ -38,14 +38,57 @@ const mergeLegacyStats = (primary, legacy) => {
   if (!legacy) return primary;
   return {
     ...primary,
-    goals: primary.goals || legacy.goals || 0,
-    assists: primary.assists || legacy.assists || 0,
-    matchesPlayed: primary.matchesPlayed || legacy.matchesPlayed || 0,
+    name: legacy.name || primary.name,
+    goals: legacy.goals ?? primary.goals ?? 0,
+    assists: legacy.assists ?? primary.assists ?? 0,
+    matchesPlayed: legacy.matchesPlayed ?? primary.matchesPlayed ?? 0,
     stats:
-      primary.stats && Object.keys(primary.stats).length > 0
-        ? primary.stats
-        : (legacy.stats || {}),
+      legacy.stats && Object.keys(legacy.stats).length > 0
+        ? legacy.stats
+        : primary.stats || {},
   };
+};
+
+const withMergedStats = (data) => {
+  const stats = data.stats || {};
+  const mergedStats = Object.values(stats).reduce(
+    (acc, day) => {
+      acc.goals += day.goals || 0;
+      acc.assists += day.assists || 0;
+      acc.matchesPlayed += day.matchesPlayed || 0;
+      return acc;
+    },
+    {
+      goals: data.goals || 0,
+      assists: data.assists || 0,
+      matchesPlayed: data.matchesPlayed || 0,
+    }
+  );
+  return { ...data, mergedStats };
+};
+
+const normalizeName = (value) => (value || '').trim().toLowerCase();
+const looksLikeEmail = (value) => (value || '').includes('@');
+
+const pickBestLegacyPlayer = (players, targetEmail, preferredNames) => {
+  const normalizedEmail = normalizeEmail(targetEmail);
+  const normalizedNames = preferredNames
+    .map((name) => normalizeName(name))
+    .filter(Boolean);
+
+  const exactEmail = players.find(
+    (player) => normalizeEmail(player.email) === normalizedEmail
+  );
+  if (exactEmail) return exactEmail;
+
+  for (const normalizedName of normalizedNames) {
+    const exactName = players.find(
+      (player) => normalizeName(player.name) === normalizedName
+    );
+    if (exactName) return exactName;
+  }
+
+  return null;
 };
 
 const Profile = ({ user }) => {
@@ -56,108 +99,99 @@ const Profile = ({ user }) => {
 
   useEffect(() => {
     if (!teamId) return;
+
     const targetEmail = normalizeEmail(email || user?.email);
     if (!targetEmail) return;
 
     let memberUnsub = null;
-    let legacyUnsub = null;
     let cancelled = false;
     setLoading(true);
 
-    // Helper: merge per-day stats map into running totals.
-    const withMergedStats = (data) => {
-      const stats = data.stats || {};
-      const mergedStats = Object.values(stats).reduce((acc, day) => {
-        acc.goals += day.goals || 0;
-        acc.assists += day.assists || 0;
-        acc.matchesPlayed += day.matchesPlayed || 0;
-        return acc;
-      }, {
-        goals: data.goals || 0,
-        assists: data.assists || 0,
-        matchesPlayed: data.matchesPlayed || 0,
-      });
-      return { ...data, mergedStats };
+    const preferredDisplayName = (user?.displayName || '').trim();
+    const isOwnProfile = normalizeEmail(user?.email) === targetEmail;
+
+    const loadLegacyPlayers = async () => {
+      const playersSnap = await getDocs(collection(db, 'teams', teamId, 'players'));
+      return playersSnap.docs
+        .map((entry) => ({ id: entry.id, ...entry.data() }))
+        .filter((entry) => !entry.migratedToMemberId);
     };
 
-    // 1. Preferred path: new members/{memberId} doc keyed by email.
     const memberRef = doc(db, 'teams', teamId, 'members', memberIdFromEmail(targetEmail));
     memberUnsub = onSnapshot(memberRef, async (snap) => {
       if (cancelled) return;
-      if (snap.exists() && !snap.data().removed) {
-        const data = snap.data();
-        let merged = {
-          name: data.displayName || data.name || '',
-          email: data.email || targetEmail,
-          goals: data.goals || 0,
-          assists: data.assists || 0,
-          matchesPlayed: data.matchesPlayed || 0,
-          stats: data.stats || {},
-        };
 
-        if (merged.name) {
-          try {
-            const legacyByName = await getDocs(
-              query(
-                collection(db, 'teams', teamId, 'players'),
-                where('name', '==', merged.name)
-              )
-            );
-            if (!cancelled && !legacyByName.empty) {
-              merged = mergeLegacyStats(merged, legacyByName.docs[0].data());
-            }
-          } catch (e) {
-            console.warn('Profile fallback pretraga legacy igrača po imenu nije uspjela:', e);
-          }
-        }
-
-        // Normalize so downstream UI doesn't need to know the collection.
-        setPlayerStats(withMergedStats(merged));
-        setLoading(false);
-        if (legacyUnsub) { legacyUnsub(); legacyUnsub = null; }
-        return;
-      }
-
-      // 2. Legacy fallback A: teams/{id}/players/{email} direct doc.
-      const legacyRef = doc(db, 'teams', teamId, 'players', targetEmail);
-      if (legacyUnsub) legacyUnsub();
-      legacyUnsub = onSnapshot(legacyRef, async (legSnap) => {
+      try {
+        const legacyPlayers = await loadLegacyPlayers();
         if (cancelled) return;
-        if (legSnap.exists()) {
-          setPlayerStats(withMergedStats(legSnap.data()));
+
+        if (snap.exists() && !snap.data().removed) {
+          const data = snap.data();
+          const merged = {
+            name: data.displayName || data.name || targetEmail,
+            email: data.email || targetEmail,
+            goals: data.goals || 0,
+            assists: data.assists || 0,
+            matchesPlayed: data.matchesPlayed || 0,
+            stats: data.stats || {},
+          };
+
+          const legacy = pickBestLegacyPlayer(legacyPlayers, targetEmail, [
+            preferredDisplayName,
+            merged.name,
+            data.displayName,
+            data.name,
+          ]);
+
+          const finalProfile = withMergedStats(mergeLegacyStats(merged, legacy));
+          setPlayerStats(finalProfile);
           setLoading(false);
+
+          const shouldRenameMember =
+            legacy &&
+            isOwnProfile &&
+            legacy.name &&
+            legacy.name !== data.displayName &&
+            (!data.displayName || looksLikeEmail(data.displayName));
+
+          if (shouldRenameMember) {
+            updateDoc(memberRef, { displayName: legacy.name }).catch((renameError) => {
+              console.warn('Profile nije mogao preimenovati member displayName:', renameError);
+            });
+          }
+
           return;
         }
-        // 3. Legacy fallback B: scan teams/{id}/players where email matches
-        //    (covers auto-id legacy docs that stored email as a field).
-        try {
-          const q = query(
-            collection(db, 'teams', teamId, 'players'),
-            where('email', '==', targetEmail)
-          );
-          const qsnap = await getDocs(q);
-          if (cancelled) return;
-          if (!qsnap.empty) {
-            setPlayerStats(withMergedStats(qsnap.docs[0].data()));
-          } else {
-            console.warn('Profile: igrač nije pronađen ni u members ni u players.');
-            setPlayerStats(null);
-          }
-        } catch (e) {
-          console.warn('Profile fallback pretraga players po emailu nije uspjela:', e);
+
+        const legacy = pickBestLegacyPlayer(legacyPlayers, targetEmail, [
+          preferredDisplayName,
+        ]);
+
+        if (legacy) {
+          setPlayerStats(withMergedStats({
+            name: legacy.name || preferredDisplayName || targetEmail,
+            email: targetEmail,
+            goals: legacy.goals || 0,
+            assists: legacy.assists || 0,
+            matchesPlayed: legacy.matchesPlayed || 0,
+            stats: legacy.stats || {},
+          }));
+        } else {
           setPlayerStats(null);
-        } finally {
-          if (!cancelled) setLoading(false);
         }
-      });
+      } catch (err) {
+        console.warn('Profile nije mogao ucitati legacy podatke:', err);
+        setPlayerStats(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     });
 
     return () => {
       cancelled = true;
       if (memberUnsub) memberUnsub();
-      if (legacyUnsub) legacyUnsub();
     };
-  }, [email, user, teamId]);
+  }, [email, teamId, user]);
 
   const derived = useMemo(() => {
     if (!playerStats) return null;
@@ -179,7 +213,18 @@ const Profile = ({ user }) => {
       { name: 'Golovi', value: Math.round((goals / maxVal) * 100), raw: goals, fill: '#00f5a0' },
     ];
 
-    return { goals, assists, matches, avgGoals, avgAssists, contributions, gPerM, aPerM, cPerM, chartData };
+    return {
+      goals,
+      assists,
+      matches,
+      avgGoals,
+      avgAssists,
+      contributions,
+      gPerM,
+      aPerM,
+      cPerM,
+      chartData,
+    };
   }, [playerStats]);
 
   if (teamLoading || loading) {
@@ -212,8 +257,8 @@ const Profile = ({ user }) => {
           <div className="profile-empty-icon">
             <span role="img" aria-label="Upozorenje">⚠</span>
           </div>
-          <h3>Nema podataka za ovog igrača</h3>
-          <p>Provjeri je li email ispravan ili je igrač dodan u momčad.</p>
+          <h3>Nema podataka za ovog igraca</h3>
+          <p>Provjeri je li igrac dodan u momcad.</p>
         </div>
       </div>
     );
@@ -235,16 +280,14 @@ const Profile = ({ user }) => {
           <span>{initials}</span>
         </div>
         <div className="profile-hero-text">
-          <div className="profile-eyebrow">Profil igrača</div>
-          <h1 className="profile-name">{playerStats.name || 'Nepoznat igrač'}</h1>
+          <div className="profile-eyebrow">Profil igraca</div>
+          <h1 className="profile-name">{playerStats.name || 'Nepoznat igrac'}</h1>
           <div className="profile-email">{playerStats.email}</div>
           <div className="profile-chips">
             <span className="profile-chip">
               <span className="chip-dot" /> {derived.matches} {pluralizeMatches(derived.matches)}
             </span>
-            <span className="profile-chip">
-              {derived.contributions} G+A
-            </span>
+            <span className="profile-chip">{derived.contributions} G+A</span>
           </div>
         </div>
       </div>

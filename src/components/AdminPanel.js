@@ -29,6 +29,9 @@ const AdminPanel = ({ user }) => {
   const [migrationStatus, setMigrationStatus] = useState('idle'); // idle | running | done | error
   const [migrationLog, setMigrationLog] = useState([]);
   const [migratedTeamId, setMigratedTeamId] = useState(null);
+  const ownerEmail = teamData?.ownerEmail || '';
+  const userEmail = user?.email || '';
+  const userDisplayName = user?.displayName || '';
 
   useEffect(() => {
     if (!teamId) return;
@@ -68,6 +71,9 @@ const AdminPanel = ({ user }) => {
   // ---------------------------------------------------------
   const roster = useMemo(() => {
     const byName = new Map();
+    const normalizedOwnerEmail = normalizeEmail(ownerEmail);
+    const normalizedUserEmail = normalizeEmail(userEmail);
+    const normalizedUserDisplayName = userDisplayName.trim().toLowerCase();
     for (const p of players) {
       if (p.migratedToMemberId) continue;
       const key = (p.name || '').trim().toLowerCase();
@@ -85,12 +91,23 @@ const AdminPanel = ({ user }) => {
       });
     }
     for (const m of members) {
-      const key = (m.displayName || '').trim().toLowerCase();
+      const shouldUseOwnerDisplayName =
+        normalizedUserDisplayName &&
+        normalizeEmail(m.email) === normalizedUserEmail &&
+        normalizeEmail(m.email) === normalizedOwnerEmail &&
+        (
+          !m.displayName ||
+          normalizeEmail(m.displayName) === normalizeEmail(m.email)
+        );
+      const effectiveName = shouldUseOwnerDisplayName
+        ? userDisplayName
+        : (m.displayName || m.email || '');
+      const key = effectiveName.trim().toLowerCase();
       const legacy = byName.get(key);
       byName.set(key, {
         kind: 'member',
         id: m.id,
-        name: m.displayName || '(bez imena)',
+        name: effectiveName || '(bez imena)',
         email: m.email || null,
         role: m.role || 'player',
         claimed: !!m.claimed,
@@ -105,7 +122,7 @@ const AdminPanel = ({ user }) => {
     return Array.from(byName.values()).sort((a, b) =>
       (a.name || '').localeCompare(b.name || '')
     );
-  }, [members, players]);
+  }, [members, ownerEmail, players, userDisplayName, userEmail]);
 
   useEffect(() => {
     if (!selectedPlayer) return;
