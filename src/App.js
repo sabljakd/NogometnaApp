@@ -21,6 +21,7 @@ import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import LandingPage from './components/LandingPage';
+import GeneratorTimova from './components/GeneratorTimova';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
@@ -62,6 +63,126 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
     </nav>
   );
 };
+
+const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
+  <>
+    <NavBar
+      user={user}
+      menuOpen={menuOpen}
+      toggleMenu={toggleMenu}
+      closeMenu={closeMenu}
+      onLogout={onLogout}
+    />
+
+    <div className="container">
+      <Switch>
+        <Route path="/directory" component={Landing} />
+        <Route path="/create-team" component={() => <CreateTeam user={user} />} />
+
+        <Route
+          path="/t/:slug/match/:id"
+          component={() => (
+            <TeamScope><MatchDetails user={user} /></TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/profile/:email"
+          component={() => (
+            <TeamScope><Profile user={user} /></TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/profile"
+          component={() => (
+            <TeamScope><Profile user={user} /></TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/leaderboard"
+          component={() => (
+            <TeamScope><Leaderboard /></TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/division"
+          component={() => (
+            <TeamScope><DivisionGenerator /></TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/schedule"
+          component={() => (
+            <TeamScope>
+              <OwnerOnly user={user}>
+                <Schedule user={user} />
+              </OwnerOnly>
+            </TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug/settings"
+          component={() => (
+            <TeamScope>
+              <OwnerOnly user={user}>
+                <TeamSettings />
+              </OwnerOnly>
+            </TeamScope>
+          )}
+        />
+        <Route
+          path="/t/:slug"
+          exact
+          component={() => (
+            <TeamScope><Home /></TeamScope>
+          )}
+        />
+
+        <Route path="/" exact component={() => <MyDashboard user={user} />} />
+        {user.isAdmin && (
+          <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
+        )}
+
+        <Redirect to="/" />
+      </Switch>
+    </div>
+  </>
+);
+
+const AnonApp = ({ setUser }) => (
+  <Switch>
+    <Route
+      path="/login"
+      render={() => (
+        <div className="auth-container">
+          <Login setUser={setUser} />
+          <p>
+            Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
+          </p>
+        </div>
+      )}
+    />
+    <Route
+      path="/register"
+      render={() => (
+        <div className="auth-container">
+          <Register setUser={setUser} />
+          <p>
+            Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
+          </p>
+        </div>
+      )}
+    />
+    <Route
+      path="/forgot-password"
+      render={() => (
+        <div className="auth-container">
+          <ForgotPassword />
+        </div>
+      )}
+    />
+    <Route path="/" component={LandingPage} />
+  </Switch>
+);
 
 const AppBody = () => {
   const [user, setUser] = useState(null);
@@ -155,123 +276,23 @@ const AppBody = () => {
 
   return (
     <div>
-      {user ? (
-        <>
-          <NavBar
-            user={user}
-            menuOpen={menuOpen}
-            toggleMenu={toggleMenu}
-            closeMenu={closeMenu}
-            onLogout={handleLogout}
-          />
-
-          <div className="container">
-            <Switch>
-              <Route path="/directory" component={Landing} />
-              <Route path="/create-team" component={() => <CreateTeam user={user} />} />
-
-              <Route
-                path="/t/:slug/match/:id"
-                component={() => (
-                  <TeamScope><MatchDetails user={user} /></TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/profile/:email"
-                component={() => (
-                  <TeamScope><Profile user={user} /></TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/profile"
-                component={() => (
-                  <TeamScope><Profile user={user} /></TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/leaderboard"
-                component={() => (
-                  <TeamScope><Leaderboard /></TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/division"
-                component={() => (
-                  <TeamScope><DivisionGenerator /></TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/schedule"
-                component={() => (
-                  <TeamScope>
-                    <OwnerOnly user={user}>
-                      <Schedule user={user} />
-                    </OwnerOnly>
-                  </TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug/settings"
-                component={() => (
-                  <TeamScope>
-                    <OwnerOnly user={user}>
-                      <TeamSettings />
-                    </OwnerOnly>
-                  </TeamScope>
-                )}
-              />
-              <Route
-                path="/t/:slug"
-                exact
-                component={() => (
-                  <TeamScope><Home /></TeamScope>
-                )}
-              />
-
-              <Route path="/" exact component={() => <MyDashboard user={user} />} />
-              {user.isAdmin && (
-                <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
-              )}
-
-              <Redirect to="/" />
-            </Switch>
-          </div>
-        </>
-      ) : (
-        <Switch>
-          <Route
-            path="/login"
-            render={() => (
-              <div className="auth-container">
-                <Login setUser={setUser} />
-                <p>
-                  Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
-                </p>
-              </div>
-            )}
-          />
-          <Route
-            path="/register"
-            render={() => (
-              <div className="auth-container">
-                <Register setUser={setUser} />
-                <p>
-                  Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
-                </p>
-              </div>
-            )}
-          />
-          <Route
-            path="/forgot-password"
-            render={() => (
-              <div className="auth-container">
-                <ForgotPassword />
-              </div>
-            )}
-          />
-          <Route path="/" component={LandingPage} />
-        </Switch>
-      )}
+      <Switch>
+        {/* Javne rute dostupne svima (i logged-in i anon) - bez NavBara */}
+        <Route path="/generator-timova" component={GeneratorTimova} />
+        <Route>
+          {user ? (
+            <AuthedApp
+              user={user}
+              menuOpen={menuOpen}
+              toggleMenu={toggleMenu}
+              closeMenu={closeMenu}
+              onLogout={handleLogout}
+            />
+          ) : (
+            <AnonApp setUser={setUser} />
+          )}
+        </Route>
+      </Switch>
 
       <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
         v{APP_VERSION} · {APP_COMMIT}

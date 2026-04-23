@@ -25,7 +25,7 @@ const LandingPage = () => {
           <nav className="landing-nav-links">
             <a href="#mogucnosti">Mogućnosti</a>
             <a href="#kako-radi">Kako radi</a>
-            <a href="#za-koga">Za koga</a>
+            <Link to="/generator-timova">Generator timova</Link>
             <Link to="/login" className="landing-nav-login">
               Prijava
             </Link>
@@ -52,9 +52,9 @@ const LandingPage = () => {
           <Link to="/register" className="btn btn-primary btn-lg">
             Kreni besplatno
           </Link>
-          <a href="#mogucnosti" className="btn btn-secondary btn-lg">
-            Pogledaj mogućnosti
-          </a>
+          <Link to="/generator-timova" className="btn btn-secondary btn-lg">
+            Brzi generator timova
+          </Link>
         </div>
         <div className="landing-hero-trust">
           <span><span role="img" aria-label="Nogomet">⚽</span> Rasporedi termine</span>
@@ -141,6 +141,18 @@ const LandingPage = () => {
             <p>
               Sve prošle sezone ostaju zapisane. Pogledaj tko je bio najbolji
               strijelac i uspoređuj sezone kroz godine.
+            </p>
+          </article>
+
+          <article className="landing-feature">
+            <div className="landing-feature-icon">
+              <span role="img" aria-label="Miješanje">🎲</span>
+            </div>
+            <h3>Brzi generator timova (bez registracije)</h3>
+            <p>
+              Trebaš samo brzu nasumičnu podjelu u timove, bez otvaranja
+              računa? Isprobaj naš javni <Link to="/generator-timova">generator timova</Link> -
+              unesi imena, klikni i podjela je gotova.
             </p>
           </article>
         </div>
@@ -309,6 +321,7 @@ const LandingPage = () => {
             <a href="#mogucnosti">Mogućnosti</a>
             <a href="#kako-radi">Kako radi</a>
             <a href="#faq">Česta pitanja</a>
+            <Link to="/generator-timova">Generator timova</Link>
             <Link to="/login">Prijava</Link>
             <Link to="/register">Registracija</Link>
           </div>
