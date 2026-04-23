@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#00f5a0" />
 
-    <title>StatArena | Raspored, statistika i podjela timova za rekreativni nogomet</title>
+    <title>StatArena - Aplikacija za rekreativni nogomet | Raspored, podjela timova i statistika</title>
     <meta
       name="description"
-      content="StatArena je besplatna web aplikacija za rekreativni nogomet: raspored termina, automatska podjela timova, statistika igraca, MVP rang lista i arhiva sezona."
+      content="StatArena - besplatna aplikacija za rekreativni nogomet. Organiziraj raspored termina, automatski podijeli timove, prati statistiku igraca i MVP rang listu."
     />
     <meta
       name="keywords"
@@ -24,7 +24,7 @@
     <meta property="og:url" content="https://statarena.app/" />
     <meta
       property="og:title"
-      content="StatArena | Raspored, statistika i podjela timova za rekreativni nogomet"
+      content="StatArena - Aplikacija za rekreativni nogomet | Raspored, podjela timova i statistika"
     />
     <meta
       property="og:description"
@@ -85,31 +85,68 @@
   </head>
   <body>
     <noscript>
-      <div style="max-width:900px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;color:#1a1a1a;background:#fff">
-        <h1>StatArena - aplikacija za rekreativni nogomet</h1>
-        <p>
-          <strong>StatArena</strong> je besplatna web aplikacija za organizaciju
-          rekreativnog nogometa. Zakazi termine, pravedno podijeli timove,
-          prati statistiku igraca i rang listu - sve na jednom mjestu.
-        </p>
-
-        <h2>Ključne mogucnosti</h2>
-        <ul>
-          <li><strong>Raspored nogometnih termina</strong> - igraci se prijavljuju jednim klikom, organizator vidi popis u realnom vremenu.</li>
-          <li><strong>Automatska podjela timova</strong> - pametni algoritam dijeli igrace u balansirane timove prema njihovoj statistici.</li>
-          <li><strong>Statistika igraca</strong> - golovi, asistencije, pobjede i prosjek po utakmici.</li>
-          <li><strong>MVP rang lista</strong> - automatski se azurira nakon svake utakmice.</li>
-          <li><strong>Arhiva sezona</strong> - sve prosle sezone ostaju zapisane i usporedive.</li>
-          <li><strong>Vise timova na jednom racunu</strong> - idealno za organizatore vise ekipa.</li>
-        </ul>
-
-        <p>
-          <a href="https://statarena.app/register">Kreni besplatno</a> ·
-          <a href="https://statarena.app/login">Prijava</a>
-        </p>
-      </div>
+      Za koristenje StatArena aplikacije potrebno je omoguciti JavaScript u vasem pregledniku.
     </noscript>
 
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        SEO fallback sadrzaj - prikazuje se crawlerima i korisnicima dok se React ne montira.
+        React ce ovaj sadrzaj zamijeniti pri prvom renderu.
+      -->
+      <div id="seo-fallback" style="max-width:900px;margin:40px auto;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;background:#fff;line-height:1.6">
+        <header>
+          <h1>StatArena - aplikacija za rekreativni nogomet</h1>
+          <p>
+            <strong>StatArena</strong> je besplatna web aplikacija za organizaciju
+            rekreativnog nogometa. Zakazi termine, pravedno podijeli timove,
+            prati statistiku igraca i MVP rang listu - sve na jednom mjestu.
+          </p>
+        </header>
+
+        <section>
+          <h2>Kljucne mogucnosti aplikacije</h2>
+          <ul>
+            <li><strong>Raspored nogometnih termina</strong> - igraci se prijavljuju jednim klikom, organizator vidi popis u realnom vremenu.</li>
+            <li><strong>Automatska podjela timova</strong> - pametan algoritam dijeli igrace u balansirane timove prema njihovoj statistici.</li>
+            <li><strong>Statistika igraca</strong> - golovi, asistencije, pobjede i prosjek po utakmici.</li>
+            <li><strong>MVP rang lista</strong> - automatski se azurira nakon svake utakmice.</li>
+            <li><strong>Arhiva sezona</strong> - sve prosle sezone ostaju zapisane i usporedive.</li>
+            <li><strong>Vise timova na jednom racunu</strong> - idealno za organizatore vise ekipa.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Za koga je StatArena namijenjena</h2>
+          <p>
+            Aplikacija je idealna za organizatore rekreativnih nogometnih termina,
+            kapetane malonogometnih ekipa, skolske i firmaske lige te sve koji
+            zele transparentnu statistiku i pravedno podijeljene timove.
+          </p>
+        </section>
+
+        <nav aria-label="Glavna navigacija">
+          <h2>Pocni odmah</h2>
+          <ul>
+            <li><a href="/register">Besplatna registracija</a></li>
+            <li><a href="/login">Prijava u aplikaciju</a></li>
+            <li><a href="/o-aplikaciji">O aplikaciji StatArena</a></li>
+            <li><a href="/kako-radi">Kako StatArena radi</a></li>
+            <li><a href="/pravila-privatnosti">Pravila privatnosti</a></li>
+            <li><a href="/uvjeti-koristenja">Uvjeti koristenja</a></li>
+          </ul>
+        </nav>
+
+        <footer>
+          <h2>Vise informacija</h2>
+          <p>
+            StatArena je izradjena uz pomoc otvorenih web tehnologija.
+            Vise o standardima koje koristimo:
+            <a href="https://developer.mozilla.org/hr/docs/Web" rel="noopener" target="_blank">MDN Web Docs</a>,
+            <a href="https://schema.org/SoftwareApplication" rel="noopener" target="_blank">Schema.org</a>.
+          </p>
+          <p><small>&copy; StatArena. Sva prava pridrzana.</small></p>
+        </footer>
+      </div>
+    </div>
   </body>
 </html>
