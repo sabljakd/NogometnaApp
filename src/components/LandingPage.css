@@ -207,6 +207,7 @@
   margin: 0 auto 12px;
   letter-spacing: -0.02em;
   text-align: center;
+  justify-content: center;
 }
 
 .landing-section-header .section-badge { display: none; }
