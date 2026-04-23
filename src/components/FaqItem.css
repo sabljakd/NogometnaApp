@@ -1,0 +1,124 @@
+
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+
+.faq-item:first-child { border-top: 1px solid var(--border); }
+
+.faq-item-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 4px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.faq-item-question:hover {
+  color: var(--accent);
+}
+
+.faq-item-q-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+/* + / − ikona napravljena iz dvije linije */
+.faq-item-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.faq-item-question:hover .faq-item-icon {
+  border-color: var(--accent);
+}
+
+.faq-item-open .faq-item-icon {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.faq-item-icon-bar {
+  position: absolute;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.25s ease, background 0.2s;
+}
+
+.faq-item-icon-bar-h {
+  width: 12px;
+  height: 1.5px;
+}
+
+.faq-item-icon-bar-v {
+  width: 1.5px;
+  height: 12px;
+}
+
+.faq-item-open .faq-item-icon-bar {
+  background: #051014;
+}
+
+.faq-item-open .faq-item-icon-bar-v {
+  transform: rotate(90deg);
+}
+
+/* Body - max-height tranzicija */
+.faq-item-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.faq-item-body-inner {
+  padding: 0 4px 22px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.faq-item-body-inner p {
+  margin: 0;
+}
+
+.faq-item-body-inner p + p {
+  margin-top: 10px;
+}
+
+/* Manji ekrani */
+@media (max-width: 640px) {
+  .faq-item-question {
+    font-size: 15px;
+    padding: 18px 4px;
+    gap: 14px;
+  }
+  .faq-item-body-inner {
+    font-size: 14px;
+    padding-bottom: 18px;
+  }
+}

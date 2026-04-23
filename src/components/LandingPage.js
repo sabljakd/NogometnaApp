@@ -3,6 +3,17 @@ import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import { useSeo } from '../hooks/useSeo';
+import NavDropdown from './NavDropdown';
+import FaqItem from './FaqItem';
+
+const TOOLS_MENU = [
+  {
+    to: '/generator-timova',
+    label: 'Generator timova',
+    icon: '🎲',
+    description: 'Nasumična podjela igrača u timove - bez registracije.',
+  },
+];
 
 const LandingPage = () => {
   useSeo({
@@ -25,7 +36,7 @@ const LandingPage = () => {
           <nav className="landing-nav-links">
             <a href="#mogucnosti">Mogućnosti</a>
             <a href="#kako-radi">Kako radi</a>
-            <Link to="/generator-timova">Generator timova</Link>
+            <NavDropdown label="Alati" items={TOOLS_MENU} />
             <Link to="/login" className="landing-nav-login">
               Prijava
             </Link>
@@ -143,18 +154,6 @@ const LandingPage = () => {
               strijelac i uspoređuj sezone kroz godine.
             </p>
           </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon">
-              <span role="img" aria-label="Miješanje">🎲</span>
-            </div>
-            <h3>Brzi generator timova (bez registracije)</h3>
-            <p>
-              Trebaš samo brzu nasumičnu podjelu u timove, bez otvaranja
-              računa? Isprobaj naš javni <Link to="/generator-timova">generator timova</Link> -
-              unesi imena, klikni i podjela je gotova.
-            </p>
-          </article>
         </div>
       </section>
 
@@ -219,9 +218,8 @@ const LandingPage = () => {
           </p>
         </div>
 
-        <div className="landing-features">
-          <article className="landing-feature">
-            <h3>Što je StatArena?</h3>
+        <div className="faq-list">
+          <FaqItem question="Što je StatArena?">
             <p>
               StatArena je besplatna web aplikacija dizajnirana specifično za
               rekreativni nogomet - mali nogomet, futsal, firmaške lige i
@@ -231,10 +229,9 @@ const LandingPage = () => {
               arhive prošlih sezona. Aplikacija radi u pregledniku, bez
               instalacije.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Je li aplikacija stvarno besplatna?</h3>
+          <FaqItem question="Je li aplikacija stvarno besplatna?">
             <p>
               Da, StatArena je u potpunosti besplatna za rekreativni nogomet.
               Nema skrivenih troškova, nema pretplate, nema premium razine.
@@ -243,10 +240,9 @@ const LandingPage = () => {
               ekipa lakše organizira svoje nogometne termine i da zadrži svu
               svoju povijest na jednom mjestu.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Kako funkcionira automatska podjela timova?</h3>
+          <FaqItem question="Kako funkcionira automatska podjela timova?">
             <p>
               Algoritam za podjelu timova uzima u obzir statistiku svakog
               igrača iz prethodnih utakmica - golove, asistencije, pobjede i
@@ -255,10 +251,9 @@ const LandingPage = () => {
               samim tim i pravedniju utakmicu bez dugih rasprava prije
               prvog sudačkog zvižduka.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Kakvu statistiku pratim za svakog igrača?</h3>
+          <FaqItem question="Kakvu statistiku pratim za svakog igrača?">
             <p>
               Za svakog igrača StatArena prati broj odigranih utakmica,
               postignute golove, asistencije, pobjede, poraze, omjer
@@ -267,10 +262,9 @@ const LandingPage = () => {
               MVP-a automatski se ažurira nakon što organizator unese
               rezultat odigranog termina.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Mogu li voditi više nogometnih ekipa odjednom?</h3>
+          <FaqItem question="Mogu li voditi više nogometnih ekipa odjednom?">
             <p>
               Apsolutno. Jedan StatArena račun može imati više timova - idealno
               za organizatore firmaških liga, trenere koji vode amaterske
@@ -278,10 +272,9 @@ const LandingPage = () => {
               Svaki tim ima svoj vlastiti raspored, svoju rang listu i svoju
               arhivu sezona, potpuno odvojeno od ostalih timova na računu.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Radi li aplikacija na mobitelu?</h3>
+          <FaqItem question="Radi li aplikacija na mobitelu?">
             <p>
               StatArena je u potpunosti prilagođena mobilnim uređajima i radi
               u svakom modernom pregledniku na Android i iOS telefonima.
@@ -290,7 +283,7 @@ const LandingPage = () => {
               klikom, a organizator vidi popis u realnom vremenu dok je na
               putu prema terenu.
             </p>
-          </article>
+          </FaqItem>
         </div>
       </section>
 

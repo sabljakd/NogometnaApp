@@ -1,0 +1,117 @@
+
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 6px 4px;
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-dropdown-trigger:hover,
+.nav-dropdown-open .nav-dropdown-trigger {
+  color: var(--text);
+}
+
+.nav-dropdown-chevron {
+  font-size: 10px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+  opacity: 0.8;
+}
+
+.nav-dropdown-open .nav-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  min-width: 260px;
+  background: rgba(10, 14, 20, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 200;
+}
+
+.nav-dropdown-menu-right { right: 0; }
+.nav-dropdown-menu-left { left: 0; }
+
+.nav-dropdown-open .nav-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none !important;
+  transition: background 0.15s;
+}
+
+.nav-dropdown-item:hover {
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.nav-dropdown-item-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.nav-dropdown-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nav-dropdown-item-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.nav-dropdown-item-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+/* Mobilno - isti "sakrij" tretman kao drugi anchor linkovi u navu */
+@media (max-width: 768px) {
+  .landing-nav-links .nav-dropdown {
+    display: none;
+  }
+}

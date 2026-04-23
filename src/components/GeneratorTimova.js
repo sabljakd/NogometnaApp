@@ -4,6 +4,17 @@ import '../App.css';
 import './LandingPage.css';
 import './GeneratorTimova.css';
 import { useSeo } from '../hooks/useSeo';
+import NavDropdown from './NavDropdown';
+import FaqItem from './FaqItem';
+
+const TOOLS_MENU = [
+  {
+    to: '/generator-timova',
+    label: 'Generator timova',
+    icon: '🎲',
+    description: 'Nasumična podjela igrača u timove - bez registracije.',
+  },
+];
 
 const TEAM_COLORS = [
   { bg: 'rgba(16, 185, 129, 0.12)', border: '#10b981', label: 'Tim 1' },
@@ -138,6 +149,7 @@ const GeneratorTimova = () => {
           </Link>
           <nav className="landing-nav-links">
             <Link to="/">Početna</Link>
+            <NavDropdown label="Alati" items={TOOLS_MENU} />
             <Link to="/login" className="landing-nav-login">Prijava</Link>
             <Link to="/register" className="btn btn-primary landing-nav-cta">Registriraj se</Link>
           </nav>
@@ -384,9 +396,8 @@ const GeneratorTimova = () => {
           </p>
         </div>
 
-        <div className="landing-features">
-          <article className="landing-feature">
-            <h3>Je li generator timova stvarno besplatan?</h3>
+        <div className="faq-list">
+          <FaqItem question="Je li generator timova stvarno besplatan?">
             <p>
               Da, generator timova na StatArena platformi potpuno je besplatan
               za svakoga. Ne tražimo registraciju, ne prikazujemo reklame i
@@ -394,10 +405,9 @@ const GeneratorTimova = () => {
               puta trebaš za svoj trening, školski razred, team building,
               pub kviz ili rođendanski tulum.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Koliko igrača mogu unijeti u generator?</h3>
+          <FaqItem question="Koliko igrača mogu unijeti u generator?">
             <p>
               Praktički neograničeno - alat radi odlično i za 4 osobe i za
               100 imena. Možeš unositi po jedno ime u red ili zalijepiti listu
@@ -405,10 +415,9 @@ const GeneratorTimova = () => {
               podjele od 6 do 30 sudionika, što pokriva prosječnu nogometnu
               ekipu, razred ili firmaški team building.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Koliko timova mogu napraviti odjednom?</h3>
+          <FaqItem question="Koliko timova mogu napraviti odjednom?">
             <p>
               Generator podržava podjelu od 2 do 6 timova. Ako trebaš dvije
               ekipe za mali nogomet, četiri grupe za kviz ili šest timova za
@@ -416,10 +425,9 @@ const GeneratorTimova = () => {
               ravnomjerna, pa su timovi podjednake veličine (razlika nikad
               veća od jednog igrača).
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Je li podjela stvarno nasumična?</h3>
+          <FaqItem question="Je li podjela stvarno nasumična?">
             <p>
               Da. Koristimo Fisher-Yates shuffle algoritam koji daje pravu
               nasumičnu permutaciju sudionika prije raspodjele u timove.
@@ -427,10 +435,9 @@ const GeneratorTimova = () => {
               tako da možeš pogurati do one podjele koja svima odgovara ako
               se baš neka činila neuravnotežena.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Pamti li alat moje igrače i prošle podjele?</h3>
+          <FaqItem question="Pamti li alat moje igrače i prošle podjele?">
             <p>
               Ne, ovaj generator je bez registracije i ništa se ne sprema na
               server - sve radi u tvom pregledniku. Ako organiziraš
@@ -439,10 +446,9 @@ const GeneratorTimova = () => {
               otvoriš besplatan StatArena račun - aplikacija je dizajnirana
               upravo za to.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Radi li generator na mobitelu?</h3>
+          <FaqItem question="Radi li generator na mobitelu?">
             <p>
               Da, alat je potpuno responzivan i radi bez problema na Android
               i iOS pametnim telefonima, tabletima i stolnim računalima u
@@ -450,10 +456,9 @@ const GeneratorTimova = () => {
               početni zaslon pa funkcionira kao aplikacija - bez instalacije
               iz Trgovine Play ili App Storea.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Radi li podjela balansirane timove po jačini?</h3>
+          <FaqItem question="Radi li podjela balansirane timove po jačini?">
             <p>
               Ovaj javni generator radi čisto nasumičnu podjelu, bez obzira
               na vještinu igrača. Ako organiziraš rekreativni nogomet i želiš
@@ -462,10 +467,9 @@ const GeneratorTimova = () => {
               StatArena aplikacija - automatski uzima stvarne podatke iz
               prošlih termina i slaže balansirane ekipe.
             </p>
-          </article>
+          </FaqItem>
 
-          <article className="landing-feature">
-            <h3>Mogu li podijeliti rezultat ekipi?</h3>
+          <FaqItem question="Mogu li podijeliti rezultat ekipi?">
             <p>
               Naravno. Nakon podjele klikni "Kopiraj" i dobit ćeš tekst
               spreman za lijepljenje u WhatsApp, Viber, Messenger, e-mail ili
@@ -473,7 +477,7 @@ const GeneratorTimova = () => {
               listu igrača pa je rezultat pregledan i bez dodatnog
               formatiranja.
             </p>
-          </article>
+          </FaqItem>
         </div>
       </section>
 
