@@ -176,7 +176,7 @@ const Home = () => {
   return (
     <div>
       <section className="hero">
-        <span className="hero-eyebrow">Nogometni Termini · Sezona 2</span>
+        <span className="hero-eyebrow">StatArena</span>
         <h1 className="hero-title">Dobrodošao natrag. Spreman za novi gol?</h1>
         <p className="hero-subtitle">
           Prati termine, statistiku i MVP rang-listu. Analiziraj utakmice, usporedi igrače i planiraj nove sastave - sve na jednom mjestu.
