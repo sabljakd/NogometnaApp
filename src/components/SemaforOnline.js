@@ -11,7 +11,7 @@ const TOOLS_MENU = [
     to: '/generator-timova',
     label: 'Generator timova',
     icon: '🎲',
-    description: 'Nasumicna podjela igraca u timove - bez registracije.',
+    description: 'Nasumična podjela igrača u timove - bez registracije.',
   },
   {
     to: '/raspored-turnira',
@@ -73,7 +73,7 @@ const playHorn = () => {
 
 const SemaforOnline = () => {
   useSeo({
-    title: 'Online semafor za nogomet - brojac vremena i rezultat | StatArena',
+    title: 'Online semafor za nogomet - brojač vremena i rezultat | StatArena',
     description:
       'Besplatni online semafor za nogomet. Pokreni timer, prati rezultat, kartone i poluvrijeme na mobitelu, tabletu ili TV-u pored terena.',
     canonical: 'https://statarena.app/semafor-online',
@@ -188,7 +188,7 @@ const SemaforOnline = () => {
             <span className="landing-logo-text">StatArena</span>
           </Link>
           <nav className="landing-nav-links">
-            <Link to="/">Pocetna</Link>
+            <Link to="/">Početna</Link>
             <NavDropdown label="Alati" items={TOOLS_MENU} />
             <Link to="/login" className="landing-nav-login">Prijava</Link>
             <Link to="/register" className="btn btn-primary landing-nav-cta">Registriraj se</Link>
@@ -212,7 +212,7 @@ const SemaforOnline = () => {
               <h1>Digitalni semafor za nogomet</h1>
             </div>
             <button type="button" className="scoreboard-icon-btn" onClick={toggleFullscreen}>
-              {isFullscreen ? 'Izadi iz full screena' : 'Full screen'}
+              {isFullscreen ? 'Izađi iz full screena' : 'Full screen'}
             </button>
           </div>
 
@@ -221,7 +221,7 @@ const SemaforOnline = () => {
               <input
                 value={teamAName}
                 onChange={(e) => setTeamAName(e.target.value.slice(0, 24))}
-                aria-label="Naziv domace ekipe"
+                aria-label="Naziv domaće ekipe"
               />
               <div className="scoreboard-score">{scoreA}</div>
               <div className="scoreboard-score-controls">
@@ -252,7 +252,7 @@ const SemaforOnline = () => {
               <input
                 value={teamBName}
                 onChange={(e) => setTeamBName(e.target.value.slice(0, 24))}
-                aria-label="Naziv gostujuce ekipe"
+                aria-label="Naziv gostujuće ekipe"
               />
               <div className="scoreboard-score">{scoreB}</div>
               <div className="scoreboard-score-controls">
@@ -265,12 +265,12 @@ const SemaforOnline = () => {
           <div className="scoreboard-cards-row">
             <div className="scoreboard-card-controls">
               <span>{teamAName}</span>
-              <button type="button" className="yellow-card" onClick={() => setYellowA((v) => v + 1)}>Zuti {yellowA}</button>
+              <button type="button" className="yellow-card" onClick={() => setYellowA((v) => v + 1)}>Žuti {yellowA}</button>
               <button type="button" className="red-card" onClick={() => setRedA((v) => v + 1)}>Crveni {redA}</button>
             </div>
             <div className="scoreboard-card-controls">
               <span>{teamBName}</span>
-              <button type="button" className="yellow-card" onClick={() => setYellowB((v) => v + 1)}>Zuti {yellowB}</button>
+              <button type="button" className="yellow-card" onClick={() => setYellowB((v) => v + 1)}>Žuti {yellowB}</button>
               <button type="button" className="red-card" onClick={() => setRedB((v) => v + 1)}>Crveni {redB}</button>
             </div>
           </div>
@@ -331,7 +331,7 @@ const SemaforOnline = () => {
                       className={teamAColor === color ? 'active' : ''}
                       style={{ background: color }}
                       onClick={() => setTeamAColor(color)}
-                      aria-label={`Boja domace ekipe ${color}`}
+                      aria-label={`Boja domaće ekipe ${color}`}
                     />
                   ))}
                 </div>
@@ -346,7 +346,7 @@ const SemaforOnline = () => {
                       className={teamBColor === color ? 'active' : ''}
                       style={{ background: color }}
                       onClick={() => setTeamBColor(color)}
-                      aria-label={`Boja gostujuce ekipe ${color}`}
+                      aria-label={`Boja gostujuće ekipe ${color}`}
                     />
                   ))}
                 </div>
@@ -356,7 +356,7 @@ const SemaforOnline = () => {
 
           <div className="scoreboard-control-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setPeriod((value) => clamp(value + 1, 1, 9))}>
-              Sljedece poluvrijeme
+              Sljedeće poluvrijeme
             </button>
             <button type="button" className="btn btn-danger" onClick={resetMatch}>
               Reset utakmice
