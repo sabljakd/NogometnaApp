@@ -99,11 +99,11 @@ const LandingPage = () => {
             <div className="landing-feature-icon">
               <span role="img" aria-label="Kalendar">📅</span>
             </div>
-            <h3>Raspored termina i prijave</h3>
+            <h3>Raspored termina</h3>
             <p>
-              Jedan link za cijelu ekipu. Igrači se prijavljuju na termin,
-              organizator vidi popis u realnom vremenu, nema više rasprava
-              tko ide, a tko ne.
+              Jedan link za cijelu ekipu. Organizator objavi termine, 
+              igrači vide kada se igra, a sve ostaje na jednom mjestu 
+              bez traženja poruka po chatu.
             </p>
           </article>
 
