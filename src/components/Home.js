@@ -4,6 +4,7 @@ import { useTeam } from "../contexts/TeamContext";
 import { useTeamPath } from "../hooks/useTeamPath";
 import { useHistory } from "react-router-dom";
 import { useSeo } from "../hooks/useSeo";
+import Leaderboard from "./Leaderboard";
 import "../App.css";
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -16,6 +17,7 @@ const Home = () => {
   const [playersSeason1, setPlayersSeason1] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [randomGif, setRandomGif] = useState("");
+  const [showArchive, setShowArchive] = useState(false);
 
   const history = useHistory();
   const tp = useTeamPath();
@@ -139,11 +141,6 @@ const Home = () => {
     setRandomGif(getRandomFootballMeme());
   };
 
-  const scrollToArchive = () => {
-    const archiveSection = document.getElementById("archive");
-    if (archiveSection) archiveSection.scrollIntoView({ behavior: "smooth" });
-  };
-
   const initials = (name) => {
     if (!name) return "?";
     return name
@@ -180,11 +177,8 @@ const Home = () => {
           Prati termine, statistiku i MVP rang-listu. Analiziraj utakmice, usporedi igrače i planiraj nove sastave - sve na jednom mjestu.
         </p>
         <div className="hero-actions">
-          <button className="btn btn-primary" onClick={scrollToArchive}>
-            Pogledaj arhivu sezone
-          </button>
           {nextMatch && (
-            <button className="btn btn-secondary" onClick={() => history.push(tp(`/match/${nextMatch.id}`))}>
+            <button className="btn btn-primary" onClick={() => history.push(tp(`/match/${nextMatch.id}`))}>
               Sljedeća utakmica: {nextMatch.date}
             </button>
           )}
@@ -243,6 +237,8 @@ const Home = () => {
           <div className="empty-state">Nema dostupnih utakmica.</div>
         )}
       </div>
+
+      <Leaderboard />
 
       <div className="section-header">
         <h2>Lista igrača</h2>
@@ -308,61 +304,84 @@ const Home = () => {
       )}
 
       <div id="archive" style={{ marginTop: 60 }}>
-        <div className="section-header">
-          <h2>Arhiva · Sezona 1</h2>
-          <span className="section-badge">{playersSeason1.length} igrača</span>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            marginBottom: showArchive ? 20 : 0,
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setShowArchive((prev) => !prev)}
+            aria-expanded={showArchive}
+            aria-controls="archive-content"
+            style={{ opacity: 0.75, fontSize: "0.9em" }}
+          >
+            {showArchive ? "Sakrij arhivu sezone 1" : "Prikaži arhivu sezone 1"}
+          </button>
         </div>
-        <div className="scroll-container">
-          <table className="leaderboard-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Igrač</th>
-                <th>Golovi</th>
-                <th>Asist.</th>
-                <th>U × B</th>
-                <th>Uspješ.</th>
-                <th>Bodovi</th>
-                <th>GR</th>
-                <th>Post.</th>
-                <th>Prim.</th>
-                <th>W</th>
-                <th>D</th>
-                <th>L</th>
-                <th>P</th>
-              </tr>
-            </thead>
-            <tbody>
-              {playersSeason1.length > 0 ? (
-                playersSeason1
-                  .slice()
-                  .sort((a, b) => (b.points || 0) - (a.points || 0))
-                  .map((player, index) => (
-                    <tr key={player.id}>
-                      <td>{index + 1}</td>
-                      <td>{player.name}</td>
-                      <td>{player.goals || 0}</td>
-                      <td>{player.assists || 0}</td>
-                      <td>{player.successPoints || 0}</td>
-                      <td>{player.successRate || "0%"}</td>
-                      <td>{player.points || 0}</td>
-                      <td>{player.goalDifference || 0}</td>
-                      <td>{player.goalsFor || 0}</td>
-                      <td>{player.goalsAgainst || 0}</td>
-                      <td>{player.wins || 0}</td>
-                      <td>{player.draws || 0}</td>
-                      <td>{player.losses || 0}</td>
-                      <td>{player.matchesPlayed || 0}</td>
+
+        {showArchive && (
+          <div id="archive-content">
+            <div className="section-header">
+              <h2>Arhiva · Sezona 1</h2>
+              <span className="section-badge">{playersSeason1.length} igrača</span>
+            </div>
+            <div className="scroll-container">
+              <table className="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Igrač</th>
+                    <th>Golovi</th>
+                    <th>Asist.</th>
+                    <th>U × B</th>
+                    <th>Uspješ.</th>
+                    <th>Bodovi</th>
+                    <th>GR</th>
+                    <th>Post.</th>
+                    <th>Prim.</th>
+                    <th>W</th>
+                    <th>D</th>
+                    <th>L</th>
+                    <th>P</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {playersSeason1.length > 0 ? (
+                    playersSeason1
+                      .slice()
+                      .sort((a, b) => (b.points || 0) - (a.points || 0))
+                      .map((player, index) => (
+                        <tr key={player.id}>
+                          <td>{index + 1}</td>
+                          <td>{player.name}</td>
+                          <td>{player.goals || 0}</td>
+                          <td>{player.assists || 0}</td>
+                          <td>{player.successPoints || 0}</td>
+                          <td>{player.successRate || "0%"}</td>
+                          <td>{player.points || 0}</td>
+                          <td>{player.goalDifference || 0}</td>
+                          <td>{player.goalsFor || 0}</td>
+                          <td>{player.goalsAgainst || 0}</td>
+                          <td>{player.wins || 0}</td>
+                          <td>{player.draws || 0}</td>
+                          <td>{player.losses || 0}</td>
+                          <td>{player.matchesPlayed || 0}</td>
+                        </tr>
+                      ))
+                  ) : (
+                    <tr>
+                      <td colSpan="14">Nema arhiviranih podataka.</td>
                     </tr>
-                  ))
-              ) : (
-                <tr>
-                  <td colSpan="14">Nema arhiviranih podataka.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
