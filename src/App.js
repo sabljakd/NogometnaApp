@@ -149,6 +149,31 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
   </>
 );
 
+const PublicNav = () => (
+  <header className="public-nav">
+    <div className="public-nav-inner">
+      <Link to="/" className="public-nav-brand">
+        <span className="public-nav-mark" role="img" aria-label="Nogometna lopta">⚽</span>
+        <span className="public-nav-text">StatArena</span>
+      </Link>
+      <nav className="public-nav-links">
+        <Link to="/directory">Timovi</Link>
+        <Link to="/login" className="public-nav-login">Prijava</Link>
+        <Link to="/register" className="btn btn-primary public-nav-cta">
+          Registracija
+        </Link>
+      </nav>
+    </div>
+  </header>
+);
+
+const PublicShell = ({ children }) => (
+  <>
+    <PublicNav />
+    <div className="container">{children}</div>
+  </>
+);
+
 const AnonApp = ({ setUser }) => (
   <Switch>
     <Route
@@ -181,6 +206,78 @@ const AnonApp = ({ setUser }) => (
         </div>
       )}
     />
+
+    {/* Javni pregled timova - bez prijave */}
+    <Route
+      path="/directory"
+      render={() => (
+        <PublicShell>
+          <Landing />
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug/match/:id"
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <MatchDetails user={null} />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug/profile/:email"
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <Profile user={null} />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug/profile"
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <Profile user={null} />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug/leaderboard"
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <Leaderboard />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug/division"
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <DivisionGenerator />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/t/:slug"
+      exact
+      render={() => (
+        <PublicShell>
+          <TeamScope>
+            <Home />
+          </TeamScope>
+        </PublicShell>
+      )}
+    />
+
     <Route path="/" component={LandingPage} />
   </Switch>
 );

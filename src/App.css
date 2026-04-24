@@ -244,6 +244,92 @@ input, select, textarea, button { font-family: inherit; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   PUBLIC NAV (anon posjetitelji na javnim timskim stranicama)
+   ═══════════════════════════════════════════════════════════════ */
+.public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(5, 7, 10, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.public-nav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.public-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.public-nav-mark {
+  font-size: 22px;
+  filter: drop-shadow(0 0 12px var(--accent-glow));
+}
+
+.public-nav-text {
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.public-nav-links a {
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.public-nav-links a:hover { color: var(--text); }
+
+.public-nav-login { color: var(--text) !important; }
+
+.public-nav-cta {
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+
+@media (max-width: 520px) {
+  .public-nav-inner { padding: 12px 14px; }
+  .public-nav-links { gap: 10px; }
+  .public-nav-links > a:not(.public-nav-cta):not(.public-nav-login) {
+    display: none;
+  }
+}
+
+/* Manja napomena pod CTA gumbima na landingu */
+.landing-hero-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-3);
+  max-width: 560px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    AUTH
    ═══════════════════════════════════════════════════════════════ */
 .auth-container {

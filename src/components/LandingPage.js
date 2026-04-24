@@ -66,10 +66,17 @@ const LandingPage = () => {
           beskonačnih poruka u grupnom chatu.
         </p>
         <div className="landing-hero-actions">
-          <Link to="/register" className="btn btn-primary btn-lg">
+          <Link to="/directory" className="btn btn-primary btn-lg">
+            Pogledaj timove
+          </Link>
+          <Link to="/register" className="btn btn-secondary btn-lg">
             Kreni besplatno
           </Link>
         </div>
+        <p className="landing-hero-note">
+          Igrači ne moraju otvarati račun - samo organizatori (vlasnici tima) se
+          registriraju i dodaju ekipu po imenu i prezimenu.
+        </p>
         <div className="landing-hero-trust">
           <span><span role="img" aria-label="Nogomet">⚽</span> Rasporedi termine</span>
           <span><span role="img" aria-label="Mozak">🧠</span> Automatska podjela timova</span>
