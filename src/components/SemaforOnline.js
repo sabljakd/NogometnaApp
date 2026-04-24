@@ -5,6 +5,7 @@ import './LandingPage.css';
 import './SemaforOnline.css';
 import { useSeo } from '../hooks/useSeo';
 import NavDropdown from './NavDropdown';
+import FaqItem from './FaqItem';
 
 const TOOLS_MENU = [
   {
@@ -361,6 +362,133 @@ const SemaforOnline = () => {
             <button type="button" className="btn btn-danger" onClick={resetMatch}>
               Reset utakmice
             </button>
+          </div>
+        </section>
+
+        <section className="landing-section scoreboard-seo-section">
+          <div className="section-header landing-section-header">
+            <h2>Online semafor za nogomet, futsal i rekreativne termine</h2>
+            <p className="landing-section-sub">
+              Ovaj digitalni semafor možeš otvoriti na mobitelu, tabletu, laptopu
+              ili TV-u pored terena. Prati rezultat, vrijeme, poluvrijeme i kartone
+              bez instalacije aplikacije i bez registracije.
+            </p>
+          </div>
+
+          <div className="landing-features">
+            <article className="landing-feature">
+              <div className="landing-feature-icon"><span role="img" aria-label="TV">📺</span></div>
+              <h3>Semafor na TV-u ili tabletu</h3>
+              <p>
+                Uključi full-screen prikaz i postavi uređaj pokraj terena. Rezultat
+                i brojač vremena ostaju dovoljno veliki za ekipu, gledatelje i
+                organizatora utakmice.
+              </p>
+            </article>
+
+            <article className="landing-feature">
+              <div className="landing-feature-icon"><span role="img" aria-label="Sat">⏱️</span></div>
+              <h3>Brojač vremena za poluvrijeme</h3>
+              <p>
+                Postavi trajanje poluvremena, pokreni timer i zaustavi ga kada
+                treba pauza. Možeš koristiti odbrojavanje ili brojanje prema gore,
+                ovisno o načinu igre.
+              </p>
+            </article>
+
+            <article className="landing-feature">
+              <div className="landing-feature-icon"><span role="img" aria-label="Karton">🟨</span></div>
+              <h3>Rezultat i kartoni na jednom mjestu</h3>
+              <p>
+                Dodaj golove jednim klikom, smanji rezultat ako se pogriješi i prati
+                žute i crvene kartone za obje ekipe. Sve je vidljivo na jednom
+                čistom ekranu.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="landing-section landing-section-alt scoreboard-seo-section">
+          <div className="section-header landing-section-header">
+            <h2>Za koje utakmice možeš koristiti digitalni semafor</h2>
+            <p className="landing-section-sub">
+              Alat je napravljen za rekreativni nogomet, ali radi za svaki sport
+              gdje trebaš jednostavan rezultat i timer.
+            </p>
+          </div>
+
+          <div className="landing-steps">
+            <div className="landing-step">
+              <div className="landing-step-num">1</div>
+              <h3>Mali nogomet i futsal</h3>
+              <p>Idealno za termine u dvorani, balonu ili na umjetnoj travi.</p>
+            </div>
+            <div className="landing-step">
+              <div className="landing-step-num">2</div>
+              <h3>Turniri i mini lige</h3>
+              <p>Koristi isti semafor kroz više utakmica i brzo resetiraj rezultat.</p>
+            </div>
+            <div className="landing-step">
+              <div className="landing-step-num">3</div>
+              <h3>Školska natjecanja</h3>
+              <p>Jednostavan prikaz za razredne turnire, sportske dane i treninge.</p>
+            </div>
+            <div className="landing-step">
+              <div className="landing-step-num">4</div>
+              <h3>Trening utakmice</h3>
+              <p>Trener ili organizator može pratiti vrijeme, rezultat i kartone.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-section scoreboard-seo-section">
+          <div className="section-header landing-section-header">
+            <h2>Često postavljena pitanja o online semaforu</h2>
+            <p className="landing-section-sub">
+              Kratki odgovori za sve koji traže semafor online, brojač vremena za
+              nogomet ili digitalni rezultat za utakmicu.
+            </p>
+          </div>
+
+          <div className="faq-list">
+            <FaqItem question="Je li online semafor besplatan?">
+              <p>
+                Da. Semafor je besplatan i radi direktno u pregledniku. Ne trebaš
+                instalirati aplikaciju, otvarati račun ni spremati podatke.
+              </p>
+            </FaqItem>
+
+            <FaqItem question="Mogu li koristiti semafor na TV-u?">
+              <p>
+                Možeš. Otvori stranicu na laptopu, tabletu ili mobitelu, spoji
+                uređaj na TV i uključi full-screen prikaz. Semafor je napravljen
+                tako da rezultat i vrijeme budu veliki i čitljivi.
+              </p>
+            </FaqItem>
+
+            <FaqItem question="Radi li brojač vremena za poluvremena?">
+              <p>
+                Da. Možeš postaviti trajanje poluvremena, prebaciti broj
+                poluvremena i resetirati timer između dijelova utakmice. Timer
+                može odbrojavati prema nuli ili brojati prema gore.
+              </p>
+            </FaqItem>
+
+            <FaqItem question="Ima li semafor zvuk na kraju vremena?">
+              <p>
+                Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer
+                dođe do kraja. Preglednik može tražiti korisničku interakciju prije
+                reprodukcije zvuka, što je standardna sigurnosna postavka.
+              </p>
+            </FaqItem>
+
+            <FaqItem question="Sprema li StatArena rezultat iz ovog semafora?">
+              <p>
+                Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat.
+                Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu,
+                koristi glavni StatArena timski sustav.
+              </p>
+            </FaqItem>
           </div>
         </section>
       </main>

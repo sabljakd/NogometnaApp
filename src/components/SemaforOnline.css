@@ -311,6 +311,11 @@
   flex-wrap: wrap;
 }
 
+.scoreboard-seo-section {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 @media (max-width: 920px) {
   .scoreboard-display,
   .scoreboard-controls {
