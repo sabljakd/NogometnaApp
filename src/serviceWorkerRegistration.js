@@ -79,8 +79,20 @@ function checkValidServiceWorker(swUrl, config) {
 
 export function unregister() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.ready
-      .then(registration => registration.unregister())
+    navigator.serviceWorker
+      .getRegistrations()
+      .then(registrations => {
+        registrations.forEach(registration => registration.unregister());
+      })
+      .catch(error => console.error(error.message));
+  }
+
+  if ('caches' in window) {
+    caches
+      .keys()
+      .then(cacheNames => {
+        cacheNames.forEach(cacheName => caches.delete(cacheName));
+      })
       .catch(error => console.error(error.message));
   }
 }
