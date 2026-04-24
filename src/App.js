@@ -44,7 +44,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
 
   return (
     <nav className="navbar">
-      <h1>Nogometni Termini</h1>
+      <h1>StatArena</h1>
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
         <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>Početna</Link>
