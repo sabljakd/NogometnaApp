@@ -4,6 +4,7 @@ import '../App.css';
 import './LandingPage.css';
 import './SemaforOnline.css';
 import { useSeo } from '../hooks/useSeo';
+import { useJsonLd } from '../hooks/useJsonLd';
 import NavDropdown from './NavDropdown';
 import FaqItem from './FaqItem';
 
@@ -36,6 +37,100 @@ const TEAM_COLORS = [
   '#a78bfa',
   '#f97316',
 ];
+
+const FAQ_ITEMS = [
+  {
+    question: 'Je li online semafor besplatan?',
+    answer:
+      'Da. Semafor je besplatan i radi direktno u pregledniku. Ne trebaš instalirati aplikaciju, otvarati račun ni spremati podatke.',
+  },
+  {
+    question: 'Mogu li koristiti semafor na TV-u?',
+    answer:
+      'Možeš. Otvori stranicu na laptopu, tabletu ili mobitelu, spoji uređaj na TV i uključi full-screen prikaz. Semafor je napravljen tako da rezultat i vrijeme budu veliki i čitljivi.',
+  },
+  {
+    question: 'Radi li brojač vremena za poluvremena?',
+    answer:
+      'Da. Možeš postaviti trajanje poluvremena, prebaciti broj poluvremena i resetirati timer između dijelova utakmice. Timer može odbrojavati prema nuli ili brojati prema gore.',
+  },
+  {
+    question: 'Ima li semafor zvuk na kraju vremena?',
+    answer:
+      'Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer dođe do kraja. Preglednik može tražiti korisničku interakciju prije reprodukcije zvuka, što je standardna sigurnosna postavka.',
+  },
+  {
+    question: 'Sprema li StatArena rezultat iz ovog semafora?',
+    answer:
+      'Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat. Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu, koristi glavni StatArena timski sustav.',
+  },
+];
+
+const FAQ_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const SOFTWARE_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Online semafor za nogomet',
+  url: 'https://statarena.app/semafor-online',
+  description:
+    'Besplatni digitalni semafor s brojačem vremena, rezultatom i kartonima. Radi u pregledniku na mobitelu, tabletu, laptopu i TV-u.',
+  applicationCategory: 'SportsApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Requires HTML5.',
+  inLanguage: 'hr',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'EUR',
+  },
+  featureList: [
+    'Brojač vremena s odbrojavanjem i brojanjem prema gore',
+    'Rezultat za dvije ekipe',
+    'Žuti i crveni kartoni',
+    'Praćenje poluvremena',
+    'Full-screen prikaz za TV',
+    'Zvuk na kraju vremena',
+    'Prilagodljive boje ekipa',
+  ],
+  publisher: {
+    '@type': 'Organization',
+    name: 'StatArena',
+    url: 'https://statarena.app',
+    logo: 'https://statarena.app/icon-512.png',
+  },
+};
+
+const BREADCRUMB_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Početna',
+      item: 'https://statarena.app/',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Online semafor',
+      item: 'https://statarena.app/semafor-online',
+    },
+  ],
+};
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -84,6 +179,10 @@ const SemaforOnline = () => {
     ogDescription:
       'Digitalni semafor s timerom, rezultatom i kartonima. Radi full-screen na TV-u, tabletu i mobitelu.',
   });
+
+  useJsonLd('semafor-software', SOFTWARE_JSONLD);
+  useJsonLd('semafor-faq', FAQ_JSONLD);
+  useJsonLd('semafor-breadcrumb', BREADCRUMB_JSONLD);
 
   const boardRef = useRef(null);
   const [teamAName, setTeamAName] = useState('Domaci');
@@ -451,44 +550,11 @@ const SemaforOnline = () => {
           </div>
 
           <div className="faq-list">
-            <FaqItem question="Je li online semafor besplatan?">
-              <p>
-                Da. Semafor je besplatan i radi direktno u pregledniku. Ne trebaš
-                instalirati aplikaciju, otvarati račun ni spremati podatke.
-              </p>
-            </FaqItem>
-
-            <FaqItem question="Mogu li koristiti semafor na TV-u?">
-              <p>
-                Možeš. Otvori stranicu na laptopu, tabletu ili mobitelu, spoji
-                uređaj na TV i uključi full-screen prikaz. Semafor je napravljen
-                tako da rezultat i vrijeme budu veliki i čitljivi.
-              </p>
-            </FaqItem>
-
-            <FaqItem question="Radi li brojač vremena za poluvremena?">
-              <p>
-                Da. Možeš postaviti trajanje poluvremena, prebaciti broj
-                poluvremena i resetirati timer između dijelova utakmice. Timer
-                može odbrojavati prema nuli ili brojati prema gore.
-              </p>
-            </FaqItem>
-
-            <FaqItem question="Ima li semafor zvuk na kraju vremena?">
-              <p>
-                Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer
-                dođe do kraja. Preglednik može tražiti korisničku interakciju prije
-                reprodukcije zvuka, što je standardna sigurnosna postavka.
-              </p>
-            </FaqItem>
-
-            <FaqItem question="Sprema li StatArena rezultat iz ovog semafora?">
-              <p>
-                Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat.
-                Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu,
-                koristi glavni StatArena timski sustav.
-              </p>
-            </FaqItem>
+            {FAQ_ITEMS.map((item) => (
+              <FaqItem key={item.question} question={item.question}>
+                <p>{item.answer}</p>
+              </FaqItem>
+            ))}
           </div>
         </section>
       </main>
