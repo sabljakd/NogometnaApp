@@ -49,10 +49,9 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
         <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>Početna</Link>
         {hasScopedTeam && isTeamOwner && (
-          <Link to={tp('/schedule')} onClick={closeMenu}>Raspored</Link>
+          <Link to={tp('/schedule')} onClick={closeMenu}>Upravljanje</Link>
         )}
         {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>Profil</Link>}
-        {hasScopedTeam && <Link to={tp('/leaderboard')} onClick={closeMenu}>Rang Lista</Link>}
         {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>}
         <Link to="/directory" onClick={closeMenu}>Timovi</Link>
         {hasScopedTeam && isTeamOwner && (

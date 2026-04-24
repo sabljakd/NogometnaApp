@@ -83,115 +83,132 @@ const Schedule = ({ user }) => {
   return (
     <div className="schedule-container">
       <div className="section-header">
-        <h2>⚽ Raspored utakmica</h2>
-        <span className="section-badge">{matches.length} termina</span>
+        <h2>🛠️ Upravljanje timom</h2>
+        <span className="section-badge">Utakmice i igrači</span>
       </div>
+      <p style={{ color: 'var(--text-3)', fontSize: '0.92rem', marginTop: -8, marginBottom: 20 }}>
+        Ovdje dodaješ nove utakmice i unosiš statistiku nakon odigrane utakmice, te upravljaš igračima tima.
+      </p>
 
-      {isTeamOwner && (
-        <div className="schedule-quick-add">
-          {!showAddForm ? (
-            <button
-              onClick={() => setShowAddForm(true)}
-              className="btn btn-primary btn-lg schedule-quick-add-trigger"
-            >
-              ➕ Dodaj utakmicu
-            </button>
+      <div className="manage-section">
+        <div className="section-header" style={{ marginBottom: 8 }}>
+          <h3 style={{ margin: 0 }}>⚽ Utakmice</h3>
+          <span className="section-badge">{matches.length} termina</span>
+        </div>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
+          Dodaj novu utakmicu (datum, vrijeme, lokacija). Za unos statistike nakon odigrane utakmice klikni <strong>Uredi</strong> pored termina.
+        </p>
+
+        {isTeamOwner && (
+          <div className="schedule-quick-add">
+            {!showAddForm ? (
+              <button
+                onClick={() => setShowAddForm(true)}
+                className="btn btn-primary btn-lg schedule-quick-add-trigger"
+              >
+                ➕ Dodaj utakmicu
+              </button>
+            ) : (
+              <form onSubmit={handleAddMatch} className="schedule-quick-add-form">
+                <div className="schedule-quick-add-header">
+                  <h3>Nova utakmica</h3>
+                  <button
+                    type="button"
+                    onClick={() => { setShowAddForm(false); resetAddForm(); }}
+                    className="schedule-quick-add-close"
+                    aria-label="Zatvori"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="schedule-quick-add-grid">
+                  <label>
+                    <span>📅 Datum</span>
+                    <input
+                      type="date"
+                      value={newDate}
+                      onChange={(e) => setNewDate(e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>⏰ Vrijeme</span>
+                    <input
+                      type="time"
+                      value={newTime}
+                      onChange={(e) => setNewTime(e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label className="schedule-quick-add-location">
+                    <span>📍 Lokacija</span>
+                    <input
+                      type="text"
+                      placeholder="npr. Dvorana Infobip"
+                      value={newLocation}
+                      onChange={(e) => setNewLocation(e.target.value)}
+                      required
+                    />
+                  </label>
+                </div>
+                <div className="schedule-quick-add-actions">
+                  <button
+                    type="button"
+                    onClick={() => { setShowAddForm(false); resetAddForm(); }}
+                    className="btn btn-secondary"
+                    disabled={submittingMatch}
+                  >
+                    Odustani
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={submittingMatch}
+                  >
+                    {submittingMatch ? '⏳ Dodajem…' : '💾 Spremi utakmicu'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+
+        <div className="schedule-list">
+          {sortedMatches.length > 0 ? (
+            sortedMatches.map((match) => (
+              <div key={match.id} className="schedule-card">
+                <div className="schedule-info">
+                  <h3>📅 {match.date} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>·</span> ⏰ {match.time}</h3>
+                  <p><strong>📍 Lokacija:</strong> {match.location}</p>
+                  <p><strong>👥 Igrači:</strong> {match.players?.length ? match.players.join(", ") : "Nema prijavljenih"}</p>
+                </div>
+
+                <div className="schedule-actions">
+                  {isTeamOwner && (
+                    <>
+                      <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
+                        ✏️ Uredi
+                      </Link>
+                      <button onClick={() => deleteMatch(match.id)} className="btn btn-danger btn-sm">
+                        🗑️ Obriši
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))
           ) : (
-            <form onSubmit={handleAddMatch} className="schedule-quick-add-form">
-              <div className="schedule-quick-add-header">
-                <h3>Nova utakmica</h3>
-                <button
-                  type="button"
-                  onClick={() => { setShowAddForm(false); resetAddForm(); }}
-                  className="schedule-quick-add-close"
-                  aria-label="Zatvori"
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="schedule-quick-add-grid">
-                <label>
-                  <span>📅 Datum</span>
-                  <input
-                    type="date"
-                    value={newDate}
-                    onChange={(e) => setNewDate(e.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  <span>⏰ Vrijeme</span>
-                  <input
-                    type="time"
-                    value={newTime}
-                    onChange={(e) => setNewTime(e.target.value)}
-                    required
-                  />
-                </label>
-                <label className="schedule-quick-add-location">
-                  <span>📍 Lokacija</span>
-                  <input
-                    type="text"
-                    placeholder="npr. Dvorana Infobip"
-                    value={newLocation}
-                    onChange={(e) => setNewLocation(e.target.value)}
-                    required
-                  />
-                </label>
-              </div>
-              <div className="schedule-quick-add-actions">
-                <button
-                  type="button"
-                  onClick={() => { setShowAddForm(false); resetAddForm(); }}
-                  className="btn btn-secondary"
-                  disabled={submittingMatch}
-                >
-                  Odustani
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={submittingMatch}
-                >
-                  {submittingMatch ? '⏳ Dodajem…' : '💾 Spremi utakmicu'}
-                </button>
-              </div>
-            </form>
+            <div className="empty-state">📭 Nema dostupnih utakmica.</div>
           )}
         </div>
-      )}
-
-      <div className="schedule-list">
-        {sortedMatches.length > 0 ? (
-          sortedMatches.map((match) => (
-            <div key={match.id} className="schedule-card">
-              <div className="schedule-info">
-                <h3>📅 {match.date} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>·</span> ⏰ {match.time}</h3>
-                <p><strong>📍 Lokacija:</strong> {match.location}</p>
-                <p><strong>👥 Igrači:</strong> {match.players?.length ? match.players.join(", ") : "Nema prijavljenih"}</p>
-              </div>
-
-              <div className="schedule-actions">
-                {isTeamOwner && (
-                  <>
-                    <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
-                      ✏️ Uredi
-                    </Link>
-                    <button onClick={() => deleteMatch(match.id)} className="btn btn-danger btn-sm">
-                      🗑️ Obriši
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="empty-state">📭 Nema dostupnih utakmica.</div>
-        )}
       </div>
 
-      {/* Upravljanje timom (igrači, sezone) — vidljivo samo vlasniku */}
-      {isTeamOwner && <AdminPanel user={user} />}
+      {/* Sekcija: upravljanje igračima, korekcija statistike, sezone */}
+      {isTeamOwner && (
+        <div className="manage-section" style={{ marginTop: 32 }}>
+          <AdminPanel user={user} />
+        </div>
+      )}
     </div>
   );
 };
