@@ -3,7 +3,6 @@ import {
   BrowserRouter as Router,
   Route,
   Switch,
-  Redirect,
   Link,
   useHistory,
 } from 'react-router-dom';
@@ -30,6 +29,7 @@ import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
 import Home from './components/Home';
 import MyDashboard from './components/MyDashboard';
+import NotFoundPage from './components/NotFoundPage';
 import { TeamProvider, useTeam } from './contexts/TeamContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner } from './hooks/useIsTeamOwner';
@@ -143,7 +143,7 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
           <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
         )}
 
-        <Redirect to="/" />
+        <Route component={() => <NotFoundPage loggedIn />} />
       </Switch>
     </div>
   </>
@@ -278,7 +278,14 @@ const AnonApp = ({ setUser }) => (
       )}
     />
 
-    <Route path="/" component={LandingPage} />
+    <Route path="/" exact component={LandingPage} />
+    <Route
+      render={() => (
+        <PublicShell>
+          <NotFoundPage />
+        </PublicShell>
+      )}
+    />
   </Switch>
 );
 
