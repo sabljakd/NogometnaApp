@@ -27,6 +27,15 @@ const TOOLS_MENU = [
   },
 ];
 
+const GAMES_MENU = [
+  {
+    to: '/penalty-shootout',
+    label: 'Penalty shootout',
+    icon: '11',
+    description: 'Simulator jedanaesteraca - pucaj i brani protiv kompjutera.',
+  },
+];
+
 const LandingPage = () => {
   useSeo({
     title: 'StatArena - Rekreativni nogomet, raspored i statistika',
@@ -49,6 +58,7 @@ const LandingPage = () => {
             <a href="#mogucnosti">Mogućnosti</a>
             <a href="#kako-radi">Kako radi</a>
             <NavDropdown label="Alati" items={TOOLS_MENU} />
+            <NavDropdown label="Igre" items={GAMES_MENU} />
             <Link to="/login" className="landing-nav-login">
               Prijava
             </Link>

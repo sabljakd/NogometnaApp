@@ -28,6 +28,15 @@ const TOOLS_MENU = [
   },
 ];
 
+const GAMES_MENU = [
+  {
+    to: '/penalty-shootout',
+    label: 'Penalty shootout',
+    icon: '11',
+    description: 'Simulator jedanaesteraca - pucaj i brani protiv kompjutera.',
+  },
+];
+
 const TEAM_COLORS = [
   { bg: 'rgba(16, 185, 129, 0.12)', border: '#10b981', label: 'Tim 1' },
   { bg: 'rgba(56, 189, 248, 0.12)', border: '#38bdf8', label: 'Tim 2' },
@@ -162,6 +171,7 @@ const GeneratorTimova = () => {
           <nav className="landing-nav-links">
             <Link to="/">Početna</Link>
             <NavDropdown label="Alati" items={TOOLS_MENU} />
+            <NavDropdown label="Igre" items={GAMES_MENU} />
             <Link to="/login" className="landing-nav-login">Prijava</Link>
             <Link to="/register" className="btn btn-primary landing-nav-cta">Registriraj se</Link>
           </nav>

@@ -23,6 +23,7 @@ import LandingPage from './components/LandingPage';
 import GeneratorTimova from './components/GeneratorTimova';
 import RasporedTurnira from './components/RasporedTurnira';
 import SemaforOnline from './components/SemaforOnline';
+import PenaltyShootout from './components/PenaltyShootout';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
@@ -386,6 +387,7 @@ const AppBody = () => {
         <Route path="/generator-timova" component={GeneratorTimova} />
         <Route path="/raspored-turnira" component={RasporedTurnira} />
         <Route path="/semafor-online" component={SemaforOnline} />
+        <Route path="/penalty-shootout" component={PenaltyShootout} />
         <Route>
           {user ? (
             <AuthedApp

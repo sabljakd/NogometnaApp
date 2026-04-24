@@ -29,6 +29,15 @@ const TOOLS_MENU = [
   },
 ];
 
+const GAMES_MENU = [
+  {
+    to: '/penalty-shootout',
+    label: 'Penalty shootout',
+    icon: '11',
+    description: 'Simulator jedanaesteraca - pucaj i brani protiv kompjutera.',
+  },
+];
+
 const TEAM_COLORS = [
   '#00f5a0',
   '#38bdf8',
@@ -290,6 +299,7 @@ const SemaforOnline = () => {
           <nav className="landing-nav-links">
             <Link to="/">Početna</Link>
             <NavDropdown label="Alati" items={TOOLS_MENU} />
+            <NavDropdown label="Igre" items={GAMES_MENU} />
             <Link to="/login" className="landing-nav-login">Prijava</Link>
             <Link to="/register" className="btn btn-primary landing-nav-cta">Registriraj se</Link>
           </nav>
