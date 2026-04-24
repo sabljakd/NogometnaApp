@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db, collection, getDocs } from '../firebase';
+import { db, collection, doc, getDoc, getDocs } from '../firebase';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
 
@@ -22,20 +22,39 @@ const Landing = () => {
     const fetchTeams = async () => {
       try {
         const snap = await getDocs(collection(db, 'slugs'));
-        const list = snap.docs
-          .map((d) => {
+        const list = await Promise.all(
+          snap.docs.map(async (d) => {
             const data = d.data();
+            const teamId = data.teamId || d.id;
+            let teamData = null;
+
+            try {
+              const teamSnap = await getDoc(doc(db, 'teams', teamId));
+              if (teamSnap.exists()) {
+                teamData = teamSnap.data();
+              }
+            } catch (teamError) {
+              console.warn(`Nije moguce dohvatiti teams/${teamId}; koristim slug podatke.`, teamError);
+            }
+
+            const visibility = teamData?.visibility || data.visibility || 'public';
+            const passwordEnabled = Boolean(teamData?.passwordEnabled || data.passwordEnabled);
+
             return {
-              id: data.teamId || d.id,
+              id: teamId,
               slug: d.id,
-              name: data.teamName || data.name || d.id,
-              visibility: data.visibility || 'public',
-              passwordEnabled: !!data.passwordEnabled,
+              name: teamData?.name || data.teamName || data.name || d.id,
+              description: teamData?.description || '',
+              visibility,
+              passwordEnabled,
             };
           })
-          .filter((team) => team.visibility === 'public' || team.visibility === 'private' || team.passwordEnabled);
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        setTeams(list);
+        );
+        const visibleTeams = list.filter((team) =>
+          team.visibility === 'public' || team.visibility === 'private' || team.passwordEnabled
+        );
+        visibleTeams.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        setTeams(visibleTeams);
       } catch (e) {
         console.error('Greška pri dohvaćanju timova:', e);
         setError(e.message);
