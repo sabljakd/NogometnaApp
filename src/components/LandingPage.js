@@ -56,7 +56,7 @@ const LandingPage = () => {
       <section className="landing-hero">
         <span className="hero-eyebrow">Besplatno · Hrvatski · Web + mobilno</span>
         <h1 className="landing-hero-title">
-          Organiziraj rekreativni nogomet kao <span className="accent">pro klub</span>
+          Podijeli ekipe, složi termin i prati rezultate na <span className="accent">jednom mjestu</span>
         </h1>
         <p className="landing-hero-subtitle">
           StatArena je besplatna web aplikacija za rekreativni nogomet. Zakaži
