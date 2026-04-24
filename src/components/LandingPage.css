@@ -157,9 +157,10 @@
 
 .landing-hero-actions {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 14px;
   justify-content: center;
-  flex-wrap: wrap;
   margin-bottom: 36px;
 }
 
@@ -167,6 +168,13 @@
   padding: 14px 28px !important;
   font-size: 16px !important;
   font-weight: 600 !important;
+}
+
+.btn.landing-hero-cta-main {
+  padding: 18px 44px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  min-width: 260px;
 }
 
 .landing-hero-trust {

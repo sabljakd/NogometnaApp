@@ -72,7 +72,7 @@ const LandingPage = () => {
           beskonačnih poruka u grupnom chatu.
         </p>
         <div className="landing-hero-actions">
-          <Link to="/directory" className="btn btn-primary btn-lg">
+          <Link to="/directory" className="btn btn-primary btn-lg landing-hero-cta-main">
             Pogledaj timove
           </Link>
           <Link to="/register" className="btn btn-secondary btn-lg">
@@ -93,10 +93,10 @@ const LandingPage = () => {
 
       <section id="mogucnosti" className="landing-section">
         <div className="section-header landing-section-header">
-          <h2>Sve što trebaš za organizaciju rekreativnog nogometa</h2>
+          <h2>Organiziraj nogometni termin bez Excela i grupnog chata</h2>
           <p className="landing-section-sub">
-            Prestani raditi Excele i WhatsApp ankete. StatArena pokriva cijeli
-            ciklus - od prijave na termin do kraja sezone.
+            Vodi termine, podijeli ekipe, upiši rezultate i prati statistiku igrača kroz sezonu. 
+            StatArena je napravljena za mali nogomet, futsal i rekreativne ekipe koje žele manje dogovaranja, a više igre.
           </p>
         </div>
 
