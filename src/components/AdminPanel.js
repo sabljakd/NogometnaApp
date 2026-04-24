@@ -15,10 +15,6 @@ const AdminPanel = ({ user }) => {
   const isTeamOwner = useIsTeamOwner(user);
   const [players, setPlayers] = useState([]);     // legacy: teams/{id}/players
   const [members, setMembers] = useState([]);     // new model: teams/{id}/members
-  const [selectedPlayer, setSelectedPlayer] = useState('');
-  const [goals, setGoals] = useState(0);
-  const [assists, setAssists] = useState(0);
-  const [matchesPlayed, setMatchesPlayed] = useState(0);
 
   // PlayerManager state
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -128,15 +124,6 @@ const AdminPanel = ({ user }) => {
       (a.name || '').localeCompare(b.name || '')
     );
   }, [members, ownerEmail, players, userDisplayName, userEmail]);
-
-  useEffect(() => {
-    if (!selectedPlayer) return;
-    const current = roster.find((entry) => `${entry.kind}:${entry.id}` === selectedPlayer);
-    if (!current) return;
-    setGoals(current.goals || 0);
-    setAssists(current.assists || 0);
-    setMatchesPlayed(current.matchesPlayed || 0);
-  }, [selectedPlayer, roster]);
 
   useEffect(() => {
     if (!isTeamOwner || !teamId || !teamData?.ownerEmail || !user?.uid) return;
@@ -411,24 +398,6 @@ const AdminPanel = ({ user }) => {
     }
   };
 
-  const updateStats = async () => {
-    if (!teamId) return;
-    if (!selectedPlayer) return;
-    // selectedPlayer is "member:xxx" ili "legacy:xxx"
-    const [kind, rawId] = selectedPlayer.split(':');
-    if (!kind || !rawId) return;
-
-    try {
-      const ref = kind === 'member'
-        ? doc(db, 'teams', teamId, 'members', rawId)
-        : doc(db, 'teams', teamId, 'players', rawId);
-      await updateDoc(ref, { goals, assists, matchesPlayed });
-      alert('Statistika igrača ažurirana!');
-    } catch (error) {
-      console.error('Greška pri ažuriranju statistike:', error);
-    }
-  };
-
   const resetAllStats = async () => {
     if (!teamId) return;
     if (!window.confirm("Jeste li sigurni da želite resetirati sve statistike igrača na nulu?")) return;
@@ -465,42 +434,8 @@ const AdminPanel = ({ user }) => {
         <span className="section-badge">{roster.length} igrača</span>
       </div>
       <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 20 }}>
-        Dodaj, preimenuj i obriši igrače tima. Statistika se automatski računa iz utakmica, a ispod su i alati za ručnu korekciju i upravljanje sezonom.
+        Dodaj, preimenuj i obriši igrače tima. Statistika se automatski računa iz utakmica, a ispod su alati za upravljanje sezonom.
       </p>
-
-      <div className="admin-section">
-        <h3>🛠 Ručna korekcija statistike igrača</h3>
-        <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
-          Ovo direktno prepisuje ukupne brojeve igrača — koristi samo za korekciju. Normalna
-          statistika dolazi iz utakmica (klik na "Uredi" kraj termina).
-        </p>
-        <div className="form-grid">
-          <div>
-            <label>🎯 Odaberi igrača:</label>
-            <select value={selectedPlayer} onChange={(e) => setSelectedPlayer(e.target.value)}>
-              <option value="">-- Odaberi igrača --</option>
-              {roster.map(entry => (
-                <option key={`${entry.kind}:${entry.id}`} value={`${entry.kind}:${entry.id}`}>
-                  {entry.name} - {entry.goals} golova
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label>⚽ Golovi:</label>
-            <input type="number" value={goals} onChange={(e) => setGoals(parseInt(e.target.value))} />
-          </div>
-          <div>
-            <label>🎯 Asistencije:</label>
-            <input type="number" value={assists} onChange={(e) => setAssists(parseInt(e.target.value))} />
-          </div>
-          <div>
-            <label>🏆 Odigrane utakmice:</label>
-            <input type="number" value={matchesPlayed} onChange={(e) => setMatchesPlayed(parseInt(e.target.value))} />
-          </div>
-          <button onClick={updateStats} className="update-stats-btn">Spremi promjene</button>
-        </div>
-      </div>
 
       <div className="admin-section">
         <h3>👥 Igrači tima</h3>
