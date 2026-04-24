@@ -308,7 +308,6 @@ const App = () => {
     <Router>
       <TeamProvider>
         <AppBody />
-        <Analytics />
       </TeamProvider>
     </Router>
   );
