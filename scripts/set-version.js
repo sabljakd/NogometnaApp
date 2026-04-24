@@ -1,18 +1,9 @@
-// =============================================================
-// set-version.js
-// -------------------------------------------------------------
-// Generira src/version.js prije svakog builda / starta.
-// Verzija dolazi iz package.json, commit iz git-a (ili Vercel env).
-// Pokrenuto automatski kroz "prestart" i "prebuild" u package.json.
-// =============================================================
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-
 const pkg = require(path.join(__dirname, '..', 'package.json'));
 
-// Commit: prvo probaj Vercel env, pa lokalni git, pa fallback "dev"
 let commit = 'dev';
 try {
   if (process.env.VERCEL_GIT_COMMIT_SHA) {
