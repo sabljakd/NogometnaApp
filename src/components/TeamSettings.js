@@ -374,7 +374,7 @@ const TeamSettings = () => {
                 onChange={() => setVisibility('private')}
               />
               <span className="visibility-title">🔒 Privatno</span>
-              <span className="visibility-desc">Tim se ne prikazuje u direktoriju i vidi ga samo owner.</span>
+              <span className="visibility-desc">Bez lozinke je skriven. Ako ukljucis lozinku, ostaje vidljiv kao zakljucan.</span>
             </label>
           </div>
         </div>

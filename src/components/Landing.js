@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db, collection, getDocs, query, where } from '../firebase';
+import { db, collection, getDocs } from '../firebase';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
 
@@ -21,9 +21,19 @@ const Landing = () => {
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const q = query(collection(db, 'teams'), where('visibility', '==', 'public'));
-        const snap = await getDocs(q);
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const snap = await getDocs(collection(db, 'slugs'));
+        const list = snap.docs
+          .map((d) => {
+            const data = d.data();
+            return {
+              id: data.teamId || d.id,
+              slug: d.id,
+              name: data.teamName || data.name || d.id,
+              visibility: data.visibility || 'public',
+              passwordEnabled: !!data.passwordEnabled,
+            };
+          })
+          .filter((team) => team.visibility === 'public' || team.passwordEnabled);
         list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setTeams(list);
       } catch (e) {
@@ -95,12 +105,14 @@ const Landing = () => {
 
                   <div className="team-card-meta">
                     <span className="team-card-slug">@{team.slug || team.id}</span>
-                    <span className={`team-card-badge badge-${team.visibility}`}>
-                      {team.visibility === 'public' ? 'Javno' : 'Privatno'}
-                    </span>
+                    {!team.passwordEnabled && (
+                      <span className={`team-card-badge badge-${team.visibility}`}>
+                        {team.visibility === 'public' ? 'Javno' : 'Privatno'}
+                      </span>
+                    )}
                     {team.passwordEnabled && (
                       <span className="team-card-badge badge-locked">
-                        <span role="img" aria-label="Zaključano">🔒</span> Zaključano
+                        <span role="img" aria-label="Pod lozinkom">🔒</span> Pod lozinkom
                       </span>
                     )}
                   </div>

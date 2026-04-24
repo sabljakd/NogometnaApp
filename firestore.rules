@@ -28,8 +28,12 @@ service cloud.firestore {
       return teamData(teamId).visibility == 'public';
     }
 
+    function teamHasPassword(teamId) {
+      return teamData(teamId).passwordEnabled == true;
+    }
+
     function canReadTeamChild(teamId) {
-      return teamIsPublic(teamId) || isTeamOwner(teamId) || isTeamMember(teamId);
+      return teamIsPublic(teamId) || teamHasPassword(teamId) || isTeamOwner(teamId) || isTeamMember(teamId);
     }
 
     function authEmail() {
@@ -76,6 +80,7 @@ service cloud.firestore {
       // Public team: svi mogu čitati
       // Private team: samo owner
       allow read: if resource.data.visibility == 'public'
+                     || resource.data.passwordEnabled == true
                      || (isSignedIn() &&
                          request.auth.uid == resource.data.ownerUid)
                      || isTeamMember(teamId);
