@@ -402,7 +402,7 @@ const MatchDetails = ({ user }) => {
           <div className="match-stats">
             {mvp && (
               <div className="match-mvp">
-                <span className="match-mvp-badge">⭐ Igrač utakmice</span>
+                <span className="match-mvp-badge"><span role="img" aria-label="zvijezda">⭐</span> Igrač utakmice</span>
                 <div className="match-mvp-name">{mvp.name}</div>
                 <div className="match-mvp-stats">
                   <span className="stat-pill stat-pill-goal">
