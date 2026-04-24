@@ -14,6 +14,12 @@ const TOOLS_MENU = [
     icon: '🎲',
     description: 'Nasumična podjela igrača u timove - bez registracije.',
   },
+  {
+    to: '/raspored-turnira',
+    label: 'Raspored turnira',
+    icon: '📅',
+    description: 'Generator rasporeda svi protiv svih i kup sustav.',
+  },
 ];
 
 const TEAM_COLORS = [
@@ -509,6 +515,7 @@ const GeneratorTimova = () => {
           <div className="landing-footer-links">
             <Link to="/">Početna</Link>
             <Link to="/generator-timova">Generator timova</Link>
+            <Link to="/raspored-turnira">Raspored turnira</Link>
             <Link to="/login">Prijava</Link>
             <Link to="/register">Registracija</Link>
           </div>

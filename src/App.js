@@ -23,6 +23,7 @@ import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import LandingPage from './components/LandingPage';
 import GeneratorTimova from './components/GeneratorTimova';
+import RasporedTurnira from './components/RasporedTurnira';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
@@ -280,6 +281,7 @@ const AppBody = () => {
       <Switch>
         {/* Javne rute dostupne svima (i logged-in i anon) - bez NavBara */}
         <Route path="/generator-timova" component={GeneratorTimova} />
+        <Route path="/raspored-turnira" component={RasporedTurnira} />
         <Route>
           {user ? (
             <AuthedApp
