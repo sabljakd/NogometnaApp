@@ -7,6 +7,9 @@ import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
+const looksLikeEmail = (value) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value || '').trim());
+
 const AdminPanel = ({ user }) => {
   const { teamId, teamData, loading: teamLoading } = useTeam();
   const isTeamOwner = useIsTeamOwner(user);
@@ -71,6 +74,12 @@ const AdminPanel = ({ user }) => {
     const normalizedUserDisplayName = userDisplayName.trim().toLowerCase();
     for (const p of players) {
       if (p.migratedToMemberId) continue;
+      if (
+        looksLikeEmail(p.name) ||
+        (normalizedOwnerEmail && normalizeEmail(p.email) === normalizedOwnerEmail)
+      ) {
+        continue;
+      }
       const key = (p.name || '').trim().toLowerCase();
       byName.set(key, {
         kind: 'legacy',
@@ -86,6 +95,7 @@ const AdminPanel = ({ user }) => {
       });
     }
     for (const m of members) {
+      if (m.role === 'owner') continue;
       const shouldUseOwnerDisplayName =
         normalizedUserDisplayName &&
         normalizeEmail(m.email) === normalizedUserEmail &&
@@ -135,7 +145,7 @@ const AdminPanel = ({ user }) => {
     if (!ownerMemberId) return;
     const existingOwnerMember = members.find((m) => m.id === ownerMemberId);
     const preferredDisplayName =
-      (user.displayName || '').trim() || normalizeEmail(teamData.ownerEmail);
+      (user.displayName || '').trim() || (teamData.name || '').trim();
 
     if (existingOwnerMember) {
       const shouldRenameOwner =

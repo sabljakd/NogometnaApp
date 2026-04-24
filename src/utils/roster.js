@@ -1,11 +1,15 @@
 export const normalizePlayerName = (name) =>
   (name || '').trim().toLowerCase();
 
+const looksLikeEmail = (value) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value || '').trim());
+
 export const buildRoster = (players = [], members = []) => {
   const byName = new Map();
 
   players.forEach((player) => {
     if (player?.migratedToMemberId) return;
+    if (looksLikeEmail(player?.name)) return;
     const key = normalizePlayerName(player?.name);
     if (!key) return;
 
@@ -27,6 +31,7 @@ export const buildRoster = (players = [], members = []) => {
 
   members.forEach((member) => {
     if (member?.removed) return;
+    if (member?.role === 'owner') return;
     const key = normalizePlayerName(member?.displayName || member?.email);
     if (!key) return;
 

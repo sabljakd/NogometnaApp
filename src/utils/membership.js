@@ -189,11 +189,7 @@ export const ensureOwnerMembership = async (
   const existing = await getDoc(ref);
 
   if (existing.exists()) {
-    const legacy = await ensureLegacyPlayerRecord(teamId, {
-      email,
-      displayName,
-    });
-    return { memberId, created: false, legacyPlayerId: legacy.legacyPlayerId };
+    return { memberId, created: false, legacyPlayerId: null };
   }
 
   await setDoc(ref, {
@@ -212,15 +208,10 @@ export const ensureOwnerMembership = async (
     removed: false,
   });
 
-  const legacy = await ensureLegacyPlayerRecord(teamId, {
-    email,
-    displayName,
-  });
-
   return {
     memberId,
     created: true,
-    legacyPlayerId: legacy.legacyPlayerId,
+    legacyPlayerId: null,
   };
 };
 

@@ -123,7 +123,7 @@ const CreateTeam = ({ user }) => {
       await ensureOwnerMembership(newTeamRef.id, {
         uid: user.uid,
         email: user.email,
-        displayName: user.displayName || user.email || name.trim(),
+        displayName: user.displayName || name.trim(),
         createdBy: user.uid,
       });
 

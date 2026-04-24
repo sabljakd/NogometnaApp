@@ -9,6 +9,9 @@ import "../App.css";
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
+const looksLikeEmail = (value) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value || "").trim());
+
 const Home = () => {
   const { teamId, teamData, slug, loading: teamLoading } = useTeam();
   const [matches, setMatches] = useState([]);
@@ -105,6 +108,7 @@ const Home = () => {
   const roster = useMemo(() => {
     const byName = new Map();
     players.forEach((player) => {
+      if (looksLikeEmail(player.name)) return;
       byName.set((player.name || "").trim().toLowerCase(), {
         id: player.id,
         name: player.name || "(bez imena)",
@@ -114,6 +118,7 @@ const Home = () => {
       });
     });
     members.forEach((member) => {
+      if (member.role === "owner") return;
       const key = (member.displayName || "").trim().toLowerCase();
       byName.set(key, {
         id: member.id,
