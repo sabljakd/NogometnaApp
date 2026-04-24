@@ -37,6 +37,8 @@ const slugify = (text) => {
     .slice(0, 30);
 };
 
+const PASSWORD_MIN_LENGTH = 4;
+
 const TeamSettings = () => {
   const { teamId, teamData, slug, loading } = useTeam();
   const history = useHistory();
@@ -167,8 +169,8 @@ const TeamSettings = () => {
     setError('');
     setSuccess('');
 
-    if (!teamPassword || teamPassword.length < 4) {
-      setError('Lozinka mora imati barem 4 znaka.');
+    if (!teamPassword || teamPassword.length < PASSWORD_MIN_LENGTH) {
+      setError(`Lozinka mora imati barem ${PASSWORD_MIN_LENGTH} znaka.`);
       return;
     }
 
@@ -418,8 +420,11 @@ const TeamSettings = () => {
                 value={teamPassword}
                 onChange={(e) => setTeamPassword(e.target.value)}
                 placeholder="Nova lozinka"
-                style={{ marginBottom: 10 }}
+                style={{ marginBottom: 6 }}
               />
+              <small style={{ color: 'var(--text-3)', fontSize: '0.8rem', display: 'block', marginBottom: 10 }}>
+                Lozinka mora imati barem {PASSWORD_MIN_LENGTH} znaka.
+              </small>
               <input
                 type="password"
                 className="input-field"

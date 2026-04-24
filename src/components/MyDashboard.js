@@ -190,9 +190,15 @@ const MyDashboard = ({ user }) => {
               <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
               <div className="team-card-meta">
                 <span className="team-card-slug">@{team.slug || team.id}</span>
-                <span className={`team-card-badge badge-${team.visibility}`}>
-                  {team.visibility === 'public' ? 'Javno' : 'Privatno'}
-                </span>
+                {(team.passwordEnabled || team.visibility === 'private') ? (
+                  <span className="team-card-badge badge-locked">
+                    <span role="img" aria-label="Pod lozinkom">🔒</span> Pod lozinkom
+                  </span>
+                ) : (
+                  <span className={`team-card-badge badge-${team.visibility}`}>
+                    {team.visibility === 'public' ? 'Javno' : 'Privatno'}
+                  </span>
+                )}
                 {team.myRole && (
                   <span
                     className="team-card-badge"
