@@ -69,9 +69,6 @@ const LandingPage = () => {
           <Link to="/register" className="btn btn-primary btn-lg">
             Kreni besplatno
           </Link>
-          <Link to="/generator-timova" className="btn btn-secondary btn-lg">
-            Brzi generator timova
-          </Link>
         </div>
         <div className="landing-hero-trust">
           <span><span role="img" aria-label="Nogomet">⚽</span> Rasporedi termine</span>
