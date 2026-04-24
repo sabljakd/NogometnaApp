@@ -70,7 +70,7 @@ const LandingPage = () => {
             Pogledaj timove
           </Link>
           <Link to="/register" className="btn btn-secondary btn-lg">
-            Kreni besplatno
+            Registriraj se i kreiraj tim
           </Link>
         </div>
         <p className="landing-hero-note">
@@ -305,7 +305,7 @@ const LandingPage = () => {
         </p>
         <div className="landing-cta-actions">
           <Link to="/register" className="btn btn-primary btn-lg">
-            Registriraj se besplatno
+            Registriraj se
           </Link>
           <Link to="/login" className="btn btn-secondary btn-lg">
             Već imam račun
