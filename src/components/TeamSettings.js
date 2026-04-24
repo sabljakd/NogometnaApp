@@ -99,6 +99,11 @@ const TeamSettings = () => {
       return;
     }
 
+    if (visibility === 'private' && !teamData.passwordEnabled) {
+      setError('Prvo spremi lozinku tima, pa onda prebaci vidljivost na privatno.');
+      return;
+    }
+
     setSaving(true);
     try {
       const teamFields = {

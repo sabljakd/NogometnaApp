@@ -82,7 +82,7 @@ export const TeamProvider = ({ children }) => {
 
         setTeamId(teamSnap.id);
         setTeamData(resolvedTeamData);
-        setLocked(Boolean(resolvedTeamData.passwordEnabled && !isUnlocked));
+        setLocked(Boolean((resolvedTeamData.passwordEnabled || resolvedTeamData.visibility === 'private') && !isUnlocked));
       } catch (e) {
         console.error('Greška pri dohvaćanju tima:', e);
         if (!cancelled) {

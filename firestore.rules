@@ -29,7 +29,8 @@ service cloud.firestore {
     }
 
     function teamHasPassword(teamId) {
-      return teamData(teamId).passwordEnabled == true;
+      return teamData(teamId).passwordEnabled == true
+             || teamData(teamId).visibility == 'private';
     }
 
     function canReadTeamChild(teamId) {
@@ -81,6 +82,7 @@ service cloud.firestore {
       // Private team: samo owner
       allow read: if resource.data.visibility == 'public'
                      || resource.data.passwordEnabled == true
+                     || resource.data.visibility == 'private'
                      || (isSignedIn() &&
                          request.auth.uid == resource.data.ownerUid)
                      || isTeamMember(teamId);

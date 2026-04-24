@@ -33,7 +33,7 @@ const Landing = () => {
               passwordEnabled: !!data.passwordEnabled,
             };
           })
-          .filter((team) => team.visibility === 'public' || team.passwordEnabled);
+          .filter((team) => team.visibility === 'public' || team.visibility === 'private' || team.passwordEnabled);
         list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         setTeams(list);
       } catch (e) {
@@ -105,12 +105,12 @@ const Landing = () => {
 
                   <div className="team-card-meta">
                     <span className="team-card-slug">@{team.slug || team.id}</span>
-                    {!team.passwordEnabled && (
+                    {!(team.passwordEnabled || team.visibility === 'private') && (
                       <span className={`team-card-badge badge-${team.visibility}`}>
                         {team.visibility === 'public' ? 'Javno' : 'Privatno'}
                       </span>
                     )}
-                    {team.passwordEnabled && (
+                    {(team.passwordEnabled || team.visibility === 'private') && (
                       <span className="team-card-badge badge-locked">
                         <span role="img" aria-label="Pod lozinkom">🔒</span> Pod lozinkom
                       </span>

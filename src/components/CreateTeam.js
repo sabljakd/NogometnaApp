@@ -68,6 +68,9 @@ const CreateTeam = ({ user }) => {
     if (slug.length < 2) return 'Slug mora imati bar 2 znaka.';
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(slug))
       return 'Slug smije sadržavati samo mala slova, brojke i crtice.';
+    if (visibility === 'private') {
+      return 'Za privatni tim prvo kreiraj javni tim, zatim u postavkama spremi lozinku i prebaci ga na privatno.';
+    }
     return null;
   };
 
