@@ -19,6 +19,12 @@ const TOOLS_MENU = [
     icon: '📅',
     description: 'Generator rasporeda svi protiv svih i kup sustav.',
   },
+  {
+    to: '/semafor-online',
+    label: 'Online semafor',
+    icon: '⏱️',
+    description: 'Digitalni semafor s timerom, rezultatom i kartonima.',
+  },
 ];
 
 const LandingPage = () => {
@@ -326,6 +332,7 @@ const LandingPage = () => {
             <a href="#faq">Česta pitanja</a>
             <Link to="/generator-timova">Generator timova</Link>
             <Link to="/raspored-turnira">Raspored turnira</Link>
+            <Link to="/semafor-online">Online semafor</Link>
             <Link to="/login">Prijava</Link>
             <Link to="/register">Registracija</Link>
           </div>
