@@ -674,7 +674,9 @@ const KojiSiTipIgraca = () => {
       } else {
         setPhase('result');
         setTimeout(() => {
-          resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (resultRef.current) {
+            resultRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         }, 80);
       }
     },
