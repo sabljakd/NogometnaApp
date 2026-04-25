@@ -36,6 +36,12 @@ const GAMES_MENU = [
     icon: '11',
     description: 'Simulator jedanaesteraca - pucaj i brani protiv kompjutera.',
   },
+  {
+    to: '/koji-si-igrac',
+    label: 'Koji si tip igrača?',
+    icon: '⚽',
+    description: 'Quiz - otkrij kojeg poznatog nogometaša najviše podsjećaš.',
+  },
 ];
 
 const TEAM_COLORS = [
