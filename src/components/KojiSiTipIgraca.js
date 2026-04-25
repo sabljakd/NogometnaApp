@@ -777,9 +777,9 @@ const KojiSiTipIgraca = () => {
               Pokreni quiz →
             </button>
             <ul className="tipigraca-intro-bullets">
-              <li>✅ Bez registracije</li>
-              <li>✅ Bez instalacije</li>
-              <li>✅ Slika za Instagram &amp; TikTok</li>
+              <li><span role="img" aria-label="Nogomet">✅</span> Bez registracije</li>
+              <li><span role="img" aria-label="Nogomet">✅</span> Bez instalacije</li>
+              <li><span role="img" aria-label="Nogomet">✅</span> Slika za Instagram &amp; TikTok</li>
             </ul>
           </section>
         )}
@@ -858,7 +858,7 @@ const KojiSiTipIgraca = () => {
                 <h3>Tvoje jake strane</h3>
                 <ul>
                   {result.best.strengths.map((s) => (
-                    <li key={s}>✅ {s}</li>
+                    <li key={s}><span role="img" aria-label="Nogomet">✅ </span> {s}</li>
                   ))}
                 </ul>
               </div>
@@ -866,7 +866,7 @@ const KojiSiTipIgraca = () => {
                 <h3>Pazi na ovo</h3>
                 <ul>
                   {result.best.weaknesses.map((w) => (
-                    <li key={w}>⚠️ {w}</li>
+                    <li key={w}><span role="img" aria-label="Nogomet">⚠️</span> {w}</li>
                   ))}
                 </ul>
               </div>
