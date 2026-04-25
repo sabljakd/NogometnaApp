@@ -1556,10 +1556,10 @@ export function calcAge(datumRodjenja, today = new Date()) {
 }
 
 export function pickDailyPlayer(date = new Date(), pool = PLAYERS) {
-  // Deterministički indeks iz datuma (UTC) - svi korisnici dobiju istog igrača na isti dan
-  const y = date.getUTCFullYear();
-  const m = date.getUTCMonth() + 1;
-  const d = date.getUTCDate();
+  // Deterministički indeks iz lokalnog datuma - puzzle se mijenja u lokalnu ponoć
+  const y = date.getFullYear();
+  const m = date.getMonth() + 1;
+  const d = date.getDate();
   const dayNum = y * 10000 + m * 100 + d;
   // Jednostavan stabilan hash
   let h = 2166136261;
@@ -1572,10 +1572,10 @@ export function pickDailyPlayer(date = new Date(), pool = PLAYERS) {
   return pool[idx];
 }
 
-export function puzzleNumber(date = new Date(), epoch = new Date(Date.UTC(2026, 3, 25))) {
+export function puzzleNumber(date = new Date(), epoch = new Date(2026, 3, 25)) {
   // Broj puzzleja od epoch dana
-  const ms = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
-    - Date.UTC(epoch.getUTCFullYear(), epoch.getUTCMonth(), epoch.getUTCDate());
+  const ms = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+    - new Date(epoch.getFullYear(), epoch.getMonth(), epoch.getDate()).getTime();
   return Math.floor(ms / 86400000) + 1;
 }
 
