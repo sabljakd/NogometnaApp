@@ -25,6 +25,7 @@ import RasporedTurnira from './components/RasporedTurnira';
 import SemaforOnline from './components/SemaforOnline';
 import PenaltyShootout from './components/PenaltyShootout';
 import KojiSiTipIgraca from './components/KojiSiTipIgraca';
+import Nogomandala from './components/Nogomandala';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
 import TeamScope from './components/TeamScope';
@@ -421,6 +422,7 @@ const AppBody = () => {
         <Route path="/semafor-online" component={SemaforOnline} />
         <Route path="/penalty-shootout" component={PenaltyShootout} />
         <Route path="/koji-si-igrac" component={KojiSiTipIgraca} />
+        <Route path="/nogomandala" component={Nogomandala} />
         <Route path="/pravila-privatnosti" component={PrivacyPolicy} />
         <Route path="/uvjeti-koristenja" component={TermsOfUse} />
         <Route path="/brisanje-racuna" component={AccountDeletion} />

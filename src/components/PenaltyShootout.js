@@ -42,6 +42,12 @@ const GAMES_MENU = [
     icon: '⚽',
     description: 'Quiz - otkrij kojeg poznatog nogometaša najviše podsjećaš.',
   },
+  {
+    to: '/nogomandala',
+    label: 'Nogomandala',
+    icon: '🎯',
+    description: 'Pogodi tajnog nogometaša u 8 pokušaja - novi puzzle svaki dan.',
+  },
 ];
 
 const REGULATION_ROUNDS = 5;
