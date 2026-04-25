@@ -23,6 +23,8 @@ export const useSeo = ({
   twitterTitle,
   twitterDescription,
   twitterImage = DEFAULT_OG_IMAGE,
+  twitterCard = 'summary_large_image',
+  structuredData,
 }) => {
   useEffect(() => {
     if (title) {
@@ -70,6 +72,7 @@ export const useSeo = ({
     });
 
     const twitterPairs = [
+      ['twitter:card', twitterCard],
       ['twitter:title', twitterTitle || ogTitle || title],
       ['twitter:description', twitterDescription || ogDescription || description],
       ['twitter:image', twitterImage || ogImage],
@@ -83,6 +86,20 @@ export const useSeo = ({
         return meta;
       }).setAttribute('content', value);
     });
+
+    const structuredDataId = 'page-structured-data';
+    const existingStructuredData = document.getElementById(structuredDataId);
+    if (structuredData) {
+      const script = existingStructuredData || document.createElement('script');
+      script.id = structuredDataId;
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify(structuredData);
+      if (!existingStructuredData) {
+        document.head.appendChild(script);
+      }
+    } else if (existingStructuredData) {
+      existingStructuredData.remove();
+    }
   }, [
     canonical,
     description,
@@ -93,8 +110,10 @@ export const useSeo = ({
     robots,
     title,
     twitterDescription,
+    twitterCard,
     twitterImage,
     twitterTitle,
+    structuredData,
   ]);
 };
 

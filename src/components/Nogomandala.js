@@ -80,6 +80,28 @@ const DIFFICULTIES = {
 };
 
 const ATTRS = ['klub', 'liga', 'pozicija', 'nacionalnost', 'dob', 'brojDresa', 'visinaCm'];
+const NOGOMANDALA_URL = 'https://statarena.app/nogomandala';
+const NOGOMANDALA_DESCRIPTION =
+  'Igraj Nogomandalu, dnevnu nogometnu igru pogađanja. Pogodi HNL ili svjetskog nogometaša kroz klub, ligu, poziciju, dob, broj dresa i visinu.';
+const NOGOMANDALA_STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Nogomandala',
+  url: NOGOMANDALA_URL,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  description: NOGOMANDALA_DESCRIPTION,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'EUR',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'StatArena',
+    url: 'https://statarena.app/',
+  },
+};
 
 function todayKey(date = new Date()) {
   const y = date.getFullYear();
@@ -139,12 +161,16 @@ function buildShareString(history, target, num, won, options = {}) {
 
 const Nogomandala = () => {
   useSeo({
-    title: 'Nogomandala - pogodi nogometaša | StatArena',
-    description:
-      'Nogomandala je dnevna nogometna zagonetka. Pogodi tajnog igrača u 8 pokušaja. Novi puzzle svaki dan, besplatno bez registracije.',
-    canonical: 'https://statarena.app/nogomandala',
+    title: 'Nogomandala - HNL nogometni Wordle | Pogodi nogometaša',
+    description: NOGOMANDALA_DESCRIPTION,
+    canonical: NOGOMANDALA_URL,
     robots: 'index, follow',
-    ogUrl: 'https://statarena.app/nogomandala',
+    ogTitle: 'Nogomandala - dnevna igra pogađanja nogometaša',
+    ogDescription: NOGOMANDALA_DESCRIPTION,
+    ogUrl: NOGOMANDALA_URL,
+    twitterTitle: 'Nogomandala - HNL nogometni Wordle',
+    twitterDescription: NOGOMANDALA_DESCRIPTION,
+    structuredData: NOGOMANDALA_STRUCTURED_DATA,
   });
 
   const today = useMemo(() => new Date(), []);
@@ -538,6 +564,22 @@ const Nogomandala = () => {
             <li>Strelica gore (▲) znači da tajni igrač ima <em>veću</em> vrijednost.</li>
             <li>Broj pokušaja ovisi o težini. Sutra u ponoć novi puzzle.</li>
           </ol>
+        </section>
+
+        <section className="nogomandala-seo-copy" aria-labelledby="nogomandala-about-title">
+          <h2 id="nogomandala-about-title">Nogometni Wordle za HNL i svjetske igrače</h2>
+          <p>
+            Nogomandala je dnevna nogometna igra pogađanja u kojoj tražiš tajnog
+            nogometaša pomoću tragova iz stvarnog nogometa. Svaki pokušaj uspoređuje
+            klub, ligu, poziciju, nacionalnost, dob, broj dresa i visinu, pa se igra
+            ponaša kao nogometni Wordle za navijače koji vole HNL, reprezentaciju i
+            najveće svjetske klubove.
+          </p>
+          <p>
+            Možeš igrati HNL mod s igračima iz hrvatske lige ili širi mod sa svim
+            igračima u bazi. Novi puzzle dolazi svaki dan u lokalnu ponoć, a težinu
+            možeš prilagoditi ovisno o tome želiš li lagani, normalni ili teži izazov.
+          </p>
         </section>
       </main>
     </div>

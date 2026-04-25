@@ -396,6 +396,23 @@
 .legend-near { background: linear-gradient(135deg, #d97706, #f59e0b); }
 .legend-no { background: linear-gradient(135deg, #475569, #334155); }
 
+.nogomandala-seo-copy {
+  max-width: 860px;
+  margin: 0 auto;
+  color: rgba(230, 244, 234, 0.74);
+  line-height: 1.7;
+}
+
+.nogomandala-seo-copy h2 {
+  margin: 0 0 10px;
+  color: #facc15;
+  font-size: 1.18rem;
+}
+
+.nogomandala-seo-copy p {
+  margin: 0 0 12px;
+}
+
 /* Mobile */
 @media (max-width: 720px) {
   .nogomandala-shell {
