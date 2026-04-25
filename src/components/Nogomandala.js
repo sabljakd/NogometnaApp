@@ -54,12 +54,30 @@ const GAMES_MENU = [
     to: '/nogomandala',
     label: 'Nogomandala',
     icon: '🎯',
-    description: 'Pogodi tajnog nogometaša u 8 pokušaja - novi puzzle svaki dan.',
+    description: 'Pogodi tajnog nogometaša - novi puzzle svaki dan.',
   },
 ];
 
-const MAX_GUESSES = 8;
-const STORAGE_KEY = 'nogomandala-state-v1';
+const STORAGE_KEY = 'nogomandala-state-v2';
+
+const GAME_MODES = {
+  all: {
+    label: 'Svi igrači',
+    description: 'Miks HNL-a, reprezentacije i globalnih zvijezda.',
+    pool: (players) => players,
+  },
+  hnl: {
+    label: 'Samo HNL',
+    description: 'Dnevni puzzle bira samo igrače iz HNL klubova.',
+    pool: (players) => players.filter((p) => p.liga === 'HNL'),
+  },
+};
+
+const DIFFICULTIES = {
+  easy: { label: 'Lagano', maxGuesses: 10, hintAfter: 2 },
+  normal: { label: 'Normalno', maxGuesses: 8, hintAfter: 3 },
+  hard: { label: 'Teško', maxGuesses: 6, hintAfter: 4 },
+};
 
 const ATTRS = ['klub', 'liga', 'pozicija', 'nacionalnost', 'dob', 'brojDresa', 'visinaCm'];
 
@@ -100,8 +118,15 @@ function matchEmoji(match, dir) {
   return '⬜';
 }
 
-function buildShareString(history, target, num, won) {
-  const head = `Nogomandala #${num} – ${won ? `${history.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`} ⚽`;
+function buildShareString(history, target, num, won, options = {}) {
+  const {
+    maxGuesses = 8,
+    modeLabel = 'Svi igrači',
+    difficultyLabel = 'Normalno',
+    hintUsed = false,
+  } = options;
+  const hintMark = hintUsed ? ' · hint' : '';
+  const head = `Nogomandala #${num} · ${modeLabel} · ${difficultyLabel}${hintMark} – ${won ? `${history.length}/${maxGuesses}` : `X/${maxGuesses}`} ⚽`;
   const rows = history.map((h) => {
     const c = h.cmp;
     return ATTRS.map((attr) => {
@@ -124,8 +149,16 @@ const Nogomandala = () => {
 
   const today = useMemo(() => new Date(), []);
   const dayKey = useMemo(() => todayKey(today), [today]);
-  const target = useMemo(() => pickDailyPlayer(today), [today]);
+  const [mode, setMode] = useState('hnl');
+  const [difficulty, setDifficulty] = useState('normal');
+  const [hintUsed, setHintUsed] = useState(false);
+  const modeConfig = GAME_MODES[mode] || GAME_MODES.all;
+  const difficultyConfig = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+  const playerPool = useMemo(() => modeConfig.pool(PLAYERS), [modeConfig]);
+  const target = useMemo(() => pickDailyPlayer(today, playerPool), [today, playerPool]);
   const num = useMemo(() => puzzleNumber(today), [today]);
+  const gameKey = `${dayKey}:${mode}:${difficulty}`;
+  const maxGuesses = difficultyConfig.maxGuesses;
 
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState([]);
@@ -136,29 +169,43 @@ const Nogomandala = () => {
   const [copied, setCopied] = useState(false);
   const inputRef = useRef(null);
 
-  // Učitaj iz localStorage za današnji dan
+  const hint = useMemo(() => {
+    if (!target) return '';
+    const hints = [
+      `Liga: ${target.liga}`,
+      `Pozicija: ${target.subPozicija}`,
+      `Kontinent reprezentacije: ${target.kontinent}`,
+      `Visina je ${target.visinaCm >= 185 ? '185 cm ili više' : 'ispod 185 cm'}`,
+      `Broj dresa je ${target.brojDresa >= 20 ? '20 ili veći' : 'ispod 20'}`,
+    ];
+    return hints[num % hints.length];
+  }, [num, target]);
+
+  // Učitaj iz localStorage za današnji dan i odabrane postavke
   useEffect(() => {
     const saved = loadState();
-    if (saved && saved.dayKey === dayKey) {
+    if (saved && saved.gameKey === gameKey) {
       setHistory(saved.history || []);
       setStatus(saved.status || 'playing');
+      setHintUsed(Boolean(saved.hintUsed));
     } else {
       setHistory([]);
       setStatus('playing');
+      setHintUsed(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dayKey]);
+  }, [gameKey]);
 
   // Spremi u localStorage
   useEffect(() => {
-    saveState({ dayKey, history, status });
-  }, [dayKey, history, status]);
+    saveState({ gameKey, history, status, hintUsed });
+  }, [gameKey, history, status, hintUsed]);
 
   const suggestions = useMemo(() => {
     if (!query || query.length < 1) return [];
     const guessed = new Set(history.map((h) => h.player.id));
-    return searchPlayers(query, 8).filter((p) => !guessed.has(p.id));
-  }, [query, history]);
+    return searchPlayers(query, 8, playerPool).filter((p) => !guessed.has(p.id));
+  }, [query, history, playerPool]);
 
   const submitGuess = useCallback(
     (player) => {
@@ -181,11 +228,11 @@ const Nogomandala = () => {
 
       if (isWinningGuess(player, target)) {
         setStatus('won');
-      } else if (newHistory.length >= MAX_GUESSES) {
+      } else if (newHistory.length >= maxGuesses) {
         setStatus('lost');
       }
     },
-    [history, status, target, today],
+    [history, maxGuesses, status, target, today],
   );
 
   const handleKeyDown = (e) => {
@@ -212,7 +259,7 @@ const Nogomandala = () => {
       } else if (suggestions[0]) {
         submitGuess(suggestions[0]);
       } else if (query.trim()) {
-        const p = findPlayerByName(query.trim());
+        const p = findPlayerByName(query.trim(), playerPool);
         if (p) submitGuess(p);
         else setError('Nije pronađen igrač. Pokušaj drugačije ime.');
       }
@@ -220,7 +267,12 @@ const Nogomandala = () => {
   };
 
   const handleShare = async () => {
-    const text = buildShareString(history, target, num, status === 'won');
+    const text = buildShareString(history, target, num, status === 'won', {
+      maxGuesses,
+      modeLabel: modeConfig.label,
+      difficultyLabel: difficultyConfig.label,
+      hintUsed,
+    });
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -239,7 +291,9 @@ const Nogomandala = () => {
     }
   };
 
-  const remaining = MAX_GUESSES - history.length;
+  const remaining = maxGuesses - history.length;
+  const canShowHint = history.length >= difficultyConfig.hintAfter;
+  const lockSettings = history.length > 0 && status === 'playing';
 
   return (
     <div className="landing nogomandala-page">
@@ -265,7 +319,7 @@ const Nogomandala = () => {
         <div className="nogomandala-header">
           <h1>Nogomandala</h1>
           <p>
-            Pogodi tajnog nogometaša u <strong>8 pokušaja</strong>. Svaki dan
+            Pogodi tajnog nogometaša u <strong>{maxGuesses} pokušaja</strong>. Svaki dan
             novi igrač. Boje ti govore koliko si blizu: zelena = točno, žuta =
             blizu, siva = krivo. Strelice za skalarne vrijednosti pokazuju je li
             tajni igrač viši, stariji ili ima veći broj.
@@ -275,11 +329,42 @@ const Nogomandala = () => {
             <span>·</span>
             <span>{dayKey}</span>
             <span>·</span>
-            <span>{PLAYERS.length} igrača u bazi</span>
+            <span>{playerPool.length}/{PLAYERS.length} igrača u modu</span>
           </div>
         </div>
 
         <div className="nogomandala-board">
+          <div className="nogomandala-settings">
+            <div className="nogomandala-setting-group" aria-label="Mod igre">
+              {Object.entries(GAME_MODES).map(([key, config]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`nogomandala-chip ${mode === key ? 'is-active' : ''}`}
+                  onClick={() => setMode(key)}
+                  disabled={lockSettings}
+                  title={config.description}
+                >
+                  {config.label}
+                </button>
+              ))}
+            </div>
+            <div className="nogomandala-setting-group" aria-label="Težina">
+              {Object.entries(DIFFICULTIES).map(([key, config]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`nogomandala-chip ${difficulty === key ? 'is-active' : ''}`}
+                  onClick={() => setDifficulty(key)}
+                  disabled={lockSettings}
+                  title={`${config.maxGuesses} pokušaja, hint nakon ${config.hintAfter}.`}
+                >
+                  {config.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {status === 'playing' && (
             <div className="nogomandala-input-wrap">
               <div className="nogomandala-input-row">
@@ -310,7 +395,7 @@ const Nogomandala = () => {
                   onClick={() => {
                     if (suggestions[0]) submitGuess(suggestions[0]);
                     else if (query.trim()) {
-                      const p = findPlayerByName(query.trim());
+                      const p = findPlayerByName(query.trim(), playerPool);
                       if (p) submitGuess(p);
                       else setError('Nije pronađen igrač. Pokušaj drugačije ime.');
                     }
@@ -346,6 +431,22 @@ const Nogomandala = () => {
               <div className="nogomandala-remaining">
                 Preostalo pokušaja: <strong>{remaining}</strong>
               </div>
+              <div className="nogomandala-hint">
+                {hintUsed ? (
+                  <span>{hint}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="nogomandala-hint-button"
+                    onClick={() => setHintUsed(true)}
+                    disabled={!canShowHint}
+                  >
+                    {canShowHint
+                      ? 'Otvori hint'
+                      : `Hint nakon ${difficultyConfig.hintAfter}. pokušaja`}
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -355,7 +456,7 @@ const Nogomandala = () => {
                 <>
                   <h2>🏆 Bravo!</h2>
                   <p>
-                    Pogodio si <strong>{target.ime}</strong> u {history.length}/{MAX_GUESSES} pokušaja.
+                    Pogodio si <strong>{target.ime}</strong> u {history.length}/{maxGuesses} pokušaja.
                   </p>
                 </>
               ) : (
@@ -435,7 +536,7 @@ const Nogomandala = () => {
               <span className="legend-dot legend-no" /> <strong>Sivo</strong> = krivo.
             </li>
             <li>Strelica gore (▲) znači da tajni igrač ima <em>veću</em> vrijednost.</li>
-            <li>Imaš 8 pokušaja. Sutra u ponoć novi puzzle.</li>
+            <li>Broj pokušaja ovisi o težini. Sutra u ponoć novi puzzle.</li>
           </ol>
         </section>
       </main>

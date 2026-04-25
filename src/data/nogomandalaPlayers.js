@@ -1652,11 +1652,11 @@ function normalize(s) {
     .trim();
 }
 
-export function searchPlayers(query, limit = 8) {
+export function searchPlayers(query, limit = 8, pool = PLAYERS) {
   const q = normalize(query);
   if (q.length < 1) return [];
   const results = [];
-  for (const p of PLAYERS) {
+  for (const p of pool) {
     const candidates = [p.ime, ...(p.aliasi || [])].map(normalize);
     let score = 0;
     for (const c of candidates) {
@@ -1671,9 +1671,9 @@ export function searchPlayers(query, limit = 8) {
   return results.slice(0, limit).map((r) => r.player);
 }
 
-export function findPlayerByName(name) {
+export function findPlayerByName(name, pool = PLAYERS) {
   const q = normalize(name);
-  for (const p of PLAYERS) {
+  for (const p of pool) {
     const candidates = [p.ime, ...(p.aliasi || [])].map(normalize);
     if (candidates.includes(q)) return p;
   }
