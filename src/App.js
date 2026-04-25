@@ -32,6 +32,11 @@ import OwnerOnly from './components/OwnerOnly';
 import Home from './components/Home';
 import MyDashboard from './components/MyDashboard';
 import NotFoundPage from './components/NotFoundPage';
+import {
+  AccountDeletion,
+  PrivacyPolicy,
+  TermsOfUse,
+} from './components/LegalPage';
 import { TeamProvider, useTeam } from './contexts/TeamContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner } from './hooks/useIsTeamOwner';
@@ -57,6 +62,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
         {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>Profil</Link>}
         {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>}
         <Link to="/directory" onClick={closeMenu}>Timovi</Link>
+        <Link to="/pravila-privatnosti" onClick={closeMenu}>Privatnost</Link>
         {hasScopedTeam && isTeamOwner && (
           <Link to={tp('/settings')} onClick={closeMenu}>Postavke</Link>
         )}
@@ -160,6 +166,7 @@ const PublicNav = () => (
       </Link>
       <nav className="public-nav-links">
         <Link to="/directory">Timovi</Link>
+        <Link to="/pravila-privatnosti">Privatnost</Link>
         <Link to="/login" className="public-nav-login">Prijava</Link>
         <Link to="/register" className="btn btn-primary public-nav-cta">
           Registracija
@@ -178,6 +185,30 @@ const PublicShell = ({ children }) => (
 
 const AnonApp = ({ setUser }) => (
   <Switch>
+    <Route
+      path="/pravila-privatnosti"
+      render={() => (
+        <PublicShell>
+          <PrivacyPolicy />
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/uvjeti-koristenja"
+      render={() => (
+        <PublicShell>
+          <TermsOfUse />
+        </PublicShell>
+      )}
+    />
+    <Route
+      path="/brisanje-racuna"
+      render={() => (
+        <PublicShell>
+          <AccountDeletion />
+        </PublicShell>
+      )}
+    />
     <Route
       path="/login"
       render={() => (
@@ -390,6 +421,9 @@ const AppBody = () => {
         <Route path="/semafor-online" component={SemaforOnline} />
         <Route path="/penalty-shootout" component={PenaltyShootout} />
         <Route path="/koji-si-igrac" component={KojiSiTipIgraca} />
+        <Route path="/pravila-privatnosti" component={PrivacyPolicy} />
+        <Route path="/uvjeti-koristenja" component={TermsOfUse} />
+        <Route path="/brisanje-racuna" component={AccountDeletion} />
         <Route>
           {user ? (
             <AuthedApp

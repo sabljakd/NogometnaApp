@@ -351,6 +351,9 @@ const LandingPage = () => {
             <Link to="/semafor-online">Online semafor</Link>
             <Link to="/login">Prijava</Link>
             <Link to="/register">Registracija</Link>
+            <Link to="/pravila-privatnosti">Pravila privatnosti</Link>
+            <Link to="/uvjeti-koristenja">Uvjeti koristenja</Link>
+            <Link to="/brisanje-racuna">Brisanje racuna</Link>
           </div>
           <div className="landing-footer-links">
             <a

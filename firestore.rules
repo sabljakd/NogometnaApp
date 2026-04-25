@@ -74,6 +74,41 @@ service cloud.firestore {
       return request.resource.data.ownerUid == resource.data.ownerUid;
     }
 
+    function isOwnUserDoc(userKey) {
+      return isSignedIn()
+             && (userKey == request.auth.uid
+                 || (request.auth.token.email is string
+                     && userKey == request.auth.token.email));
+    }
+
+    function validUserProfileCreate() {
+      return request.resource.data.keys().hasOnly([
+               'uid',
+               'email',
+               'displayName',
+               'createdAt',
+               'updatedAt'
+             ])
+             && request.resource.data.uid == request.auth.uid
+             && request.resource.data.email is string
+             && request.auth.token.email is string
+             && request.resource.data.email == request.auth.token.email;
+    }
+
+    function validUserProfileUpdate() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+               'uid',
+               'email',
+               'displayName',
+               'createdAt',
+               'updatedAt'
+             ])
+             && request.resource.data.uid == request.auth.uid
+             && request.resource.data.email is string
+             && request.auth.token.email is string
+             && request.resource.data.email == request.auth.token.email;
+    }
+
     // ----- /teams/{teamId} -----
 
     match /teams/{teamId} {
@@ -158,10 +193,10 @@ service cloud.firestore {
     // ----- /users/{userKey} -----
 
     match /users/{userKey} {
-      allow read:  if isSignedIn();
-      allow write: if isSignedIn()
-                      && (userKey == request.auth.uid
-                          || userKey == request.auth.token.email);
+      allow read: if isOwnUserDoc(userKey);
+      allow create: if isOwnUserDoc(userKey) && validUserProfileCreate();
+      allow update: if isOwnUserDoc(userKey) && validUserProfileUpdate();
+      allow delete: if isOwnUserDoc(userKey);
     }
 
     // ----- Legacy top-level (locked down) -----
