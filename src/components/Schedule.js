@@ -187,7 +187,7 @@ const Schedule = ({ user }) => {
                   {isTeamOwner && (
                     <>
                       <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
-                        ✏️ Uredi
+                        ✏️ Uredi statistiku nakon odigrane utakmice
                       </Link>
                       <button onClick={() => deleteMatch(match.id)} className="btn btn-danger btn-sm">
                         🗑️ Obriši
