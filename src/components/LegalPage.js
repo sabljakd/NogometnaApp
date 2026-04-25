@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
 
-const CONTACT_EMAIL = 'privacy@statarena.app';
+const CONTACT_EMAIL = 'statarena@proton.me';
 
 const LegalShell = ({ title, description, children }) => {
   useSeo({
