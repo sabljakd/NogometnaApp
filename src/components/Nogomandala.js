@@ -14,7 +14,6 @@ import {
   searchPlayers,
   findPlayerByName,
   isWinningGuess,
-  calcAge,
 } from '../data/nogomandalaPlayers';
 
 const TOOLS_MENU = [
@@ -61,16 +60,6 @@ const GAMES_MENU = [
 
 const MAX_GUESSES = 8;
 const STORAGE_KEY = 'nogomandala-state-v1';
-
-const LABELS = {
-  klub: 'Klub',
-  liga: 'Liga',
-  pozicija: 'Pozicija',
-  nacionalnost: 'Nacionalnost',
-  dob: 'Dob',
-  brojDresa: 'Broj',
-  visinaCm: 'Visina',
-};
 
 const ATTRS = ['klub', 'liga', 'pozicija', 'nacionalnost', 'dob', 'brojDresa', 'visinaCm'];
 
