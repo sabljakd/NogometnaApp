@@ -17,7 +17,10 @@ const Home = () => {
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
   const [members, setMembers] = useState([]);
-  const [playersSeason1, setPlayersSeason1] = useState([]);
+  const [archivedSeasons, setArchivedSeasons] = useState([]); // [{ id, number }]
+  const [selectedSeasonId, setSelectedSeasonId] = useState(null);
+  const [archivePlayers, setArchivePlayers] = useState([]);
+  const [archiveLoading, setArchiveLoading] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [randomGif, setRandomGif] = useState("");
   const [showArchive, setShowArchive] = useState(false);
@@ -89,21 +92,60 @@ const Home = () => {
       }
     };
 
-    const fetchSeason1Players = async () => {
+    const fetchArchivedSeasons = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "teams", teamId, "seasons", "1", "players"));
-        const playerList = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        setPlayersSeason1(playerList);
+        const seasonsSnap = await getDocs(collection(db, "teams", teamId, "seasons"));
+        const list = seasonsSnap.docs
+          .map((d) => {
+            const fromField = Number(d.data()?.number);
+            const fromId = parseInt(d.id, 10);
+            const number = Number.isFinite(fromField) ? fromField : (Number.isFinite(fromId) ? fromId : null);
+            return { id: d.id, number };
+          })
+          .filter((s) => s.number !== null)
+          .sort((a, b) => a.number - b.number);
+        setArchivedSeasons(list);
+        // Defaultno odaberi posljednju arhiviranu sezonu.
+        if (list.length > 0) {
+          setSelectedSeasonId((prev) => prev ?? list[list.length - 1].id);
+        }
       } catch (error) {
-        console.error("Greška pri dohvaćanju arhive igrača:", error);
+        console.error("Greška pri dohvaćanju arhive sezona:", error);
       }
     };
 
     fetchMatches();
     fetchPlayers();
     fetchMembers();
-    fetchSeason1Players();
+    fetchArchivedSeasons();
   }, [teamId]);
+
+  // Učitaj igrače odabrane arhivirane sezone kad se promijeni odabir.
+  useEffect(() => {
+    if (!teamId || !selectedSeasonId) {
+      setArchivePlayers([]);
+      return;
+    }
+    let cancelled = false;
+    setArchiveLoading(true);
+    (async () => {
+      try {
+        const snap = await getDocs(
+          collection(db, "teams", teamId, "seasons", selectedSeasonId, "players")
+        );
+        if (cancelled) return;
+        setArchivePlayers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      } catch (error) {
+        console.error("Greška pri dohvaćanju igrača iz arhive:", error);
+        if (!cancelled) setArchivePlayers([]);
+      } finally {
+        if (!cancelled) setArchiveLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [teamId, selectedSeasonId]);
 
   const roster = useMemo(() => {
     const byName = new Map();
@@ -322,17 +364,45 @@ const Home = () => {
             onClick={() => setShowArchive((prev) => !prev)}
             aria-expanded={showArchive}
             aria-controls="archive-content"
+            disabled={archivedSeasons.length === 0}
             style={{ opacity: 0.75, fontSize: "0.9em" }}
           >
-            {showArchive ? "Sakrij arhivu sezone 1" : "Prikaži arhivu sezone 1"}
+            {archivedSeasons.length === 0
+              ? "Nema arhiviranih sezona"
+              : showArchive
+                ? "Sakrij arhivu sezona"
+                : `Prikaži arhivu sezona (${archivedSeasons.length})`}
           </button>
         </div>
 
-        {showArchive && (
+        {showArchive && archivedSeasons.length > 0 && (
           <div id="archive-content">
-            <div className="section-header">
-              <h2>Arhiva · Sezona 1</h2>
-              <span className="section-badge">{playersSeason1.length} igrača</span>
+            <div
+              className="section-header"
+              style={{ flexWrap: "wrap", gap: 12, alignItems: "center" }}
+            >
+              <h2 style={{ margin: 0 }}>
+                Arhiva · Sezona{" "}
+                {archivedSeasons.find((s) => s.id === selectedSeasonId)?.number ?? "—"}
+              </h2>
+              <span className="section-badge">{archivePlayers.length} igrača</span>
+              {archivedSeasons.length > 1 && (
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
+                  <span style={{ color: "var(--text-3)", fontSize: "0.85rem" }}>Sezona:</span>
+                  <select
+                    className="input-field"
+                    value={selectedSeasonId || ""}
+                    onChange={(e) => setSelectedSeasonId(e.target.value)}
+                    style={{ minWidth: 110 }}
+                  >
+                    {archivedSeasons.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        Sezona {s.number}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
             <div className="scroll-container">
               <table className="leaderboard-table">
@@ -355,8 +425,12 @@ const Home = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {playersSeason1.length > 0 ? (
-                    playersSeason1
+                  {archiveLoading ? (
+                    <tr>
+                      <td colSpan="14">Učitavanje arhive…</td>
+                    </tr>
+                  ) : archivePlayers.length > 0 ? (
+                    archivePlayers
                       .slice()
                       .sort((a, b) => (b.points || 0) - (a.points || 0))
                       .map((player, index) => (

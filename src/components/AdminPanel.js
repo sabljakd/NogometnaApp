@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, onSnapshot } from '../firebase';
+import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
@@ -349,20 +349,83 @@ const AdminPanel = ({ user }) => {
   const handleArchiveSeason = async () => {
     if (!teamId) return;
     try {
+      // Odredi sljedeći redni broj sezone tako da nikad ne prepišemo postojeću
+      // arhivu. Uzima se najveći postojeći numerički ID iz `seasons` + 1.
+      // Backward-kompatibilno: ako tim već ima `seasons/1`, nova arhiva ide na 2.
+      const seasonsSnap = await getDocs(collection(db, "teams", teamId, "seasons"));
+      let maxExisting = 0;
+      seasonsSnap.docs.forEach((sd) => {
+        const n = parseInt(sd.id, 10);
+        if (Number.isFinite(n) && n > maxExisting) maxExisting = n;
+      });
+      const nextSeason = maxExisting + 1;
+      const seasonId = String(nextSeason);
+
+      const confirmMsg =
+        `Arhivirati trenutnu sezonu kao "Sezona ${nextSeason}"?\n\n` +
+        `Svi trenutni igrači i utakmice bit će kopirani u arhivu (seasons/${nextSeason}). ` +
+        `Trenutna sezona ostaje netaknuta — odvojeno možeš resetirati statistike kad želiš započeti novu.`;
+      if (!window.confirm(confirmMsg)) return;
+
       const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
+      const membersSnapshot = await getDocs(collection(db, "teams", teamId, "members"));
       const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
 
-      for (const playerDoc of playersSnapshot.docs) {
-        const playerData = playerDoc.data();
-        await setDoc(doc(db, "teams", teamId, "seasons", "1", "players", playerDoc.id), playerData);
+      // Firestore writeBatch ima limit od 500 operacija — chunkamo na 400.
+      const CHUNK = 400;
+      const ops = [];
+
+      playersSnapshot.docs.forEach((playerDoc) => {
+        ops.push({
+          ref: doc(db, "teams", teamId, "seasons", seasonId, "players", playerDoc.id),
+          data: playerDoc.data(),
+        });
+      });
+
+      membersSnapshot.docs.forEach((memberDoc) => {
+        ops.push({
+          ref: doc(db, "teams", teamId, "seasons", seasonId, "members", memberDoc.id),
+          data: memberDoc.data(),
+        });
+      });
+
+      matchesSnapshot.docs.forEach((matchDoc) => {
+        ops.push({
+          ref: doc(db, "teams", teamId, "seasons", seasonId, "matches", matchDoc.id),
+          data: matchDoc.data(),
+        });
+      });
+
+      for (let i = 0; i < ops.length; i += CHUNK) {
+        const batch = writeBatch(db);
+        ops.slice(i, i + CHUNK).forEach(({ ref, data }) => batch.set(ref, data));
+        await batch.commit();
       }
 
-      for (const matchDoc of matchesSnapshot.docs) {
-        const matchData = matchDoc.data();
-        await setDoc(doc(db, "teams", teamId, "seasons", "1", "matches", matchDoc.id), matchData);
+      // Označi sezonu metapodatkom (datum, broj) i posloži brojač na timu.
+      await setDoc(
+        doc(db, "teams", teamId, "seasons", seasonId),
+        {
+          number: nextSeason,
+          archivedAt: new Date().toISOString(),
+          playersCount: playersSnapshot.size,
+          membersCount: membersSnapshot.size,
+          matchesCount: matchesSnapshot.size,
+        },
+        { merge: true }
+      );
+
+      try {
+        await updateDoc(doc(db, "teams", teamId), {
+          archivedSeasonsCount: nextSeason,
+          currentSeason: nextSeason + 1,
+        });
+      } catch (metaErr) {
+        // Ne želimo da pad meta-update-a sruši uspješnu arhivu.
+        console.warn("Arhiva spremljena, ali brojač sezone na timu nije ažuriran:", metaErr);
       }
 
-      alert("✅ Arhiviranje sezone je uspješno završeno!");
+      alert(`✅ Sezona ${nextSeason} je uspješno arhivirana!`);
     } catch (error) {
       console.error("❌ Greška pri arhiviranju sezone:", error);
       alert("❌ Greška pri arhiviranju. Pogledaj konzolu.");
@@ -537,8 +600,9 @@ const AdminPanel = ({ user }) => {
       <div className="admin-section">
         <h3>🗓️ Sezona (napredno)</h3>
         <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
-          Arhiviraj kopira trenutne igrače i utakmice u arhivu (seasons/1).
-          Resetiranje briše utakmice i postavlja statistiku igrača na 0. Pažljivo.
+          Arhiviraj kopira trenutne igrače i utakmice u arhivu (seasons/N) — svaka nova arhiva
+          dobiva sljedeći broj, postojeće se ne prepisuju. Resetiranje briše utakmice i postavlja
+          statistiku igrača na 0. Pažljivo.
         </p>
         <div className="admin-actions-row">
           <button onClick={handleArchiveSeason} className="archive-button">📦 Arhiviraj sezonu</button>
