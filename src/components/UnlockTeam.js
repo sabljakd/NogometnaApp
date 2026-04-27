@@ -57,11 +57,14 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
 
       {error && <div className="form-error">{error}</div>}
 
-      <form onSubmit={handleUnlock} className="settings-form">
+      <form onSubmit={handleUnlock} className="settings-form" method="post" action="#" aria-label="Otključavanje tima">
         <div className="settings-field">
-          <label>Lozinka tima</label>
+          <label htmlFor="unlock-team-password">Lozinka tima</label>
           <input
+            id="unlock-team-password"
+            name="team-password"
             type="password"
+            autoComplete="off"
             className="input-field"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

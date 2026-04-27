@@ -64,25 +64,42 @@ const Register = ({ setUser }) => {
       {error && <p className="error-message">{error}</p>}
 
       {!emailSent ? (
-        <form onSubmit={handleRegister}>
+        <form onSubmit={handleRegister} method="post" action="#" aria-label="Registracija korisnika">
+          <label htmlFor="register-name" className="sr-only">Ime i prezime</label>
           <input
+            id="register-name"
+            name="name"
             type="text"
+            autoComplete="name"
             placeholder="Ime i prezime"
             className="input-field"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
+          <label htmlFor="register-email" className="sr-only">Email adresa</label>
           <input
+            id="register-email"
+            name="email"
             type="email"
+            autoComplete="username"
+            inputMode="email"
+            spellCheck="false"
+            autoCapitalize="none"
+            autoCorrect="off"
             placeholder="Email"
             className="input-field"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
+          <label htmlFor="register-password" className="sr-only">Lozinka</label>
           <input
+            id="register-password"
+            name="new-password"
             type="password"
+            autoComplete="new-password"
+            minLength={6}
             placeholder="Lozinka"
             className="input-field"
             value={password}

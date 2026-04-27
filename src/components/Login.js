@@ -59,10 +59,36 @@ const Login = ({ setUser }) => {
   return (
     <div className="container">
       <h2>Prijava</h2>
-      {error && <p className="error-message">{error}</p>}
-      <form onSubmit={handleLogin}>
-        <input type="email" placeholder="Email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="password" placeholder="Lozinka" className="input-field" value={password} onChange={(e) => setPassword(e.target.value)} />
+      {error && <p className="error-message" role="alert">{error}</p>}
+      <form onSubmit={handleLogin} method="post" action="#" aria-label="Prijava korisnika">
+        <label htmlFor="login-email" className="sr-only">Email adresa</label>
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          spellCheck="false"
+          autoCapitalize="none"
+          autoCorrect="off"
+          required
+          placeholder="Email"
+          className="input-field"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <label htmlFor="login-password" className="sr-only">Lozinka</label>
+        <input
+          id="login-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          placeholder="Lozinka"
+          className="input-field"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <button type="submit">Prijavi se</button>
       </form>
       <p style={{ marginTop: 12, textAlign: 'right' }}>

@@ -74,9 +74,18 @@ const ForgotPassword = () => {
             <p className="error-message">{errorMsg}</p>
           )}
 
-          <form onSubmit={handleReset}>
+          <form onSubmit={handleReset} method="post" action="#" aria-label="Reset lozinke">
+            <label htmlFor="forgot-email" className="sr-only">Email adresa</label>
             <input
+              id="forgot-email"
+              name="email"
               type="email"
+              autoComplete="username"
+              inputMode="email"
+              spellCheck="false"
+              autoCapitalize="none"
+              autoCorrect="off"
+              required
               placeholder="tvoj@email.com"
               className="input-field"
               value={email}
