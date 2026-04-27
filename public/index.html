@@ -6,16 +6,15 @@
     <meta name="theme-color" content="#00f5a0" />
 
 
+  
     <script>
       (function () {
         try {
           var host = window.location.hostname;
           var canonical = 'statarena.app';
-          var nonCanonical = [
-            'nogometnaapp.web.app',
-            'nogometnaapp.firebaseapp.com'
-          ];
-          if (nonCanonical.indexOf(host) !== -1) {
+          
+          var nonCanonical = ['nogometna-app.vercel.app'];
+          if (nonCanonical.indexOf(host) !== -1 && host !== canonical) {
             var target = 'https://' + canonical
               + window.location.pathname
               + window.location.search
