@@ -10,7 +10,14 @@ import '../App.css';
 const looksLikeEmail = (value) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value || '').trim());
 
-const AdminPanel = ({ user }) => {
+const AdminPanel = ({ user, view = 'all' }) => {
+  // `view` controls which sub-sections render:
+  //   'all'     — original behavior (players + season)
+  //   'players' — only player management
+  //   'season'  — only season tools (archive/reset)
+  const showPlayers = view === 'all' || view === 'players';
+  const showSeason = view === 'all' || view === 'season';
+  const showHeader = view === 'all';
   const { teamId, teamData, loading: teamLoading } = useTeam();
   const isTeamOwner = useIsTeamOwner(user);
   const [players, setPlayers] = useState([]);     // legacy: teams/{id}/players
@@ -492,14 +499,19 @@ const AdminPanel = ({ user }) => {
 
   return (
     <div className="admin-container">
-      <div className="section-header" style={{ marginBottom: 8 }}>
-        <h3 style={{ margin: 0 }}>👥 Igrači i statistika</h3>
-        <span className="section-badge">{roster.length} igrača</span>
-      </div>
-      <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 20 }}>
-        Dodaj, preimenuj i obriši igrače tima. Statistika se automatski računa iz utakmica, a ispod su alati za upravljanje sezonom.
-      </p>
+      {showHeader && (
+        <>
+          <div className="section-header" style={{ marginBottom: 8 }}>
+            <h3 style={{ margin: 0 }}>👥 Igrači i statistika</h3>
+            <span className="section-badge">{roster.length} igrača</span>
+          </div>
+          <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 20 }}>
+            Dodaj, preimenuj i obriši igrače tima. Statistika se automatski računa iz utakmica, a ispod su alati za upravljanje sezonom.
+          </p>
+        </>
+      )}
 
+      {showPlayers && (
       <div className="admin-section">
         <h3>👥 Igrači tima</h3>
         <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
@@ -596,7 +608,9 @@ const AdminPanel = ({ user }) => {
           </ul>
         )}
       </div>
+      )}
 
+      {showSeason && (
       <div className="admin-section">
         <h3>🗓️ Sezona (napredno)</h3>
         <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
@@ -610,6 +624,7 @@ const AdminPanel = ({ user }) => {
           <button onClick={resetAllStats} className="btn btn-danger">🗑 Resetiraj statistike igrača</button>
         </div>
       </div>
+      )}
 
     </div>
   );

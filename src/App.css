@@ -2902,6 +2902,91 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
 }
 
 /* ==========================================================
+   Manage tabs (Upravljanje: Utakmice / Igrači / Sezona)
+   Logičke cjeline da voditelj ne mora skrolati po stranici.
+   ========================================================== */
+.manage-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin: 8px 0 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.manage-tabs::-webkit-scrollbar { display: none; }
+
+.manage-tab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.manage-tab:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.manage-tab.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.manage-tab-label { font-size: inherit; }
+
+.manage-tab-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-3);
+  min-width: 22px;
+  text-align: center;
+}
+
+.manage-tab.is-active .manage-tab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.manage-tab-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #1a1209;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 600px) {
+  .manage-tab {
+    padding: 9px 12px;
+    font-size: 0.88rem;
+  }
+  .manage-tab-pill {
+    display: none; /* na mobitelu sklanjamo da stane */
+  }
+}
+
+/* ==========================================================
    Schedule quick-add (inline forma na vrhu rasporeda)
    ========================================================== */
 .schedule-quick-add {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import AdminPanel from './AdminPanel';
 import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
@@ -14,6 +14,10 @@ const Schedule = ({ user }) => {
   const tp = useTeamPath();
   const isTeamOwner = useIsTeamOwner(user);
   const [matches, setMatches] = useState([]);
+
+  // Aktivni tab: 'matches' (utakmice), 'players' (igrači) ili 'season' (arhiva/reset).
+  // Default je 'matches' jer je to najčešća radnja.
+  const [activeTab, setActiveTab] = useState('matches');
 
   // Quick-add forma state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -76,6 +80,21 @@ const Schedule = ({ user }) => {
 
   const sortedMatches = [...matches].sort((a, b) => new Date(b.date) - new Date(a.date));
 
+  // "Čeka unos statistike" — utakmice u prošlosti gdje stats objekt nije popunjen.
+  // Heuristika: utakmica je odigrana ako je datum < danas, a stats prazan ili ne postoji.
+  const pendingStatsCount = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return matches.filter((m) => {
+      if (!m.date) return false;
+      const md = new Date(m.date);
+      if (Number.isNaN(md.getTime())) return false;
+      const isPast = md < today;
+      const hasStats = m.stats && Object.keys(m.stats).length > 0;
+      return isPast && !hasStats;
+    }).length;
+  }, [matches]);
+
   if (teamLoading) {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
@@ -86,10 +105,52 @@ const Schedule = ({ user }) => {
         <h2>🛠️ Upravljanje timom</h2>
         <span className="section-badge">Utakmice i igrači</span>
       </div>
-      <p style={{ color: 'var(--text-3)', fontSize: '0.92rem', marginTop: -8, marginBottom: 20 }}>
+      <p style={{ color: 'var(--text-3)', fontSize: '0.92rem', marginTop: -8, marginBottom: 16 }}>
         Ovdje dodaješ nove utakmice i unosiš statistiku nakon odigrane utakmice, te upravljaš igračima tima.
       </p>
 
+      {/* Tab navigacija — 3 logičke cjeline da se ne mora skrolati */}
+      <div className="manage-tabs" role="tablist" aria-label="Upravljanje timom">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'matches'}
+          className={`manage-tab ${activeTab === 'matches' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('matches')}
+        >
+          <span className="manage-tab-label">⚽ Utakmice</span>
+          <span className="manage-tab-count">{matches.length}</span>
+          {pendingStatsCount > 0 && (
+            <span className="manage-tab-pill" title="Utakmice koje čekaju unos statistike">
+              {pendingStatsCount} čeka
+            </span>
+          )}
+        </button>
+        {isTeamOwner && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'players'}
+            className={`manage-tab ${activeTab === 'players' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('players')}
+          >
+            <span className="manage-tab-label">👥 Igrači</span>
+          </button>
+        )}
+        {isTeamOwner && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'season'}
+            className={`manage-tab ${activeTab === 'season' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('season')}
+          >
+            <span className="manage-tab-label">🗓️ Sezona</span>
+          </button>
+        )}
+      </div>
+
+      {activeTab === 'matches' && (
       <div className="manage-section">
         <div className="section-header" style={{ marginBottom: 8 }}>
           <h3 style={{ margin: 0 }}>⚽ Utakmice</h3>
@@ -202,11 +263,19 @@ const Schedule = ({ user }) => {
           )}
         </div>
       </div>
+      )}
 
-      {/* Sekcija: upravljanje igračima, korekcija statistike, sezone */}
-      {isTeamOwner && (
-        <div className="manage-section" style={{ marginTop: 32 }}>
-          <AdminPanel user={user} />
+      {/* Tab: Igrači — samo player management iz AdminPanela */}
+      {activeTab === 'players' && isTeamOwner && (
+        <div className="manage-section">
+          <AdminPanel user={user} view="players" />
+        </div>
+      )}
+
+      {/* Tab: Sezona — arhiva i reset (opasne radnje, izolirano) */}
+      {activeTab === 'season' && isTeamOwner && (
+        <div className="manage-section">
+          <AdminPanel user={user} view="season" />
         </div>
       )}
     </div>
