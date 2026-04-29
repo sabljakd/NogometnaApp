@@ -82,34 +82,31 @@ const LandingPage = () => {
       </header>
 
       <section className="landing-hero">
-        <span className="hero-eyebrow">Besplatno · Hrvatski · Web + mobilno</span>
+        <span className="hero-eyebrow">Besplatno · Bez instalacije</span>
         <h1 className="landing-hero-title">
-          Podijeli ekipe, složi termin i prati rezultate na <span className="accent">jednom mjestu</span>
+          Raspored, timovi i statistika na <span className="accent">jednom mjestu</span>
         </h1>
         <p className="landing-hero-subtitle">
-          StatArena je besplatna web aplikacija za rekreativni nogomet. Zakaži
-          raspored termina, pravedno podijeli timove pomoću automatskog algoritma,
-          prati statistiku igrača kroz cijelu sezonu i gledaj kako raste MVP rang
-          lista tvoje nogometne ekipe - sve na jednom mjestu, bez Excela i bez
-          beskonačnih poruka u grupnom chatu.
+          StatArena je besplatna web aplikacija za rekreativni nogomet, futsal i
+          firmaške ekipe. Manje dogovaranja u grupnom chatu — više igre.
         </p>
         <div className="landing-hero-actions">
-          <Link to="/directory" className="btn btn-primary btn-lg landing-hero-cta-main">
-            Pogledaj timove
+          <Link to="/register" className="btn btn-primary landing-hero-cta-main">
+            Registriraj se besplatno
           </Link>
-          <Link to="/register" className="btn btn-secondary btn-lg">
-            Registriraj se i kreiraj tim
+          <Link to="/directory" className="landing-hero-cta-ghost">
+            Pogledaj timove →
           </Link>
         </div>
         <p className="landing-hero-note">
-          Igrači ne moraju otvarati račun - samo organizatori (vlasnici tima) se
-          registriraju i dodaju ekipu po imenu i prezimenu.
+          Igrači se ne moraju registrirati — samo organizator otvara tim.
         </p>
         <div className="landing-hero-trust">
-          <span><span role="img" aria-label="Nogomet">⚽</span> Rasporedi termine</span>
-          <span><span role="img" aria-label="Mozak">🧠</span> Automatska podjela timova</span>
-          <span><span role="img" aria-label="Statistika">📊</span> Statistika i rang lista</span>
-          <span><span role="img" aria-label="Trofej">🏆</span> Arhiva sezona</span>
+          <span>Raspored termina</span>
+          <span aria-hidden="true">·</span>
+          <span>Automatska podjela timova</span>
+          <span aria-hidden="true">·</span>
+          <span>MVP rang lista</span>
         </div>
       </section>
 
@@ -117,7 +114,7 @@ const LandingPage = () => {
         <div className="section-header landing-section-header">
           <h2>Organiziraj nogometni termin bez Excela i grupnog chata</h2>
           <p className="landing-section-sub">
-            Vodi termine, podijeli ekipe, upiši rezultate i prati statistiku igrača kroz sezonu. 
+            Vodi termine, podijeli ekipe, upiši rezultate i prati statistiku igrača kroz sezonu.
             StatArena je napravljena za mali nogomet, futsal i rekreativne ekipe koje žele manje dogovaranja, a više igre.
           </p>
         </div>
@@ -129,8 +126,8 @@ const LandingPage = () => {
             </div>
             <h3>Raspored termina</h3>
             <p>
-              Jedan link za cijelu ekipu. Organizator objavi termine, 
-              igrači vide kada se igra, a sve ostaje na jednom mjestu 
+              Jedan link za cijelu ekipu. Organizator objavi termine,
+              igrači vide kada se igra, a sve ostaje na jednom mjestu
               bez traženja poruka po chatu.
             </p>
           </article>
@@ -344,41 +341,65 @@ const LandingPage = () => {
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
-            <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
-            <span className="landing-logo-text">StatArena</span>
-            <span className="landing-footer-tag">Aplikacija za rekreativni nogomet</span>
+            <div className="landing-footer-brand-row">
+              <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
+              <span className="landing-logo-text">StatArena</span>
+            </div>
+            <p className="landing-footer-tag">
+              Aplikacija za rekreativni nogomet — raspored, timovi i statistika.
+            </p>
           </div>
+
           <div className="landing-footer-links">
+            <h4>Aplikacija</h4>
             <a href="#mogucnosti">Mogućnosti</a>
             <a href="#kako-radi">Kako radi</a>
             <a href="#faq">Česta pitanja</a>
+          </div>
+
+          <div className="landing-footer-links">
+            <h4>Alati i igre</h4>
             <Link to="/generator-timova">Generator timova</Link>
             <Link to="/raspored-turnira">Raspored turnira</Link>
             <Link to="/semafor-online">Online semafor</Link>
+            <Link to="/koji-si-igrac">Koji si tip igrača</Link>
+            <Link to="/nogomandala">Nogomandala</Link>
+          </div>
+
+          <div className="landing-footer-links">
+            <h4>Račun</h4>
             <Link to="/login">Prijava</Link>
             <Link to="/register">Registracija</Link>
-            <Link to="/pravila-privatnosti">Pravila privatnosti</Link>
-            <Link to="/uvjeti-koristenja">Uvjeti koristenja</Link>
-            <Link to="/brisanje-racuna">Brisanje racuna</Link>
           </div>
+
           <div className="landing-footer-links">
-            <a
-              href="https://hr.wikipedia.org/wiki/Nogomet"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              O nogometu (Wikipedia)
-            </a>
-            <a
-              href="https://hns-cff.hr/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Hrvatski nogometni savez
-            </a>
+            <h4>Pravno</h4>
+            <Link to="/pravila-privatnosti">Pravila privatnosti</Link>
+            <Link to="/uvjeti-koristenja">Uvjeti korištenja</Link>
+            <Link to="/brisanje-racuna">Brisanje računa</Link>
           </div>
-          <div className="landing-footer-copy">
-            © {new Date().getFullYear()} StatArena · statarena.app
+
+          <div className="landing-footer-bottom">
+            <span className="landing-footer-copy">
+              © {new Date().getFullYear()} StatArena · statarena.app
+            </span>
+            <span className="landing-footer-ext">
+              <a
+                href="https://hr.wikipedia.org/wiki/Nogomet"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Nogomet (Wikipedia)
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://hns-cff.hr/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Hrvatski nogometni savez
+              </a>
+            </span>
           </div>
         </div>
       </footer>
