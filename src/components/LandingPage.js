@@ -101,13 +101,6 @@ const LandingPage = () => {
         <p className="landing-hero-note">
           Igrači se ne moraju registrirati — samo organizator otvara tim.
         </p>
-        <div className="landing-hero-trust">
-          <span>Raspored termina</span>
-          <span aria-hidden="true">·</span>
-          <span>Automatska podjela timova</span>
-          <span aria-hidden="true">·</span>
-          <span>MVP rang lista</span>
-        </div>
       </section>
 
       <section id="mogucnosti" className="landing-section">
