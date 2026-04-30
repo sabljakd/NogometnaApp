@@ -504,15 +504,242 @@ const staticTextTranslations = {
     'Podijeli rezultat': 'Share result',
     'Kako se igra?': 'How to play?',
     'Nogometni Wordle za HNL i svjetske igrače': 'Football Wordle for HNL and world players',
+    'Generator timova - nasumična podjela u par klikova': 'Team generator - random team splitting in a few clicks',
+    'nasumična podjela': 'random team splitting',
+    'u par klikova': 'in a few clicks',
+    'Unesi imena sudionika, odaberi broj timova i aplikacija će random podijeliti igrače u balansirane grupe. Idealno za rekreativni nogomet, školske sportove, team building radionice, kvizove, rođendane i sve ostale situacije gdje trebaš brzu i pravednu podjelu na timove - bez Excela, bez papirića, bez rasprave tko ide s kim.': 'Enter participant names, choose the number of teams and the app will randomly split players into balanced groups. Ideal for recreational football, school sports, team building workshops, quizzes, birthdays and any situation where you need a fast, fair team split without spreadsheets, paper slips or arguments.',
+    'Nasumična podjela u timove nije samo za sport - koristan je svuda gdje više ljudi treba brzo i pravedno razvrstati u grupe.': 'Random team splitting is not only for sport - it is useful anywhere people need to be quickly and fairly split into groups.',
+    'Rekreativni nogomet i mali sportovi': 'Recreational football and small-sided sports',
+    'Mali nogomet, futsal, košarka na pola terena, odbojka na pijesku - brza random podjela prije utakmice, bez sukoba i beskonačnog biranja kapetana.': 'Small-sided football, futsal, half-court basketball, beach volleyball - quick random splitting before the match, without conflict or endless captain picks.',
+    'Škola i vrtić - podjela razreda u grupe': 'School and kindergarten - split classes into groups',
+    'Učitelji i odgajatelji: podijeli razred u radne grupe za projekt, natjecanje ili igru. Svaki put drugačija kombinacija, bez favoriziranja.': 'Teachers and educators: split a class into work groups for a project, competition or game. A different mix every time, without favoritism.',
+    'Team building i firmaške radionice': 'Team building and company workshops',
+    'Organiziraš team building? Podijeli kolege u timove za escape room, kviz ili radionicu - nitko ne može reći da je slagano namjerno.': 'Organizing team building? Split colleagues into teams for an escape room, quiz or workshop - nobody can say it was arranged on purpose.',
+    'Kvizovi i pub quiz večeri': 'Quizzes and pub quiz nights',
+    'Organizator kviza? Ubaci sve prijavljene, odaberi broj ekipa i rezultat je gotov - savršeno za nepoznate sudionike koji se miješaju u ekipe.': 'Running a quiz? Add all participants, choose the number of teams and the result is ready - perfect for mixing people who do not know each other.',
+    'Rođendani i dječji tulumi': 'Birthdays and kids parties',
+    'Potjere, štafete, potraga za blagom - svaka igra u timovima počinje podjelom. Generator to riješi dok roditelji postavljaju tortu.': 'Chases, relays, treasure hunts - every team game starts with a split. The generator handles it while the parents set up the cake.',
+    'Društvene igre i turniri': 'Board games and tournaments',
+    'Tabu, Activity, Pictionary, pikado turnir - svaka igra u kojoj treba balansirano podijeliti prijatelje u ekipe da bi bilo zanimljivo.': 'Taboo, Activity, Pictionary, darts tournaments - any game where friends need to be split into balanced teams to keep it fun.',
+    'Bez registracije, bez aplikacije za preuzimanje, bez skrivenih troškova. Od unosa do rezultata - manje od 30 sekundi.': 'No registration, no app download, no hidden costs. From input to result in less than 30 seconds.',
+    'Upiši ili zalijepi imena igrača - svako u novi red ili odvojeno zarezom.': 'Type or paste player names - one per line or separated by commas.',
+    'Klikni 2, 3, 4, 5 ili 6 - koliko god timova trebaš za svoju aktivnost.': 'Click 2, 3, 4, 5 or 6 - however many teams your activity needs.',
+    'Algoritam nasumično razvrsta igrače u timove podjednakih veličina.': 'The algorithm randomly sorts players into teams of similar size.',
+    'Kopiraj podjelu jednim klikom i pošalji ekipi u WhatsApp ili Viber.': 'Copy the split with one click and send it to the squad on WhatsApp or Viber.',
+    'Sve što trebaš znati prije nego što prvi put napraviš nasumičnu podjelu sudionika u timove preko ovog alata.': 'Everything you need to know before creating your first random team split with this tool.',
+    'Je li generator timova stvarno besplatan?': 'Is the team generator really free?',
+    'Da, generator timova na StatArena platformi potpuno je besplatan za svakoga. Ne tražimo registraciju, ne prikazujemo reklame i nema nikakvog ograničenja na broj podjela. Koristi koliko god puta trebaš za svoj trening, školski razred, team building, pub kviz ili rođendanski tulum.': 'Yes, the team generator on StatArena is completely free for everyone. We do not require registration, show ads or limit the number of splits. Use it as many times as you need for training, school, team building, pub quizzes or birthday parties.',
+    'Koliko igrača mogu unijeti u generator?': 'How many players can I enter?',
+    'Koliko timova mogu napraviti odjednom?': 'How many teams can I create at once?',
+    'Je li podjela stvarno nasumična?': 'Is the split really random?',
+    'Pamti li alat moje igrače i prošle podjele?': 'Does the tool remember my players and previous splits?',
+    'Radi li generator na mobitelu?': 'Does the generator work on mobile?',
+    'Radi li podjela balansirane timove po jačini?': 'Does it balance teams by skill?',
+    'Mogu li podijeliti rezultat ekipi?': 'Can I share the result with the team?',
+    'Organiziraš rekreativni nogomet s istom ekipom?': 'Do you organize recreational football with the same squad?',
+    'Ako ista ekipa igra svaki tjedan, StatArena ti može napraviti puno više od nasumične podjele - balansirane timove po statistici igrača, raspored termina, MVP rang listu i arhivu cijele sezone. Sve besplatno.': 'If the same squad plays every week, StatArena can do much more than random splitting - balanced teams based on player stats, session scheduling, MVP leaderboard and a full season archive. All free.',
+    'Registriraj svoju ekipu besplatno': 'Register your squad for free',
+    'Saznaj više o StatAreni': 'Learn more about StatArena',
+    'Raspored turnira - svi protiv svih ili kup u par klikova': 'Tournament schedule - round-robin or cup in a few clicks',
+    'svi protiv svih ili kup': 'round-robin or cup',
+    'Unesi ekipe, odaberi format turnira i aplikacija će automatski napraviti raspored utakmica - round-robin (svi protiv svih) ili kup sustav s eliminacijom. Idealno za mali nogomet, futsal, firmaške turnire, školska natjecanja i mini ligu među prijateljima. Bez Excela, bez ždrijeba iz šešira, bez rasprave tko igra s kim.': 'Enter teams, choose a tournament format and the app will automatically create the match schedule - round-robin or a knockout cup. Ideal for small-sided football, futsal, company tournaments, school competitions and mini leagues with friends. No spreadsheets, no drawing names from a hat, no arguments about who plays whom.',
+    'Alat radi za bilo koji sport ili aktivnost u kojoj se više ekipa mora rasporediti po utakmicama - ne samo nogomet.': 'The tool works for any sport or activity where multiple teams need to be scheduled for matches - not just football.',
+    'Mali nogomet i futsal turnir': 'Small-sided football and futsal tournament',
+    'Mini liga među prijateljima': 'Mini league among friends',
+    'Firmaški sportski dan': 'Company sports day',
+    'Školska i studentska natjecanja': 'School and student competitions',
+    'Košarka, odbojka, rukomet': 'Basketball, volleyball, handball',
+    'Pikado, bilijar, stolni tenis': 'Darts, billiards, table tennis',
+    'Bez registracije, bez papirića, bez Excel tablica. Od unosa ekipa do gotovog rasporeda - manje od minute.': 'No registration, no paper slips, no spreadsheets. From entering teams to a finished schedule in less than a minute.',
+    'Upiši ili zalijepi nazive ekipa - svaki u novi red ili odvojen zarezom.': 'Type or paste team names - one per line or separated by commas.',
+    'Svi protiv svih za mini ligu ili kup sustav za eliminaciju - klikni što ti treba.': 'Round-robin for a mini league or cup format for elimination - click what you need.',
+    'Termin početka, trajanje utakmice, broj terena - alat sve automatski izračuna.': 'Start time, match duration, number of pitches - the tool calculates everything automatically.',
+    'Kopiraj, pošalji u WhatsApp ili isprintaj - raspored je spreman za ekipu.': 'Copy it, send it to WhatsApp or print it - the schedule is ready for the teams.',
+    'Sve što trebaš znati o generiranju rasporeda svi protiv svih, kup sustava i eliminacije za tvoj nogometni ili sportski turnir.': 'Everything you need to know about generating round-robin schedules, cup systems and elimination brackets for your football or sports tournament.',
+    'Koja je razlika između svi protiv svih i kup sustava?': 'What is the difference between round-robin and cup format?',
+    'Koliko ekipa mogu unijeti u generator rasporeda?': 'How many teams can I enter in the schedule generator?',
+    'Što znači dvokružni sustav kod svi protiv svih?': 'What does double round-robin mean?',
+    'Može li raspored pokriti više terena istovremeno?': 'Can the schedule cover multiple pitches at once?',
+    'Alat izračunava vremena utakmica?': 'Does the tool calculate match times?',
+    'Mogu li isprintati raspored turnira?': 'Can I print the tournament schedule?',
+    'Radi li generator rasporeda za druge sportove?': 'Does the schedule generator work for other sports?',
+    'Pamti li alat moj raspored i rezultate?': 'Does the tool remember my schedule and results?',
+    'Je li algoritam rasporeda pravedan?': 'Is the schedule algorithm fair?',
+    'Organiziraš rekreativni nogomet kroz cijelu sezonu?': 'Do you organize recreational football across a whole season?',
+    'Probaj generator timova': 'Try the team generator',
+    'Online semafor za nogomet, futsal i rekreativne termine': 'Online scoreboard for football, futsal and recreational sessions',
+    'Ovaj digitalni semafor možeš otvoriti na mobitelu, tabletu, laptopu ili TV-u pored terena. Prati rezultat, vrijeme, poluvrijeme i kartone bez instalacije aplikacije i bez registracije.': 'You can open this digital scoreboard on a phone, tablet, laptop or TV next to the pitch. Track score, time, half and cards without installing an app or registering.',
+    'Uključi full-screen prikaz i postavi uređaj pokraj terena. Rezultat i brojač vremena ostaju dovoljno veliki za ekipu, gledatelje i organizatora utakmice.': 'Turn on full-screen mode and place the device next to the pitch. The score and timer stay large enough for players, spectators and the organizer.',
+    'Postavi trajanje poluvremena, pokreni timer i zaustavi ga kada treba pauza. Možeš koristiti odbrojavanje ili brojanje prema gore, ovisno o načinu igre.': 'Set the half duration, start the timer and pause it when needed. You can use countdown or count up, depending on how you play.',
+    'Dodaj golove jednim klikom, smanji rezultat ako se pogriješi i prati žute i crvene kartone za obje ekipe. Sve je vidljivo na jednom čistom ekranu.': 'Add goals with one click, decrease the score if needed and track yellow and red cards for both teams. Everything is visible on one clean screen.',
+    'Za koje utakmice možeš koristiti digitalni semafor': 'What matches you can use the digital scoreboard for',
+    'Alat je napravljen za rekreativni nogomet, ali radi za svaki sport gdje trebaš jednostavan rezultat i timer.': 'The tool is built for recreational football, but works for any sport where you need a simple score and timer.',
+    'Mali nogomet i futsal': 'Small-sided football and futsal',
+    'Idealno za termine u dvorani, balonu ili na umjetnoj travi.': 'Ideal for indoor sessions, domes or artificial turf.',
+    'Turniri i mini lige': 'Tournaments and mini leagues',
+    'Koristi isti semafor kroz više utakmica i brzo resetiraj rezultat.': 'Use the same scoreboard across multiple matches and reset the score quickly.',
+    'Školska natjecanja': 'School competitions',
+    'Jednostavan prikaz za razredne turnire, sportske dane i treninge.': 'A simple display for class tournaments, sports days and training.',
+    'Trening utakmice': 'Training matches',
+    'Trener ili organizator može pratiti vrijeme, rezultat i kartone.': 'A coach or organizer can track time, score and cards.',
+    'Kratki odgovori za sve koji traže semafor online, brojač vremena za nogomet ili digitalni rezultat za utakmicu.': 'Short answers for everyone looking for an online scoreboard, football timer or digital match score.',
+    'Pucaj i brani jedanaesterce protiv kompjutera. Klik u gol šalje udarac, a klikom na gumb odabireš stranu na koju ćeš skočiti u obrani.': 'Take and save penalties against the computer. Click inside the goal to shoot, and click a button to choose which side to dive to when defending.',
+    'Pritisni Start za početak meča': 'Press Start to begin the match',
+    'Tvoj udarac - klikni u gol da pucaš': 'Your shot - click inside the goal to shoot',
+    'AI šutira - odaberi stranu za obranu': 'AI shoots - choose a side to save',
+    'Udarac...': 'Shot...',
+    'Poraz - pokušaj ponovno!': 'Defeat - try again!',
+    'Odigraj 5 udaraca i 5 obrana protiv kompjutera. Ako završi izjednačeno - ide sudden death.': 'Play 5 shots and 5 saves against the computer. If it ends tied, sudden death begins.',
+    'Klikni u gol tamo gdje želiš pogoditi. Što bliže uglu, to veća šansa za gol.': 'Click in the goal where you want to shoot. The closer to the corner, the better the chance of scoring.',
+    'Kad AI šutira, odaberi stranu (lijevo, sredina, desno) prije udarca.': 'When the AI shoots, choose a side (left, center, right) before the shot.',
+    'Naizmjence tvoji i AI udarci. Vodi tko ima više golova na kraju.': 'You and the AI alternate shots. Whoever has more goals at the end wins.',
+    'Ako je izjednačeno, igra se dok netko ne pogriješi.': 'If it is tied, play continues until someone misses.',
+    'Brz, besplatan i jednostavan online simulator jedanaesteraca. Klik za udarac, gumb za obranu - bez registracije i bez instalacije.': 'A fast, free and simple online penalty simulator. Click to shoot, press a button to save - no registration or installation.',
+    '10 pitanja. 60 sekundi. Otkrij kojeg od 16 svjetskih nogometaša najviše podsjećaš — od Modrića do Haalanda, od Neuera do Mbappéa.': '10 questions. 60 seconds. Discover which of 16 world footballers you resemble most - from Modric to Haaland, from Neuer to Mbappe.',
+    'Brz, besplatan i jednostavan online quiz. 10 pitanja, jedan rezultat, slika spremna za dijeljenje. Bez registracije, bez instalacije.': 'A fast, free and simple online quiz. 10 questions, one result, image ready to share. No registration, no installation.',
+    'Tvoj profil uspoređujemo sa 16 svjetskih nogometaša i biramo najbliže podudaranje.': 'We compare your profile with 16 world footballers and choose the closest match.',
+    'PNG u formatu 1080×1920 — savršen za Instagram story i TikTok.': 'PNG in 1080×1920 format - perfect for Instagram stories and TikTok.',
+    'Pošalji link, neka se i oni okušaju. Tko će dobiti istog igrača?': 'Send the link and let them try too. Who will get the same player?',
+    'Pogodi tajnog nogometaša u': 'Guess the secret footballer in',
+    'pokušaja': 'guesses',
+    'Svaki dan novi igrač. Boje ti govore koliko si blizu: zelena = točno, žuta = blizu, siva = krivo. Strelice za skalarne vrijednosti pokazuju je li tajni igrač viši, stariji ili ima veći broj.': 'A new player every day. Colors tell you how close you are: green = correct, yellow = close, gray = wrong. Arrows for numeric values show whether the secret player is taller, older or has a higher number.',
+    'igrača u modu': 'players in mode',
+    'Upiši ime igrača (npr. Modrić, Livaja, Messi)...': 'Enter a player name (e.g. Modric, Livaja, Messi)...',
+    'Ime igrača': 'Player name',
+    'Nije pronađen igrač s tim imenom.': 'No player found with that name.',
+    'Već si pokušao s tim igračem.': 'You already tried that player.',
+    'Nije pronađen igrač. Pokušaj drugačije ime.': 'Player not found. Try another name.',
+    'Hint nakon': 'Hint after',
+    'Tajni igrač je bio:': 'The secret player was:',
+    'Sutra novi puzzle!': 'New puzzle tomorrow!',
+    'Igrač': 'Player',
+    'Klub': 'Club',
+    'Liga': 'League',
+    'Pozicija': 'Position',
+    'Nacionalnost': 'Nationality',
+    'Dob': 'Age',
+    'Broj': 'Number',
+    'Visina': 'Height',
+    'Upiši ime nogometaša koji misliš da je tajni igrač.': 'Enter the footballer you think is the secret player.',
+    'Sustav usporedi': 'The system compares',
+    'klub, ligu, poziciju, nacionalnost, dob, broj dresa i visinu': 'club, league, position, nationality, age, shirt number and height',
+    'Zeleno': 'Green',
+    'Žuto': 'Yellow',
+    'Sivo': 'Gray',
+    '= točno.': '= correct.',
+    '= blizu': '= close',
+    '= krivo.': '= wrong.',
+    'Strelica gore (▲) znači da tajni igrač ima veću vrijednost.': 'The up arrow (▲) means the secret player has a higher value.',
+    'Broj pokušaja ovisi o težini. Sutra u ponoć novi puzzle.': 'The number of guesses depends on difficulty. A new puzzle arrives at midnight tomorrow.',
+    'Nogomandala je dnevna nogometna igra pogađanja u kojoj tražiš tajnog nogometaša pomoću tragova iz stvarnog nogometa. Svaki pokušaj uspoređuje klub, ligu, poziciju, nacionalnost, dob, broj dresa i visinu, pa se igra ponaša kao nogometni Wordle za navijače koji vole HNL, reprezentaciju i najveće svjetske klubove.': 'Nogomandala is a daily football guessing game where you find the secret footballer using real football clues. Each guess compares club, league, position, nationality, age, shirt number and height, so the game behaves like a football Wordle for fans of HNL, the national team and the biggest world clubs.',
+    'Možeš igrati HNL mod s igračima iz hrvatske lige ili širi mod sa svim igračima u bazi. Novi puzzle dolazi svaki dan u lokalnu ponoć, a težinu možeš prilagoditi ovisno o tome želiš li lagani, normalni ili teži izazov.': 'You can play HNL mode with players from the Croatian league or a wider mode with all players in the database. A new puzzle arrives every day at local midnight, and you can adjust difficulty depending on whether you want an easy, normal or harder challenge.',
+    'Koja je tvoja prirodna pozicija na terenu?': 'What is your natural position on the pitch?',
+    'Napadač / "deveti"': 'Striker / number nine',
+    'Krilo (lijevo / desno)': 'Winger (left / right)',
+    'Vezni — kreativac': 'Midfielder - creator',
+    'Defenzivni vezni': 'Defensive midfielder',
+    'Bočni branič': 'Full-back',
+    'Stoper': 'Center-back',
+    'Vratar': 'Goalkeeper',
+    'Što ti je najveći užitak na terenu?': 'What do you enjoy most on the pitch?',
+    'Zabiti gol': 'Scoring a goal',
+    'Dati ključnu asistenciju': 'Making the key assist',
+    'Driblati i provući protivnika': 'Dribbling past an opponent',
+    'Spektakularna obrana ili presretanje': 'A spectacular save or interception',
+    'Tvoj fizički profil najbolje opisuje:': 'Your physical profile is best described as:',
+    'Visok i jak — dominiram fizički': 'Tall and strong - physically dominant',
+    'Brz kao munja': 'Fast as lightning',
+    'Sitan, tehničan, brz na nogama': 'Small, technical and quick-footed',
+    'Izdržljiv — trčim 90 minuta bez problema': 'Enduring - I can run 90 minutes easily',
+    'Kako rješavaš pritisak protivnika?': 'How do you handle opponent pressure?',
+    'Iskoristim brzinu da pobjegnem': 'I use speed to get away',
+    'Odigram jednostavno, jedan-dva s suigračem': 'I play simple, one-two with a teammate',
+    'Dribling, finta, izlazak': 'Dribble, feint, escape',
+    'Šut iz prve, ne dam loptu': 'First-time shot, I do not give up the ball',
+    'Tvoj omiljeni potez:': 'Your favorite move:',
+    'Bicikl ili volej': 'Bicycle kick or volley',
+    'Maradona finta / panna': 'Maradona turn / nutmeg',
+    'Pas iza obrane "u prazno"': 'Pass behind the defense into space',
+    'Klizeći start ili presretanje': 'Slide tackle or interception',
+    'Tvoja uloga u svlačionici je:': 'Your role in the dressing room is:',
+    'Vođa — motiviram ekipu': 'Leader - I motivate the team',
+    'Tihi profesionalac': 'Quiet professional',
+    'Šaljivac — razbijam tenziju': 'Joker - I break the tension',
+    'Slušam i učim': 'I listen and learn',
+    'Tvoj stil igre je više:': 'Your playing style is more:',
+    'Eksplozivan i impulzivan': 'Explosive and impulsive',
+    'Smiren i hladnokrvan': 'Calm and composed',
+    'Tvrd i borben': 'Tough and combative',
+    'Karizmatičan — nosim ekipu': 'Charismatic - I carry the team',
+    'Ekipa gubi 0:1, 10 minuta do kraja. Što radiš?': 'Your team is losing 0-1 with 10 minutes left. What do you do?',
+    'Sam idem riješiti — driblam i šutiram': 'I try to solve it myself - dribble and shoot',
+    'Smirim igru, organiziram napad': 'I calm the game and organize the attack',
+    'Trčim svuda, presing po lopti': 'I run everywhere, pressing the ball',
+    'Idem prema gore i tražim pas iza obrane': 'I move forward and look for a pass behind the defense',
+    'Tvoj idol — koji tip igrača?': 'Your idol - what type of player?',
+    'Klasični napadač "9-ka"': 'Classic number 9 striker',
+    'Kreativni "10-ka"': 'Creative number 10',
+    'Box-to-box vezni': 'Box-to-box midfielder',
+    'Stoper-vođa': 'Leader center-back',
+    'Tvoja mentalna jakost najbolje opisuje:': 'Your mental strength is best described as:',
+    'Stalno tražim loptu — želim biti u centru igre': 'I always ask for the ball - I want to be central',
+    'Strpljiv — čekam svoj trenutak': 'Patient - I wait for my moment',
+    'Borac do kraja — nikad ne odustajem': 'Fighter until the end - I never give up',
+    'Hladna glava u najtežim trenucima': 'Cool head in the hardest moments',
+    'Kako quiz odlučuje koji sam tip igrača?': 'How does the quiz decide what type of player I am?',
+    'Mogu li ponoviti quiz?': 'Can I retake the quiz?',
+    'Mogu li podijeliti rezultat na društvenim mrežama?': 'Can I share the result on social media?',
+    'Tko su igrači u rezultatima?': 'Who are the players in the results?',
+    'Je li quiz besplatan?': 'Is the quiz free?',
+    'match': 'match',
+    'Liga:': 'League:',
+    'Pozicija:': 'Position:',
+    'Kontinent reprezentacije:': 'National team continent:',
+    'Visina je': 'Height is',
+    'Broj dresa je': 'Shirt number is',
+    '185 cm ili više': '185 cm or taller',
+    'ispod 185 cm': 'under 185 cm',
+    '20 ili veći': '20 or higher',
+    'ispod 20': 'under 20',
+    'Hint nakon 2. pokušaja': 'Hint after 2 guesses',
+    'Hint nakon 3. pokušaja': 'Hint after 3 guesses',
+    'Hint nakon 4. pokušaja': 'Hint after 4 guesses',
+    'Pogodio si': 'You guessed',
+    'u': 'in',
+    'tajni igrač': 'secret player',
+    'točno': 'correct',
+    'blizu': 'close',
+    'krivo': 'wrong',
+    'veću': 'higher',
+    'vrijednost': 'value',
   },
 };
 
+const normalizeText = (text) => text.replace(/\s+/g, ' ').trim();
+
+const buildNormalizedDictionary = (dictionary) =>
+  Object.entries(dictionary).reduce((next, [key, value]) => {
+    next[normalizeText(key)] = value;
+    return next;
+  }, {});
+
 const translateNodeText = (node, dictionary) => {
   const original = node.nodeValue;
-  const trimmed = original.trim();
-  if (!trimmed || !dictionary[trimmed]) return;
+  const normalized = normalizeText(original);
+  if (!normalized) return;
 
-  node.nodeValue = original.replace(trimmed, dictionary[trimmed]);
+  if (!dictionary[normalized]) {
+    const translated = Object.entries(dictionary)
+      .filter(([key]) => key.length > 3 && normalized.includes(key))
+      .reduce((value, [key, translatedValue]) => value.replace(key, translatedValue), normalized);
+
+    if (translated !== normalized) {
+      node.nodeValue = translated;
+    }
+    return;
+  }
+
+  node.nodeValue = dictionary[normalized];
 };
 
 const translateStaticDom = (root, dictionary) => {
@@ -535,8 +762,9 @@ const translateStaticDom = (root, dictionary) => {
   root.querySelectorAll('[placeholder], [aria-label], [title]').forEach((el) => {
     ['placeholder', 'aria-label', 'title'].forEach((attr) => {
       const value = el.getAttribute(attr);
-      if (value && dictionary[value.trim()]) {
-        el.setAttribute(attr, dictionary[value.trim()]);
+      const normalized = value ? normalizeText(value) : '';
+      if (normalized && dictionary[normalized]) {
+        el.setAttribute(attr, dictionary[normalized]);
       }
     });
   });
@@ -568,7 +796,7 @@ export const LanguageProvider = ({ children }) => {
   useEffect(() => {
     if (typeof document === 'undefined' || language !== 'en') return undefined;
 
-    const dictionary = staticTextTranslations.en;
+    const dictionary = buildNormalizedDictionary(staticTextTranslations.en);
     const translate = () => translateStaticDom(document.body, dictionary);
     const frame = window.requestAnimationFrame(translate);
     const observer = new MutationObserver(() => {
