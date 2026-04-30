@@ -1,54 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import '../App.css';
 import './LandingPage.css';
 import './SemaforOnline.css';
 import { useSeo } from '../hooks/useSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
-import NavDropdown from './NavDropdown';
 import FaqItem from './FaqItem';
+import PublicPageNav from './PublicPageNav';
 
-const TOOLS_MENU = [
-  {
-    to: '/generator-timova',
-    label: 'Generator timova',
-    icon: '🎲',
-    description: 'Nasumična podjela igrača u timove - bez registracije.',
-  },
-  {
-    to: '/raspored-turnira',
-    label: 'Raspored turnira',
-    icon: '📅',
-    description: 'Generator rasporeda svi protiv svih i kup sustav.',
-  },
-  {
-    to: '/semafor-online',
-    label: 'Online semafor',
-    icon: '⏱️',
-    description: 'Digitalni semafor s timerom, rezultatom i kartonima.',
-  },
-];
-
-const GAMES_MENU = [
-  {
-    to: '/penalty-shootout',
-    label: 'Penalty shootout',
-    icon: '11',
-    description: 'Simulator jedanaesteraca - pucaj i brani protiv kompjutera.',
-  },
-  {
-    to: '/koji-si-igrac',
-    label: 'Koji si tip igrača?',
-    icon: '⚽',
-    description: 'Quiz - otkrij kojeg poznatog nogometaša najviše podsjećaš.',
-  },
-  {
-    to: '/nogomandala',
-    label: 'Nogomandala',
-    icon: '🎯',
-    description: 'Pogodi tajnog nogometaša u 8 pokušaja - novi puzzle svaki dan.',
-  },
-];
 
 const TEAM_COLORS = [
   '#00f5a0',
@@ -302,21 +260,7 @@ const SemaforOnline = () => {
 
   return (
     <div className="landing scoreboard-page">
-      <header className="landing-nav scoreboard-nav">
-        <div className="landing-nav-inner">
-          <Link to="/" className="landing-logo" style={{ textDecoration: 'none' }}>
-            <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
-            <span className="landing-logo-text">StatArena</span>
-          </Link>
-          <nav className="landing-nav-links">
-            <Link to="/">Početna</Link>
-            <NavDropdown label="Alati" items={TOOLS_MENU} />
-            <NavDropdown label="Igre" items={GAMES_MENU} />
-            <Link to="/login" className="landing-nav-login">Prijava</Link>
-            <Link to="/register" className="btn btn-primary landing-nav-cta">Registriraj se</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicPageNav className="scoreboard-nav" />
 
       <main className="scoreboard-shell">
         <section
@@ -585,3 +529,4 @@ const SemaforOnline = () => {
 };
 
 export default SemaforOnline;
+

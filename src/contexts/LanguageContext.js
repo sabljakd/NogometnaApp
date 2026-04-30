@@ -150,6 +150,36 @@ const translations = {
       tournamentSchedule: 'Raspored turnira',
       scoreboard: 'Online semafor',
     },
+    legal: {
+      badge: 'Pravno',
+      privacyTitle: 'Pravila privatnosti',
+      privacyDescription: 'Kako StatArena prikuplja, koristi i čuva podatke korisnika i timova.',
+      termsTitle: 'Uvjeti korištenja',
+      termsDescription: 'Osnovna pravila za korištenje StatArene i podataka u timovima.',
+      deletionTitle: 'Brisanje računa i podataka',
+      deletionDescription: 'Kako korisnik može zatražiti brisanje računa, profila i povezanih podataka.',
+      updated: 'Zadnje ažuriranje: 25. travnja 2026.',
+      privacySections: [
+        ['Podaci koje spremamo', 'Kada otvoriš račun, spremamo osnovne podatke potrebne za rad aplikacije: email adresu, korisnički identifikator, ime ili prikazno ime i vrijeme kreiranja ili ažuriranja profila. Kada kreiraš ili koristiš tim, spremamo podatke o timu, igračima, članovima, rasporedu, utakmicama i statistikama.'],
+        ['Zašto ih koristimo', 'Podatke koristimo za prijavu, verifikaciju računa, prikaz tvojih timova, povezivanje pozvanih igrača s njihovim računom, vođenje statistike i osnovnu administraciju aplikacije. Ne prodajemo korisničke podatke.'],
+        ['Tko može vidjeti podatke', 'Javni timovi i njihove statistike mogu biti vidljivi posjetiteljima koji imaju link ili pregledavaju direktorij. Podaci privatnih i zaključanih timova trebaju se koristiti samo u skladu s postavkama pristupa tima. Vlasnik tima vidi i upravlja podacima članova svojeg tima.'],
+        ['Servisi koje koristimo', 'StatArena koristi Firebase za autentikaciju, bazu podataka i hosting aplikacijskih podataka. Ako se u budućnosti uključi analitika ili drugi servis, ova pravila će se ažurirati prije ili u trenutku uključivanja.'],
+        ['Brisanje i kontakt', 'Možeš zatražiti izvoz, ispravak ili brisanje svojih podataka. Za zahtjev pošalji email s email adrese povezane s računom.'],
+      ],
+      termsSections: [
+        ['Korištenje aplikacije', 'StatArena je alat za organizaciju rekreativnog nogometa, rasporeda, timova i statistike. Koristi aplikaciju zakonito, pošteno i bez pokušaja neovlaštenog pristupa tuđim računima, timovima ili podacima.'],
+        ['Odgovornost vlasnika tima', 'Vlasnik tima odgovoran je za podatke koje unosi, uključujući imena, email adrese pozvanih članova, rezultate i statistike. Unosi samo podatke koje imaš pravo koristiti i ukloni podatke ako član tima to opravdano zatraži.'],
+        ['Dostupnost i promjene', 'Aplikacija se razvija i može se mijenjati. Trudimo se sačuvati podatke i stabilnost servisa, ali ne garantiramo neprekidan rad bez grešaka.'],
+        ['Zabrane', 'Nije dopušteno zloupotrebljavati aplikaciju, automatizirano opterećivati servis, objavljivati uvredljiv ili nezakonit sadržaj, niti pokušavati zaobići sigurnosna pravila.'],
+        ['Kontakt', 'Za pitanja o uvjetima korištenja javi se na navedenu kontakt adresu.'],
+      ],
+      deletionSections: [
+        ['Kako zatražiti brisanje', 'Pošalji zahtjev s email adrese koja je povezana s tvojim StatArena računom. U poruci navedi da želiš brisanje računa i, ako je bitno, nazive timova na koje se zahtjev odnosi.'],
+        ['Što se briše', 'Brišemo korisnički profil i podatke koji su direktno vezani uz račun. Ako si vlasnik tima, možemo obrisati i tim koji si kreirao, uključujući članove, utakmice, raspored i statistike tog tima.'],
+        ['Podaci u tuđim timovima', 'Ako si član tima koji vodi druga osoba, dio statistike može ostati u timskoj evidenciji radi integriteta rezultata. Na zahtjev možemo ukloniti ili anonimizirati osobne oznake poput email adrese i prikaznog imena.'],
+        ['Rok obrade', 'Zahtjeve obrađujemo u razumnom roku nakon provjere da zahtjev dolazi s email adrese povezane s računom.'],
+      ],
+    },
   },
   en: {
     common: {
@@ -297,7 +327,219 @@ const translations = {
       tournamentSchedule: 'Tournament schedule',
       scoreboard: 'Online scoreboard',
     },
+    legal: {
+      badge: 'Legal',
+      privacyTitle: 'Privacy Policy',
+      privacyDescription: 'How StatArena collects, uses and protects user and team data.',
+      termsTitle: 'Terms of Use',
+      termsDescription: 'Basic rules for using StatArena and team data.',
+      deletionTitle: 'Account and data deletion',
+      deletionDescription: 'How a user can request deletion of an account, profile and related data.',
+      updated: 'Last updated: April 25, 2026.',
+      privacySections: [
+        ['Data we store', 'When you create an account, we store the basic data required for the app to work: email address, user identifier, name or display name, and profile creation or update time. When you create or use a team, we store team, player, member, schedule, match and statistics data.'],
+        ['Why we use it', 'We use data for login, account verification, showing your teams, connecting invited players with their accounts, keeping statistics and basic app administration. We do not sell user data.'],
+        ['Who can see the data', 'Public teams and their statistics may be visible to visitors who have a link or browse the directory. Data from private and locked teams should only be used according to the team access settings. The team owner can view and manage data for members of that team.'],
+        ['Services we use', 'StatArena uses Firebase for authentication, database services and hosting application data. If analytics or another service is added in the future, this policy will be updated before or when that service is enabled.'],
+        ['Deletion and contact', 'You can request export, correction or deletion of your data. Send the request from the email address connected to your account.'],
+      ],
+      termsSections: [
+        ['Using the app', 'StatArena is a tool for organizing recreational football, schedules, teams and statistics. Use the app lawfully, fairly and without attempting unauthorized access to other accounts, teams or data.'],
+        ['Team owner responsibility', 'The team owner is responsible for the data they enter, including names, email addresses of invited members, results and statistics. Enter only data you have the right to use and remove data if a team member reasonably requests it.'],
+        ['Availability and changes', 'The app is under active development and may change. We work to preserve data and service stability, but we do not guarantee uninterrupted or error-free operation.'],
+        ['Prohibited use', 'You may not abuse the app, overload the service through automation, publish offensive or unlawful content, or attempt to bypass security rules.'],
+        ['Contact', 'For questions about the Terms of Use, contact us at the listed contact address.'],
+      ],
+      deletionSections: [
+        ['How to request deletion', 'Send a request from the email address connected to your StatArena account. In the message, state that you want account deletion and, if relevant, the names of teams the request applies to.'],
+        ['What is deleted', 'We delete the user profile and data directly tied to the account. If you are a team owner, we can also delete a team you created, including members, matches, schedules and statistics for that team.'],
+        ['Data in other people’s teams', 'If you are a member of a team managed by someone else, some statistics may remain in the team record to preserve result integrity. On request, we can remove or anonymize personal identifiers such as email address and display name.'],
+        ['Processing time', 'We process requests within a reasonable time after verifying that the request comes from the email address connected to the account.'],
+      ],
+    },
   },
+};
+
+const staticTextTranslations = {
+  en: {
+    'Početna': 'Home',
+    'Prijava': 'Log in',
+    'Registracija': 'Sign up',
+    'Registriraj se': 'Sign up',
+    'Generator timova': 'Team generator',
+    'Raspored turnira': 'Tournament schedule',
+    'Online semafor': 'Online scoreboard',
+    'Aplikacija za rekreativni nogomet': 'App for recreational football',
+    'Besplatno · Bez registracije · Radi na mobitelu': 'Free · No registration · Works on mobile',
+    'Imena igrača': 'Player names',
+    '(svako u novi red ili odvojeno zarezom)': '(one per line or separated by commas)',
+    'Broj timova': 'Number of teams',
+    'Igrača po timu:': 'Players per team:',
+    'Ukupno timova:': 'Total teams:',
+    'Promiješaj i podijeli': 'Shuffle and split',
+    'Podjela timova': 'Team split',
+    'Promiješaj ponovo': 'Shuffle again',
+    'Kopiraj': 'Copy',
+    'Kopirano!': 'Copied!',
+    'Ubaci primjer': 'Add example',
+    'Obriši sve': 'Clear all',
+    'Za što sve možeš koristiti generator timova': 'What you can use the team generator for',
+    'Kako radi generator timova': 'How the team generator works',
+    'Često postavljena pitanja o generatoru timova': 'Team generator FAQ',
+    'Unesi imena': 'Enter names',
+    'Odaberi broj timova': 'Choose number of teams',
+    'Promiješaj': 'Shuffle',
+    'Ekipe / timovi': 'Teams',
+    '(svaka u novi red ili odvojeno zarezom)': '(one per line or separated by commas)',
+    'Format turnira': 'Tournament format',
+    'Svi protiv svih': 'Round-robin',
+    'Kup / eliminacija': 'Cup / elimination',
+    'Tko izgubi - ispada': 'Lose and you are out',
+    'Dvokružno (svatko sa svakim dvaput)': 'Double round-robin (everyone plays everyone twice)',
+    'Napredne postavke (termin i trajanje)': 'Advanced settings (time and duration)',
+    'Početak': 'Start',
+    'Trajanje (min)': 'Duration (min)',
+    'Pauza (min)': 'Break (min)',
+    'Broj terena': 'Number of pitches',
+    'Ukupno utakmica:': 'Total matches:',
+    'Kola:': 'Rounds:',
+    'Rundi:': 'Rounds:',
+    'Po kolu:': 'Per round:',
+    'Napravi raspored': 'Create schedule',
+    'Raspored utakmica': 'Match schedule',
+    'Turnirska ljestva (kup)': 'Tournament bracket (cup)',
+    'Novi ždrijeb': 'New draw',
+    'Isprintaj': 'Print',
+    'pobjednik': 'winner',
+    'prolaz': 'advance',
+    'pauza': 'bye',
+    'Za koje sve turnire možeš koristiti generator rasporeda': 'What tournaments you can use the schedule generator for',
+    'Kako radi generator rasporeda turnira': 'How the tournament schedule generator works',
+    'Često postavljena pitanja o rasporedu turnira': 'Tournament schedule FAQ',
+    'Unesi ekipe': 'Enter teams',
+    'Odaberi format': 'Choose format',
+    'Postavi detalje': 'Set details',
+    'Online semafor za nogomet': 'Online football scoreboard',
+    'Digitalni semafor za nogomet': 'Digital football scoreboard',
+    'Izađi iz full screena': 'Exit full screen',
+    'Full screen': 'Full screen',
+    'Poluvrijeme': 'Half',
+    'Pauza': 'Pause',
+    'Start': 'Start',
+    'Reset timer': 'Reset timer',
+    'Žuti': 'Yellow',
+    'Crveni': 'Red',
+    'Postavke utakmice': 'Match settings',
+    'Trajanje poluvremena': 'Half duration',
+    'Smjer brojenja': 'Timer direction',
+    'Odbrojavanje': 'Countdown',
+    'Broji prema gore': 'Count up',
+    'Zvuk na kraj vremena': 'Sound at full time',
+    'Boje ekipa': 'Team colors',
+    'Sljedeće poluvrijeme': 'Next half',
+    'Reset utakmice': 'Reset match',
+    'Semafor na TV-u ili tabletu': 'Scoreboard on TV or tablet',
+    'Brojač vremena za poluvrijeme': 'Half timer',
+    'Rezultat i kartoni na jednom mjestu': 'Score and cards in one place',
+    'Često postavljena pitanja o online semaforu': 'Online scoreboard FAQ',
+    'Penalty shootout - simulator jedanaesteraca': 'Penalty shootout simulator',
+    'TI': 'YOU',
+    'pucaš': 'shooting',
+    'braniš': 'saving',
+    'GOL!': 'GOAL!',
+    'OBRANA!': 'SAVE!',
+    'Spreman za jedanaesterce?': 'Ready for penalties?',
+    'Start meč': 'Start match',
+    'Pobjeda!': 'Win!',
+    'Poraz': 'Defeat',
+    'Izjednačeno': 'Draw',
+    'Konačni rezultat:': 'Final score:',
+    'Igraj ponovno': 'Play again',
+    'Lijevo': 'Left',
+    'Sredina': 'Center',
+    'Desno': 'Right',
+    'Novi meč': 'New match',
+    'Kako radi Penalty Shootout?': 'How does Penalty Shootout work?',
+    'Pucaj': 'Shoot',
+    'Brani': 'Save',
+    '5 + 5 udaraca': '5 + 5 shots',
+    'Sudden death': 'Sudden death',
+    'Često postavljena pitanja o Penalty Shootoutu': 'Penalty Shootout FAQ',
+    'Koji si tip igrača?': 'What type of player are you?',
+    'Pokreni quiz →': 'Start quiz →',
+    'Bez registracije': 'No registration',
+    'Bez instalacije': 'No installation',
+    'Slika za Instagram & TikTok': 'Image for Instagram & TikTok',
+    'TI SI': 'YOU ARE',
+    'Tvoje jake strane': 'Your strengths',
+    'Pazi na ovo': 'Watch out for this',
+    'Savjet': 'Advice',
+    'Generiranje...': 'Generating...',
+    '📸 Preuzmi sliku za Instagram / TikTok': '📸 Download image for Instagram / TikTok',
+    '🔗 Podijeli rezultat': '🔗 Share result',
+    '↻ Pokreni ponovo': '↻ Start again',
+    'Vidi top 5 najbližih': 'See top 5 closest',
+    'Kako radi quiz "Koji si tip igrača?"': 'How does the “What type of player are you?” quiz work?',
+    'Odgovori na 10 pitanja': 'Answer 10 questions',
+    'Pogledaj rezultat': 'See the result',
+    'Preuzmi sliku': 'Download image',
+    'Izazovi prijatelje': 'Challenge friends',
+    'Često postavljena pitanja o quizu': 'Quiz FAQ',
+    'Pitanje': 'Question',
+    'Natrag': 'Back',
+    'Otkaži': 'Cancel',
+    'Nogomandala': 'Nogomandala',
+    'Mod igre': 'Game mode',
+    'Težina': 'Difficulty',
+    'Svi igrači': 'All players',
+    'Samo HNL': 'HNL only',
+    'Lagano': 'Easy',
+    'Normalno': 'Normal',
+    'Teško': 'Hard',
+    'Pogodi': 'Guess',
+    'Preostalo pokušaja:': 'Guesses remaining:',
+    'Otvori hint': 'Open hint',
+    'Bravo!': 'Great job!',
+    'Game over': 'Game over',
+    'Podijeli rezultat': 'Share result',
+    'Kako se igra?': 'How to play?',
+    'Nogometni Wordle za HNL i svjetske igrače': 'Football Wordle for HNL and world players',
+  },
+};
+
+const translateNodeText = (node, dictionary) => {
+  const original = node.nodeValue;
+  const trimmed = original.trim();
+  if (!trimmed || !dictionary[trimmed]) return;
+
+  node.nodeValue = original.replace(trimmed, dictionary[trimmed]);
+};
+
+const translateStaticDom = (root, dictionary) => {
+  if (!root || !dictionary) return;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT'].includes(parent.tagName)) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  textNodes.forEach((node) => translateNodeText(node, dictionary));
+
+  root.querySelectorAll('[placeholder], [aria-label], [title]').forEach((el) => {
+    ['placeholder', 'aria-label', 'title'].forEach((attr) => {
+      const value = el.getAttribute(attr);
+      if (value && dictionary[value.trim()]) {
+        el.setAttribute(attr, dictionary[value.trim()]);
+      }
+    });
+  });
 };
 
 const LanguageContext = createContext(null);
@@ -321,6 +563,30 @@ export const LanguageProvider = ({ children }) => {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, language);
     document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || language !== 'en') return undefined;
+
+    const dictionary = staticTextTranslations.en;
+    const translate = () => translateStaticDom(document.body, dictionary);
+    const frame = window.requestAnimationFrame(translate);
+    const observer = new MutationObserver(() => {
+      window.requestAnimationFrame(translate);
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['placeholder', 'aria-label', 'title'],
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [language]);
 
   const value = useMemo(() => {
