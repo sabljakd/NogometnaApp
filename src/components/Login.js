@@ -3,6 +3,7 @@ import { useHistory, Link } from 'react-router-dom';
 import { auth, db, signInWithEmailAndPassword, getDoc, doc } from '../firebase';
 import { setDoc, serverTimestamp } from 'firebase/firestore';
 import { claimMembership, normalizeEmail } from '../utils/membership';
+import { useTranslation } from '../contexts/LanguageContext';
 import '../App.css';
 
 const Login = ({ setUser }) => {
@@ -10,6 +11,7 @@ const Login = ({ setUser }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const history = useHistory();
+  const { t } = useTranslation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -52,16 +54,16 @@ const Login = ({ setUser }) => {
       setUser({ ...user, email: normalizedEmail, displayName, isAdmin });
       history.push(isAdmin ? '/admin-stats' : '/');
     } catch (err) {
-      setError('Neispravni podaci za prijavu.');
+      setError(t('auth.loginError'));
     }
   };
 
   return (
     <div className="container">
-      <h2>Prijava</h2>
+      <h2>{t('auth.loginTitle')}</h2>
       {error && <p className="error-message" role="alert">{error}</p>}
-      <form onSubmit={handleLogin} method="post" action="#" aria-label="Prijava korisnika">
-        <label htmlFor="login-email" className="sr-only">Email adresa</label>
+      <form onSubmit={handleLogin} method="post" action="#" aria-label={t('auth.loginAria')}>
+        <label htmlFor="login-email" className="sr-only">{t('auth.emailLabel')}</label>
         <input
           id="login-email"
           name="email"
@@ -77,22 +79,22 @@ const Login = ({ setUser }) => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <label htmlFor="login-password" className="sr-only">Lozinka</label>
+        <label htmlFor="login-password" className="sr-only">{t('auth.passwordLabel')}</label>
         <input
           id="login-password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          placeholder="Lozinka"
+          placeholder={t('auth.passwordLabel')}
           className="input-field"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit">Prijavi se</button>
+        <button type="submit">{t('auth.loginSubmit')}</button>
       </form>
       <p style={{ marginTop: 12, textAlign: 'right' }}>
-        <Link to="/forgot-password">Zaboravljena lozinka?</Link>
+        <Link to="/forgot-password">{t('auth.forgotPassword')}</Link>
       </p>
     </div>
   );

@@ -39,16 +39,19 @@ import {
   TermsOfUse,
 } from './components/LegalPage';
 import { TeamProvider, useTeam } from './contexts/TeamContext';
+import { LanguageProvider, useTranslation } from './contexts/LanguageContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner } from './hooks/useIsTeamOwner';
 import { claimMembership, normalizeEmail } from './utils/membership';
 import { APP_VERSION, APP_COMMIT } from './version';
+import LanguageSwitcher from './components/LanguageSwitcher';
 import './App.css';
 
 const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
   const tp = useTeamPath();
   const isTeamOwner = useIsTeamOwner(user);
   const { teamId } = useTeam();
+  const { t } = useTranslation();
   const hasScopedTeam = Boolean(teamId);
 
   return (
@@ -56,19 +59,20 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
       <h1>StatArena</h1>
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>Početna</Link>
+        <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</Link>
         {hasScopedTeam && isTeamOwner && (
-          <Link to={tp('/schedule')} onClick={closeMenu}>Upravljanje</Link>
+          <Link to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</Link>
         )}
-        {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>Profil</Link>}
-        {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>Podjela Timova</Link>}
-        <Link to="/directory" onClick={closeMenu}>Timovi</Link>
-        <Link to="/pravila-privatnosti" onClick={closeMenu}>Privatnost</Link>
+        {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</Link>}
+        {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>{t('nav.division')}</Link>}
+        <Link to="/directory" onClick={closeMenu}>{t('nav.teams')}</Link>
+        <Link to="/pravila-privatnosti" onClick={closeMenu}>{t('nav.privacy')}</Link>
         {hasScopedTeam && isTeamOwner && (
-          <Link to={tp('/settings')} onClick={closeMenu}>Postavke</Link>
+          <Link to={tp('/settings')} onClick={closeMenu}>{t('nav.settings')}</Link>
         )}
         {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
-        <button onClick={() => { onLogout(); closeMenu(); }}>Odjava</button>
+        <LanguageSwitcher />
+        <button onClick={() => { onLogout(); closeMenu(); }}>{t('nav.logout')}</button>
       </div>
     </nav>
   );
@@ -158,24 +162,29 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
   </>
 );
 
-const PublicNav = () => (
-  <header className="public-nav">
-    <div className="public-nav-inner">
-      <Link to="/" className="public-nav-brand">
-        <span className="public-nav-mark" role="img" aria-label="Nogometna lopta">⚽</span>
-        <span className="public-nav-text">StatArena</span>
-      </Link>
-      <nav className="public-nav-links">
-        <Link to="/directory">Timovi</Link>
-        <Link to="/pravila-privatnosti">Privatnost</Link>
-        <Link to="/login" className="public-nav-login">Prijava</Link>
-        <Link to="/register" className="btn btn-primary public-nav-cta">
-          Registracija
+const PublicNav = () => {
+  const { t } = useTranslation();
+
+  return (
+    <header className="public-nav">
+      <div className="public-nav-inner">
+        <Link to="/" className="public-nav-brand">
+          <span className="public-nav-mark" role="img" aria-label={t('common.brandBall')}>⚽</span>
+          <span className="public-nav-text">StatArena</span>
         </Link>
-      </nav>
-    </div>
-  </header>
-);
+        <nav className="public-nav-links">
+          <Link to="/directory">{t('nav.teams')}</Link>
+          <Link to="/pravila-privatnosti">{t('nav.privacy')}</Link>
+          <LanguageSwitcher />
+          <Link to="/login" className="public-nav-login">{t('nav.login')}</Link>
+          <Link to="/register" className="btn btn-primary public-nav-cta">
+            {t('nav.register')}
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+};
 
 const PublicShell = ({ children }) => (
   <>
@@ -184,7 +193,10 @@ const PublicShell = ({ children }) => (
   </>
 );
 
-const AnonApp = ({ setUser }) => (
+const AnonApp = ({ setUser }) => {
+  const { t } = useTranslation();
+
+  return (
   <Switch>
     <Route
       path="/pravila-privatnosti"
@@ -216,7 +228,7 @@ const AnonApp = ({ setUser }) => (
         <div className="auth-container">
           <Login setUser={setUser} />
           <p>
-            Nemate račun? <Link to="/register">Registrirajte se ovdje</Link>.
+            {t('auth.noAccount')} <Link to="/register">{t('auth.registerHere')}</Link>.
           </p>
         </div>
       )}
@@ -227,7 +239,7 @@ const AnonApp = ({ setUser }) => (
         <div className="auth-container">
           <Register setUser={setUser} />
           <p>
-            Već imate račun? <Link to="/login">Prijavite se ovdje</Link>.
+            {t('auth.alreadyAccount')} <Link to="/login">{t('auth.loginHere')}</Link>.
           </p>
         </div>
       )}
@@ -321,11 +333,13 @@ const AnonApp = ({ setUser }) => (
       )}
     />
   </Switch>
-);
+  );
+};
 
 const AppBody = () => {
   const [user, setUser] = useState(null);
   const history = useHistory();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -410,7 +424,7 @@ const AppBody = () => {
   };
 
   if (loading) {
-    return <div className="loading-screen">Učitavanje...</div>;
+    return <div className="loading-screen">{t('common.loading')}</div>;
   }
 
   return (
@@ -451,9 +465,11 @@ const AppBody = () => {
 const App = () => {
   return (
     <Router>
-      <TeamProvider>
-        <AppBody />
-      </TeamProvider>
+      <LanguageProvider>
+        <TeamProvider>
+          <AppBody />
+        </TeamProvider>
+      </LanguageProvider>
     </Router>
   );
 };

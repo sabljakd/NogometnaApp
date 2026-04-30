@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { auth, sendPasswordResetEmail } from '../firebase';
+import { useTranslation } from '../contexts/LanguageContext';
 import '../App.css';
 
 /**
@@ -13,12 +14,13 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState(null); // null | 'sending' | 'sent' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
+  const { t } = useTranslation();
 
   const handleReset = async (e) => {
     e.preventDefault();
     if (!email.trim()) {
       setStatus('error');
-      setErrorMsg('Unesi svoj email.');
+      setErrorMsg(t('auth.forgotEmpty'));
       return;
     }
 
@@ -35,10 +37,10 @@ const ForgotPassword = () => {
       // Firebase vraća auth/user-not-found, auth/invalid-email, auth/too-many-requests...
       if (err.code === 'auth/invalid-email') {
         setStatus('error');
-        setErrorMsg('Email format nije ispravan.');
+        setErrorMsg(t('auth.forgotInvalid'));
       } else if (err.code === 'auth/too-many-requests') {
         setStatus('error');
-        setErrorMsg('Previše pokušaja. Pokušaj opet za par minuta.');
+        setErrorMsg(t('auth.forgotTooMany'));
       } else {
         // Za sve ostalo (uključujući user-not-found) — pokaži success da ne odajemo postojanje accounta.
         setStatus('sent');
@@ -48,34 +50,32 @@ const ForgotPassword = () => {
 
   return (
     <div className="container">
-      <h2>Zaboravljena lozinka</h2>
+      <h2>{t('auth.forgotTitle')}</h2>
 
       {status === 'sent' ? (
         <div>
           <p style={{ marginBottom: 12 }}>
-            Ako postoji račun povezan s adresom <strong>{email}</strong>, poslali
-            smo ti email s linkom za postavljanje nove lozinke.
+            {t('auth.forgotSentStart')} <strong>{email}</strong>, {t('auth.forgotSentEnd')}
           </p>
           <p style={{ color: 'var(--text-2)', fontSize: 14, marginBottom: 20 }}>
-            Provjeri i Spam / Junk folder ako ne vidiš mail u Inboxu za par minuta.
+            {t('auth.forgotSpam')}
           </p>
           <Link to="/login" className="btn btn-secondary">
-            Natrag na prijavu
+            {t('auth.backToLogin')}
           </Link>
         </div>
       ) : (
         <>
           <p style={{ color: 'var(--text-2)', marginBottom: 16 }}>
-            Upiši email kojim si se registrirao i poslat ćemo ti link za
-            postavljanje nove lozinke.
+            {t('auth.forgotIntro')}
           </p>
 
           {status === 'error' && errorMsg && (
             <p className="error-message">{errorMsg}</p>
           )}
 
-          <form onSubmit={handleReset} method="post" action="#" aria-label="Reset lozinke">
-            <label htmlFor="forgot-email" className="sr-only">Email adresa</label>
+          <form onSubmit={handleReset} method="post" action="#" aria-label={t('auth.resetAria')}>
+            <label htmlFor="forgot-email" className="sr-only">{t('auth.emailLabel')}</label>
             <input
               id="forgot-email"
               name="email"
@@ -94,12 +94,12 @@ const ForgotPassword = () => {
               autoFocus
             />
             <button type="submit" disabled={status === 'sending'}>
-              {status === 'sending' ? 'Šaljem...' : 'Pošalji link za reset'}
+              {status === 'sending' ? t('auth.sending') : t('auth.sendReset')}
             </button>
           </form>
 
           <p style={{ marginTop: 16 }}>
-            Sjetio si se? <Link to="/login">Natrag na prijavu</Link>
+            {t('auth.remembered')} <Link to="/login">{t('auth.backToLogin')}</Link>
           </p>
         </>
       )}

@@ -192,6 +192,49 @@ input, select, textarea, button { font-family: inherit; }
   border-color: rgba(239, 68, 68, 0.3);
 }
 
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+
+.language-switcher button,
+.navbar-links .language-switcher button {
+  min-width: 34px;
+  margin: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.language-switcher button:hover,
+.navbar-links .language-switcher button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.language-switcher button.is-active,
+.navbar-links .language-switcher button.is-active {
+  color: #04120a;
+  background: var(--accent);
+}
+
+.navbar-links .language-switcher {
+  margin-left: 8px;
+}
+
 .hamburger {
   display: none;
   font-size: 22px;
@@ -240,6 +283,16 @@ input, select, textarea, button { font-family: inherit; }
     padding: 14px;
     font-size: 0.92rem;
     border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .navbar-links .language-switcher {
+    width: max-content;
+    margin: 12px 0 0;
+    align-self: center;
+  }
+  .navbar-links .language-switcher button {
+    width: auto;
+    padding: 6px 10px;
+    border: 0;
   }
 }
 
