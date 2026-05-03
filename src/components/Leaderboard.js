@@ -8,8 +8,8 @@ const Leaderboard = () => {
   const { teamId, teamData, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [sortedPlayers, setSortedPlayers] = useState([]);
-  const [sortType, setSortType] = useState('mvpPoints');
-  const [mvp, setMvp] = useState(null);
+  const [sortType] = useState('mvpPoints');
+  const [openModal, setOpenModal] = useState(null);
 
   useEffect(() => {
     if (!teamId) return;
@@ -37,11 +37,14 @@ const Leaderboard = () => {
     loadStats();
   }, [teamId]);
 
-  const getTopMVPs = (playersList) =>
-    [...playersList].sort((a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0));
+  const getTopMVPs = (list) =>
+    [...list].sort((a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0));
 
-  const sortLeaderboard = useCallback((playersList, type) => {
-    const sorted = [...playersList].sort((a, b) => {
+  const getTopScorers = (list) =>
+    [...list].sort((a, b) => Number(b.goals || 0) - Number(a.goals || 0));
+
+  const sortLeaderboard = useCallback((list, type) => {
+    const sorted = [...list].sort((a, b) => {
       const aVal = type === 'successRate' ? parseFloat(a[type] || 0) : Number(a[type] || 0);
       const bVal = type === 'successRate' ? parseFloat(b[type] || 0) : Number(b[type] || 0);
       return bVal - aVal;
@@ -52,19 +55,37 @@ const Leaderboard = () => {
   useEffect(() => {
     if (players.length === 0) {
       setSortedPlayers([]);
-      setMvp(null);
       return;
     }
     sortLeaderboard(players, sortType);
-    const best = [...players].sort(
-      (a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0)
-    )[0];
-    setMvp(best || null);
   }, [players, sortType, sortLeaderboard]);
+
+  useEffect(() => {
+    if (!openModal) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenModal(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openModal]);
 
   if (teamLoading) {
     return <div className="loading-screen">Ucitavanje tima...</div>;
   }
+
+  const modalRows =
+    openModal === 'scorers'
+      ? getTopScorers(sortedPlayers)
+      : openModal === 'mvp'
+      ? getTopMVPs(sortedPlayers)
+      : [];
+
+  const modalTitle =
+    openModal === 'scorers' ? 'Najbolji strijelci' : 'Top MVP igraci';
+  const modalValueLabel =
+    openModal === 'scorers' ? 'Golovi' : 'MVP bodovi';
+  const modalValue = (p) =>
+    openModal === 'scorers' ? p.goals || 0 : p.mvpPoints || 0;
 
   return (
     <div className="leaderboard-container">
@@ -80,56 +101,46 @@ const Leaderboard = () => {
                 fontSize: '0.85em',
               }}
             >
-              · {teamData.name}
+              {' '}
+              {teamData.name}
             </span>
           )}
         </h2>
       </div>
 
-      <div className="sort-buttons">
-        <button className={sortType === 'points' ? 'active' : ''} onClick={() => setSortType('points')}>
-          Bodovi
+      <div className="leaderboard-actions">
+        <button
+          type="button"
+          className="leaderboard-action-btn"
+          onClick={() => setOpenModal('scorers')}
+          disabled={sortedPlayers.length === 0}
+        >
+          Najbolji strijelci
         </button>
         <button
-          className={sortType === 'successPoints' ? 'active' : ''}
-          onClick={() => setSortType('successPoints')}
+          type="button"
+          className="leaderboard-action-btn"
+          onClick={() => setOpenModal('mvp')}
+          disabled={sortedPlayers.length === 0}
         >
-          Uspjesnost x Bodovi
-        </button>
-        <button
-          className={sortType === 'successRate' ? 'active' : ''}
-          onClick={() => setSortType('successRate')}
-        >
-          Uspjesnost
-        </button>
-        <button
-          className={sortType === 'goalDifference' ? 'active' : ''}
-          onClick={() => setSortType('goalDifference')}
-        >
-          Gol razlika
+          Top MVP igraci
         </button>
       </div>
 
-      {mvp && (
-        <div className="mvp-box">
-          <h3>MVP sezone: {mvp.name} · {mvp.mvpPoints} bodova</h3>
-        </div>
-      )}
-
       <div className="scroll-container">
-        <table className="leaderboard-table">
+        <table className="leaderboard-table compact">
           <thead>
             <tr>
               <th>#</th>
               <th>Igrac</th>
-              <th>Golovi</th>
-              <th>Asistencije</th>
-              <th>Uspjesnost x Bodovi</th>
-              <th>Uspjesnost</th>
-              <th>Bodovi</th>
-              <th>Gol razlika</th>
-              <th>Post. golovi</th>
-              <th>Prim. golovi</th>
+              <th>G</th>
+              <th>A</th>
+              <th>UxB</th>
+              <th>U%</th>
+              <th>B</th>
+              <th>+/-</th>
+              <th>GF</th>
+              <th>GA</th>
               <th>W</th>
               <th>D</th>
               <th>L</th>
@@ -165,28 +176,48 @@ const Leaderboard = () => {
         </table>
       </div>
 
-      {sortedPlayers.length > 0 && (
-        <div className="mvp-table">
-          <h3>Top MVP igraci</h3>
-          <div className="scroll-container">
-            <table className="leaderboard-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Igrac</th>
-                  <th>MVP bodovi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {getTopMVPs(sortedPlayers).map((player, index) => (
-                  <tr key={`mvp-${player.key || player.id}`}>
-                    <td>{index + 1}</td>
-                    <td>{player.name}</td>
-                    <td>{player.mvpPoints}</td>
+      {openModal && (
+        <div
+          className="lb-modal-overlay"
+          onClick={() => setOpenModal(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="lb-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="lb-modal-header">
+              <h3>{modalTitle}</h3>
+              <button
+                type="button"
+                className="lb-modal-close"
+                aria-label="Zatvori"
+                onClick={() => setOpenModal(null)}
+              >
+                {'×'}
+              </button>
+            </div>
+            <div className="scroll-container">
+              <table className="leaderboard-table compact">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Igrac</th>
+                    <th>{modalValueLabel}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {modalRows.map((player, index) => (
+                    <tr key={`${openModal}-${player.key || player.id}`}>
+                      <td>{index + 1}</td>
+                      <td>{player.name}</td>
+                      <td>{modalValue(player)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
