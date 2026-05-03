@@ -34,12 +34,22 @@ const Home = () => {
     teamData?.description ||
     `${teamName} na StatAreni: raspored utakmica, igrači i nogometna statistika na jednom mjestu.`;
 
+  // SEO robots logika:
+  // - Dok teamData učitava, NE diramo meta tag (inače Googlebot može pokupiti privremeni noindex iz statičkog HTML-a u SPA renderu).
+  // - Default je "index, follow" — noindex se postavlja samo za eksplicitno privatne timove.
+  //   (Privatnost podataka se rješava na razini API/Firestore pravila, ne preko noindex-a.)
+  const robotsDirective = teamLoading
+    ? undefined
+    : teamData?.visibility === "private"
+      ? "noindex, nofollow"
+      : "index, follow, max-image-preview:large";
+
   useSeo({
     title: slug ? `${teamName} | StatArena tim` : "StatArena tim",
     description: teamDescription,
     canonical: slug ? publicTeamUrl : undefined,
-    robots: teamData?.visibility === "public" ? "index, follow, max-image-preview:large" : "noindex, nofollow",
-    ogUrl: teamData?.visibility === "public" ? publicTeamUrl : undefined,
+    robots: robotsDirective,
+    ogUrl: slug && teamData?.visibility !== "private" ? publicTeamUrl : undefined,
     ogTitle: slug ? `${teamName} | StatArena` : undefined,
     ogDescription: teamDescription,
   });
