@@ -4,7 +4,7 @@
 // Brisanje tima.
 // ============================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useHistory } from 'react-router-dom';
 import bcrypt from 'bcryptjs';
 import {
@@ -12,12 +12,16 @@ import {
   doc,
   collection,
   getDocs,
+  updateDoc,
   setDoc,
   deleteDoc,
   runTransaction,
   serverTimestamp,
+  arrayUnion,
+  arrayRemove,
 } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
+import { normalizeEmail } from '../utils/membership';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -63,6 +67,13 @@ const TeamSettings = () => {
   const [confirmName, setConfirmName] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [managerUids, setManagerUids] = useState([]);
+  const [managerEmail, setManagerEmail] = useState('');
+  const [managerLoading, setManagerLoading] = useState(false);
+  const [managerError, setManagerError] = useState('');
+  const [managerSuccess, setManagerSuccess] = useState('');
+
   useEffect(() => {
     if (teamData) {
       setName(teamData.name || '');
@@ -71,8 +82,18 @@ const TeamSettings = () => {
       setVisibility(teamData.visibility || 'public');
       setNewSlug(teamData.slug || slug || '');
       setPasswordEnabled(!!teamData.passwordEnabled);
+      setManagerUids(teamData.managerUids || []);
     }
   }, [teamData, slug]);
+
+  useEffect(() => {
+    if (!teamId) return;
+    getDocs(collection(db, 'teams', teamId, 'members')).then((snap) => {
+      setTeamMembers(
+        snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.removed)
+      );
+    });
+  }, [teamId]);
 
   const handleNameChange = (val) => {
     setName(val);
@@ -82,6 +103,63 @@ const TeamSettings = () => {
   const handleSlugChange = (val) => {
     setSlugTouched(true);
     setNewSlug(slugify(val));
+  };
+
+  const managers = useMemo(() => {
+    return managerUids.map((uid) => {
+      const m = teamMembers.find((tm) => tm.uid === uid);
+      return { uid, label: m?.displayName || m?.email || uid };
+    });
+  }, [managerUids, teamMembers]);
+
+  const handleAddManager = async () => {
+    setManagerError('');
+    setManagerSuccess('');
+    const email = managerEmail.trim().toLowerCase();
+    if (!email) return;
+
+    if (normalizeEmail(email) === normalizeEmail(teamData?.ownerEmail || '')) {
+      setManagerError('Owner je već vlasnik tima.');
+      return;
+    }
+
+    const member = teamMembers.find((m) => m.email === normalizeEmail(email));
+    if (!member) {
+      setManagerError('Korisnik s tim emailom nije član ovog tima.');
+      return;
+    }
+    if (!member.uid) {
+      setManagerError('Ovaj član još nije aktivirao račun.');
+      return;
+    }
+    if (managerUids.includes(member.uid)) {
+      setManagerError('Ovaj korisnik je već urednik.');
+      return;
+    }
+
+    setManagerLoading(true);
+    try {
+      await updateDoc(doc(db, 'teams', teamId), { managerUids: arrayUnion(member.uid) });
+      const newUids = [...managerUids, member.uid];
+      setManagerUids(newUids);
+      setManagerEmail('');
+      setManagerSuccess(`${member.displayName || email} dodan kao urednik.`);
+    } catch (err) {
+      setManagerError('Greška: ' + err.message);
+    } finally {
+      setManagerLoading(false);
+    }
+  };
+
+  const handleRemoveManager = async (uid) => {
+    setManagerError('');
+    setManagerSuccess('');
+    try {
+      await updateDoc(doc(db, 'teams', teamId), { managerUids: arrayRemove(uid) });
+      setManagerUids((prev) => prev.filter((u) => u !== uid));
+    } catch (err) {
+      setManagerError('Greška: ' + err.message);
+    }
   };
 
   const handleSave = async (e) => {
@@ -464,6 +542,58 @@ const TeamSettings = () => {
           </button>
         </div>
       </form>
+
+      <div className="settings-section" style={{ marginTop: 32 }}>
+        <h3>👥 Urednici tima</h3>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 16 }}>
+          Urednici mogu dodavati/brisati utakmice i upravljati igračima, ali ne mogu mijenjati postavke tima niti ga obrisati.
+        </p>
+
+        {managerError && <div className="form-error" style={{ marginBottom: 10 }}>{managerError}</div>}
+        {managerSuccess && <div className="form-success" style={{ marginBottom: 10 }}>{managerSuccess}</div>}
+
+        {managers.length > 0 && (
+          <ul style={{ listStyle: 'none', padding: 0, marginBottom: 16 }}>
+            {managers.map((m) => (
+              <li key={m.uid} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                <span style={{ flex: 1 }}>{m.label}</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => handleRemoveManager(m.uid)}
+                >
+                  Ukloni
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {managers.length === 0 && (
+          <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
+            Nema urednika. Dodaj člana tima po emailu.
+          </p>
+        )}
+
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input
+            type="email"
+            className="input-field"
+            value={managerEmail}
+            onChange={(e) => setManagerEmail(e.target.value)}
+            placeholder="Email člana tima"
+            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddManager())}
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleAddManager}
+            disabled={managerLoading || !managerEmail.trim()}
+          >
+            {managerLoading ? '⏳' : 'Dodaj'}
+          </button>
+        </div>
+      </div>
 
       <div className="danger-zone">
         <h3>⚠️ Opasna zona</h3>

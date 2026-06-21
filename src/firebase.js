@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, serverTimestamp, query, where, runTransaction, writeBatch } from 'firebase/firestore';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
+import { getFirestore, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, serverTimestamp, query, where, orderBy, startAt, endAt, limit, runTransaction, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 const firebaseConfig = {
     apiKey: "AIzaSyAf60Xd5zZWlOsgjugOQFmNqKQoPoPCxTE",
@@ -15,5 +16,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+const functions = getFunctions(app);
 
-export { db, auth, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, setDoc, serverTimestamp, query, where, runTransaction, writeBatch };
+export { db, auth, functions, httpsCallable, collection, collectionGroup, addDoc, getDocs, getDoc, onSnapshot, deleteDoc, doc, updateDoc, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, setDoc, serverTimestamp, query, where, orderBy, startAt, endAt, limit, runTransaction, writeBatch, arrayUnion, arrayRemove };

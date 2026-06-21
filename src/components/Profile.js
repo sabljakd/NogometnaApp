@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, doc, onSnapshot, collection, getDocs, updateDoc } from '../firebase';
+import { db, doc, getDoc, onSnapshot, collection, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useParams } from 'react-router-dom';
 import { RadialBarChart, RadialBar, Legend, ResponsiveContainer, PolarAngleAxis } from 'recharts';
@@ -166,6 +166,16 @@ const Profile = ({ user }) => {
             updateDoc(memberRef, { displayName: legacy.name }).catch((renameError) => {
               console.warn('Profile nije mogao preimenovati member displayName:', renameError);
             });
+          } else if (isOwnProfile && looksLikeEmail(data.displayName) && user?.uid) {
+            const resolvedName = preferredDisplayName ||
+              await getDoc(doc(db, 'users', user.uid))
+                .then(s => (s.exists() ? (s.data().displayName || '') : ''))
+                .catch(() => '');
+            if (resolvedName && !looksLikeEmail(resolvedName)) {
+              updateDoc(memberRef, { displayName: resolvedName }).catch((renameError) => {
+                console.warn('Profile nije mogao ažurirati displayName:', renameError);
+              });
+            }
           }
 
           return;

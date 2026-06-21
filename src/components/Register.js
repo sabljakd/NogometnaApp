@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useHistory, Link } from 'react-router-dom';
 import { auth, db, createUserWithEmailAndPassword } from '../firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { sendEmailVerification } from 'firebase/auth';
+import { sendEmailVerification, updateProfile } from 'firebase/auth';
 import { claimMembership, normalizeEmail } from '../utils/membership';
 import { useTranslation } from '../contexts/LanguageContext';
 import '../App.css';
@@ -24,6 +24,7 @@ const Register = ({ setUser }) => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      await updateProfile(user, { displayName: name.trim() });
       await sendEmailVerification(user);
       setEmailSent(true);
 
@@ -44,7 +45,7 @@ const Register = ({ setUser }) => {
       }
 
       try {
-        const claimed = await claimMembership(user.uid, normalized);
+        const claimed = await claimMembership(user.uid, normalized, name.trim());
         setClaimedTeams(claimed);
       } catch (claimErr) {
         console.warn('Claim pri registraciji nije uspio:', claimErr);

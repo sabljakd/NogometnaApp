@@ -3,7 +3,7 @@ import AdminPanel from './AdminPanel';
 import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
-import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { Link } from 'react-router-dom';
 import '../App.css';
 
@@ -12,7 +12,7 @@ import '../App.css';
 const Schedule = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
-  const isTeamOwner = useIsTeamOwner(user);
+  const isTeamOwner = useCanEditTeam(user);
   const [matches, setMatches] = useState([]);
 
   // Aktivni tab: 'matches' (utakmice), 'players' (igrači) ili 'season' (arhiva/reset).

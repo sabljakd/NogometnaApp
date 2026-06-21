@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
-import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { buildRoster } from '../utils/roster';
@@ -11,7 +11,7 @@ import '../App.css';
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
-  const isTeamOwner = useIsTeamOwner(user);
+  const isTeamOwner = useCanEditTeam(user);
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);

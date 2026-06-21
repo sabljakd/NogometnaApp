@@ -16,17 +16,21 @@
 import React from 'react';
 import { Redirect } from 'react-router-dom';
 import { useTeam } from '../contexts/TeamContext';
-import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 
-const OwnerOnly = ({ user, redirectTo, children }) => {
+// strict=true  → only the team owner (for settings, delete)
+// strict=false → owner OR any manager (for schedule, matches)
+const OwnerOnly = ({ user, redirectTo, strict = false, children }) => {
   const { loading, slug } = useTeam();
   const isOwner = useIsTeamOwner(user);
+  const canEdit = useCanEditTeam(user);
+  const hasAccess = strict ? isOwner : canEdit;
 
   if (loading) {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
 
-  if (!isOwner) {
+  if (!hasAccess) {
     const fallback = redirectTo || (slug ? `/t/${slug}` : '/directory');
     return <Redirect to={fallback} />;
   }
