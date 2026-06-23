@@ -4,8 +4,45 @@ import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase'
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { useCanEditTeam } from '../hooks/useIsTeamOwner';
+import { useTranslation } from '../contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import '../App.css';
+
+const TimeInput24h = ({ value, onChange, required }) => {
+  const [raw, setRaw] = useState(value || '');
+
+  const handleChange = (e) => {
+    let v = e.target.value.replace(/[^0-9:]/g, '');
+    // auto-ubaci : nakon dva broja
+    if (v.length === 2 && !v.includes(':') && raw.length === 1) v = v + ':';
+    if (v.length > 5) v = v.slice(0, 5);
+    setRaw(v);
+    if (/^\d{2}:\d{2}$/.test(v)) {
+      const [h, m] = v.split(':').map(Number);
+      if (h <= 23 && m <= 59) onChange({ target: { value: v } });
+    } else if (v === '') {
+      onChange({ target: { value: '' } });
+    }
+  };
+
+  const handleBlur = () => {
+    if (!/^\d{2}:\d{2}$/.test(raw)) setRaw(value || '');
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      placeholder="HH:MM"
+      value={raw}
+      onChange={handleChange}
+      onBlur={handleBlur}
+      required={required}
+      maxLength={5}
+      style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0.05em' }}
+    />
+  );
+};
 
 /* eslint-disable jsx-a11y/accessible-emoji */
 
@@ -13,6 +50,7 @@ const Schedule = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
   const isTeamOwner = useCanEditTeam(user);
+  const { language } = useTranslation();
   const [matches, setMatches] = useState([]);
 
   // Aktivni tab: 'matches' (utakmice), 'players' (igrači) ili 'season' (arhiva/reset).
@@ -194,12 +232,20 @@ const Schedule = ({ user }) => {
                   </label>
                   <label>
                     <span>⏰ Vrijeme</span>
-                    <input
-                      type="time"
-                      value={newTime}
-                      onChange={(e) => setNewTime(e.target.value)}
-                      required
-                    />
+                    {language === 'hr' ? (
+                      <TimeInput24h
+                        value={newTime}
+                        onChange={(e) => setNewTime(e.target.value)}
+                        required
+                      />
+                    ) : (
+                      <input
+                        type="time"
+                        value={newTime}
+                        onChange={(e) => setNewTime(e.target.value)}
+                        required
+                      />
+                    )}
                   </label>
                   <label className="schedule-quick-add-location">
                     <span>📍 Lokacija</span>

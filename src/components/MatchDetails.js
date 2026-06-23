@@ -137,6 +137,19 @@ const MatchDetails = ({ user }) => {
     }
   };
 
+  const handleRemoveFromTeam = (team, playerName) => {
+    if (team === 'A') {
+      setTeamA(teamA.filter((p) => p !== playerName));
+    } else {
+      setTeamB(teamB.filter((p) => p !== playerName));
+    }
+    setStats((prev) => {
+      const next = { ...prev };
+      delete next[playerName];
+      return next;
+    });
+  };
+
   const updateRosterEntryTotals = async (entry, delta) => {
     if (!teamId || !entry) return;
     const currentGoals = Number(entry.goals || 0);
@@ -314,7 +327,18 @@ const MatchDetails = ({ user }) => {
                   Tim A
                 </label>
                 <ul className="team-roster">
-                  {teamA.length > 0 ? teamA.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
+                  {teamA.length > 0 ? teamA.map((p, i) => (
+                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span>{p}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFromTeam('A', p)}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
+                        title="Ukloni igrača"
+                        aria-label={`Ukloni ${p}`}
+                      >×</button>
+                    </li>
+                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
               <div>
@@ -332,7 +356,18 @@ const MatchDetails = ({ user }) => {
                   Tim B
                 </label>
                 <ul className="team-roster">
-                  {teamB.length > 0 ? teamB.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
+                  {teamB.length > 0 ? teamB.map((p, i) => (
+                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span>{p}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFromTeam('B', p)}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
+                        title="Ukloni igrača"
+                        aria-label={`Ukloni ${p}`}
+                      >×</button>
+                    </li>
+                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
             </div>
