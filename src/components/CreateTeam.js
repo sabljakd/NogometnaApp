@@ -10,6 +10,7 @@
 
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
+import bcrypt from 'bcryptjs';
 import {
   db,
   collection,
@@ -43,6 +44,7 @@ const CreateTeam = ({ user }) => {
   const [slug, setSlug] = useState('');
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [visibility, setVisibility] = useState('public');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -69,7 +71,8 @@ const CreateTeam = ({ user }) => {
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(slug))
       return 'Slug smije sadržavati samo mala slova, brojke i crtice.';
     if (visibility === 'private') {
-      return 'Za privatni tim prvo kreiraj javni tim, zatim u postavkama spremi lozinku i prebaci ga na privatno.';
+      if (!password) return 'Lozinka je obavezna za privatni tim.';
+      if (password.length < 6) return 'Lozinka mora imati najmanje 6 znakova.';
     }
     return null;
   };
@@ -91,6 +94,9 @@ const CreateTeam = ({ user }) => {
       const newTeamRef = doc(collection(db, 'teams'));
       const slugRef = doc(db, 'slugs', slug);
 
+      const isPrivate = visibility === 'private';
+      const passwordHash = isPrivate ? await bcrypt.hash(password, 10) : null;
+
       await runTransaction(db, async (tx) => {
         // Rezerviraj slug — fail-fast ako već postoji.
         const slugSnap = await tx.get(slugRef);
@@ -106,8 +112,8 @@ const CreateTeam = ({ user }) => {
           ownerEmail: user.email,
           description: '',
           logo: null,
-          passwordEnabled: false,
-          passwordHash: null,
+          passwordEnabled: isPrivate,
+          passwordHash,
           createdAt: serverTimestamp(),
         });
 
@@ -116,7 +122,7 @@ const CreateTeam = ({ user }) => {
           ownerUid: user.uid,
           teamName: name.trim(),
           visibility,
-          passwordEnabled: false,
+          passwordEnabled: isPrivate,
           createdAt: serverTimestamp(),
         });
       });
@@ -232,11 +238,25 @@ const CreateTeam = ({ user }) => {
                 <span role="img" aria-label="lokot">🔒</span> Privatno
               </span>
               <span className="visibility-desc">
-                Tim je skriven iz direktorija. (Password zaštita uskoro.)
+                Tim je skriven iz direktorija i zaštićen lozinkom.
               </span>
             </label>
           </div>
         </div>
+
+        {visibility === 'private' && (
+          <div className="form-field">
+            <label htmlFor="team-password">Lozinka tima</label>
+            <input
+              id="team-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 6 znakova"
+              autoComplete="new-password"
+            />
+          </div>
+        )}
 
         {error && <div className="form-error">⚠ {error}</div>}
 

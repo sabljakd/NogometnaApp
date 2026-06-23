@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
-import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { buildRoster } from '../utils/roster';
@@ -11,7 +11,7 @@ import '../App.css';
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
   const tp = useTeamPath();
-  const isTeamOwner = useIsTeamOwner(user);
+  const isTeamOwner = useCanEditTeam(user);
   const { id } = useParams();
   const history = useHistory();
   const [match, setMatch] = useState(null);
@@ -135,6 +135,19 @@ const MatchDetails = ({ user }) => {
     } else if (team === 'B' && !teamB.includes(player.name)) {
       setTeamB([...teamB, player.name]);
     }
+  };
+
+  const handleRemoveFromTeam = (team, playerName) => {
+    if (team === 'A') {
+      setTeamA(teamA.filter((p) => p !== playerName));
+    } else {
+      setTeamB(teamB.filter((p) => p !== playerName));
+    }
+    setStats((prev) => {
+      const next = { ...prev };
+      delete next[playerName];
+      return next;
+    });
   };
 
   const updateRosterEntryTotals = async (entry, delta) => {
@@ -314,7 +327,18 @@ const MatchDetails = ({ user }) => {
                   Tim A
                 </label>
                 <ul className="team-roster">
-                  {teamA.length > 0 ? teamA.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
+                  {teamA.length > 0 ? teamA.map((p, i) => (
+                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span>{p}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFromTeam('A', p)}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
+                        title="Ukloni igrača"
+                        aria-label={`Ukloni ${p}`}
+                      >×</button>
+                    </li>
+                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
               <div>
@@ -332,7 +356,18 @@ const MatchDetails = ({ user }) => {
                   Tim B
                 </label>
                 <ul className="team-roster">
-                  {teamB.length > 0 ? teamB.map((p, i) => <li key={`${p}-${i}`}>{p}</li>) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
+                  {teamB.length > 0 ? teamB.map((p, i) => (
+                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <span>{p}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFromTeam('B', p)}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
+                        title="Ukloni igrača"
+                        aria-label={`Ukloni ${p}`}
+                      >×</button>
+                    </li>
+                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
                 </ul>
               </div>
             </div>

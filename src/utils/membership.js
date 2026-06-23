@@ -285,10 +285,21 @@ export const getMemberByEmail = async (teamId, email) => {
  *
  * Returns an array of { teamId, memberId } that were claimed.
  */
-export const claimMembership = async (uid, email) => {
+const looksLikeEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
+
+export const claimMembership = async (uid, email, displayName = '') => {
   if (!uid || !isValidEmail(email)) return [];
   const normalized = normalizeEmail(email);
   const memberId = memberIdFromEmail(normalized);
+
+  const buildPatch = (currentDisplayName) => {
+    const patch = { uid, claimed: true, claimedAt: serverTimestamp() };
+    if (displayName && !looksLikeEmail(displayName) &&
+        (!currentDisplayName || looksLikeEmail(currentDisplayName))) {
+      patch.displayName = displayName;
+    }
+    return patch;
+  };
 
   try {
     const q = query(
@@ -302,12 +313,9 @@ export const claimMembership = async (uid, email) => {
       const results = [];
 
       snap.docs.forEach((d) => {
-        if (d.data().claimed) return;
-        batch.update(d.ref, {
-          uid,
-          claimed: true,
-          claimedAt: serverTimestamp(),
-        });
+        const data = d.data();
+        if (data.claimed && !looksLikeEmail(data.displayName)) return;
+        batch.update(d.ref, buildPatch(data.displayName));
         const parts = d.ref.path.split('/');
         results.push({ teamId: parts[1], memberId: parts[3] });
       });
@@ -344,18 +352,14 @@ export const claimMembership = async (uid, email) => {
       snap.exists() &&
       !snap.data().removed &&
       normalizeEmail(snap.data().email) === normalized &&
-      !snap.data().claimed
+      (!snap.data().claimed || looksLikeEmail(snap.data().displayName))
   );
 
   if (claimable.length === 0) return [];
 
   const batch = writeBatch(db);
-  claimable.forEach(({ ref }) => {
-    batch.update(ref, {
-      uid,
-      claimed: true,
-      claimedAt: serverTimestamp(),
-    });
+  claimable.forEach(({ snap: s, ref }) => {
+    batch.update(ref, buildPatch(s.data().displayName));
   });
   await batch.commit();
 

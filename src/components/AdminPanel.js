@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from '../firebase';
+import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
-import { useIsTeamOwner } from '../hooks/useIsTeamOwner';
+import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
 import '../App.css';
 
@@ -19,16 +19,30 @@ const AdminPanel = ({ user, view = 'all' }) => {
   const showSeason = view === 'all' || view === 'season';
   const showHeader = view === 'all';
   const { teamId, teamData, loading: teamLoading } = useTeam();
-  const isTeamOwner = useIsTeamOwner(user);
+  const isTeamOwner = useIsTeamOwner(user);   // za auto-membership effects (owner-only)
+  const canEditTeam = useCanEditTeam(user);   // za pristup panelu (owner ili manager)
   const [players, setPlayers] = useState([]);     // legacy: teams/{id}/players
   const [members, setMembers] = useState([]);     // new model: teams/{id}/members
 
   // PlayerManager state
-  const [newPlayerName, setNewPlayerName] = useState('');
   const [addError, setAddError] = useState('');
-  const [addingPlayer, setAddingPlayer] = useState(false);
   const [editingPlayerId, setEditingPlayerId] = useState(null);
   const [editingPlayerName, setEditingPlayerName] = useState('');
+
+  // All players from root collection (loaded once, filtered client-side)
+  const [allGlobalPlayers, setAllGlobalPlayers] = useState([]);
+
+  // Search existing users (Tok A)
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState(new Set());
+  const [addingSelected, setAddingSelected] = useState(false);
+
+  // Invite new player modal (Tok B — shadow member)
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState('');
 
   const ownerEmail = teamData?.ownerEmail || '';
   const userEmail = user?.email || '';
@@ -49,10 +63,18 @@ const AdminPanel = ({ user, view = 'all' }) => {
     const unsubMembers = onSnapshot(
       collection(db, "teams", teamId, "members"),
       (snapshot) => {
-        const list = snapshot.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(m => !m.removed);
-        setMembers(list);
+        const all = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        setMembers(all.filter(m => !m.removed));
+        // removed members → available for re-adding via "Prikaži sve"
+        const removed = all.filter(m => m.removed).map(m => ({
+          name: m.displayName || m.email,
+          email: normalizeEmail(m.email),
+        }));
+        setAllGlobalPlayers(prev => {
+          const globalEmails = new Set(prev.map(p => p.email));
+          const extras = removed.filter(r => !globalEmails.has(r.email));
+          return extras.length > 0 ? [...prev, ...extras] : prev;
+        });
       },
       (error) => {
         console.error("Greška pri dohvaćanju članova:", error);
@@ -64,6 +86,26 @@ const AdminPanel = ({ user, view = 'all' }) => {
       unsubMembers();
     };
   }, [teamId]);
+
+  useEffect(() => {
+    getDocs(collection(db, 'players'))
+      .then(snap => {
+        const fromDb = snap.docs.map(d => ({ ...d.data(), email: normalizeEmail(d.data().email || d.id) }));
+        setAllGlobalPlayers(prev => {
+          const dbEmails = new Set(fromDb.map(p => p.email));
+          const extras = prev.filter(p => !dbEmails.has(p.email));
+          return [...fromDb, ...extras];
+        });
+      })
+      .catch(err => console.warn('Nije moguće učitati globalne igrače:', err));
+  }, []);
+
+  const availableGlobalPlayers = useMemo(() => {
+    const existingEmails = new Set(members.map(m => normalizeEmail(m.email)));
+    return allGlobalPlayers
+      .filter(p => !existingEmails.has(p.email))
+      .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, 'hr'));
+  }, [allGlobalPlayers, members]);
 
   // ---------------------------------------------------------
   // Combined roster: union members + legacy players by name.
@@ -208,50 +250,112 @@ const AdminPanel = ({ user, view = 'all' }) => {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
 
-  if (!isTeamOwner) {
+  if (!canEditTeam) {
     return <p>Nemate ovlasti za pristup ovoj stranici.</p>;
   }
 
-  // =============================================================
-  // PLAYER MANAGEMENT — dodavanje, preimenovanje, brisanje.
-  // Novi model: igrači postoje samo kao stringovi u timu (bez
-  // registracije). Dokumenti se kreiraju u teams/{teamId}/players
-  // sa početnim 0-vrijednostima statistike.
-  // =============================================================
-  const handleAddPlayer = async (e) => {
-    e.preventDefault();
-    setAddError('');
-    if (!teamId) return;
-    const name = newPlayerName.trim();
-    if (!name) {
-      setAddError('Unesi ime igrača.');
+  const handleSearch = (term) => {
+    setSearchTerm(term);
+    setSelectedUsers(new Set());
+    if (!term || term.length < 2) {
+      setSearchResults([]);
       return;
     }
+    const lower = term.trim().toLowerCase();
+    const existingEmails = new Set(members.map(m => normalizeEmail(m.email)));
+    const results = allGlobalPlayers.filter(p => {
+      if (existingEmails.has(p.email)) return false;
+      const nameMatch = (p.name || '').toLowerCase().includes(lower);
+      const emailMatch = (p.email || '').toLowerCase().includes(lower);
+      return nameMatch || emailMatch;
+    });
+    setSearchResults(results.slice(0, 10));
+  };
+  const toggleSelectUser = (email) => {
+    setSelectedUsers(prev => {
+      const next = new Set(prev);
+      if (next.has(email)) next.delete(email); else next.add(email);
+      return next;
+    });
+  };
 
-    // Duplicate guard - po imenu (case-insensitive).
-    const lowerName = name.toLowerCase();
-    if (roster.some(r => r.name.trim().toLowerCase() === lowerName)) {
-      setAddError('Igrač s tim imenom već postoji.');
-      return;
-    }
+  const ownerMember = members.find(
+    (m) => normalizeEmail(m.email) === normalizeEmail(userEmail)
+  );
+  const ownerNotYetPlayer = ownerMember?.role === 'owner';
 
-    setAddingPlayer(true);
+  const handleAddSelfAsPlayer = async () => {
+    if (!teamId || !user?.uid || !userEmail) return;
+    const memberId = memberIdFromEmail(normalizeEmail(userEmail));
+    const ref = doc(db, 'teams', teamId, 'members', memberId);
     try {
-      // Igrači se dodaju kao obični player zapisi (bez emaila, bez claim sustava).
-      await addDoc(collection(db, 'teams', teamId, 'players'), {
-        name,
-        goals: 0,
-        assists: 0,
-        matchesPlayed: 0,
-        stats: {},
-        createdBy: user?.uid || null,
-      });
-      setNewPlayerName('');
-    } catch (error) {
-      console.error('Greška pri dodavanju igrača:', error);
-      setAddError(error.message || 'Greška pri dodavanju igrača.');
+      await updateDoc(ref, { role: 'player' });
+    } catch (err) {
+      console.error('Nije moguće dodati sebe kao igrača:', err);
+    }
+  };
+
+  const handleAddSelectedUsers = async () => {
+    if (!teamId || selectedUsers.size === 0) return;
+    setAddingSelected(true);
+    setAddError('');
+    try {
+      const batch = writeBatch(db);
+      for (const email of selectedUsers) {
+        const u = searchResults.find(r => r.email === email);
+        if (!u) continue;
+        const memberId = memberIdFromEmail(email);
+        const memberRef = doc(db, 'teams', teamId, 'members', memberId);
+        batch.set(memberRef, {
+          email,
+          displayName: u.name || email,
+          role: 'player',
+          uid: null,
+          claimed: false,
+          createdAt: serverTimestamp(),
+          createdBy: user?.uid || null,
+        });
+      }
+      await batch.commit();
+      setSelectedUsers(new Set());
+      setSearchTerm('');
+      setSearchResults([]);
+    } catch (err) {
+      setAddError(err.message || 'Greška pri dodavanju igrača.');
     } finally {
-      setAddingPlayer(false);
+      setAddingSelected(false);
+    }
+  };
+
+    const handleInvitePlayer = async (e) => {
+    e.preventDefault();
+    setInviteError('');
+    if (!inviteEmail.trim() || !looksLikeEmail(inviteEmail)) { setInviteError('Unesi ispravan email.'); return; }
+
+    const normalized = normalizeEmail(inviteEmail.trim());
+    const memberId = memberIdFromEmail(normalized);
+
+    if (members.some(m => normalizeEmail(m.email) === normalized)) {
+      setInviteError('Igrač s tim emailom već je u timu.');
+      return;
+    }
+
+    setInviting(true);
+    try {
+      await setDoc(doc(db, 'teams', teamId, 'members', memberId), {
+        email: normalized,
+        displayName: normalized,
+        uid: null,
+        claimed: false,
+        role: 'player',
+        createdAt: serverTimestamp(),
+      });
+      setShowInviteModal(false);
+      setInviteEmail('');
+    } catch (err) {
+      setInviteError(err?.message || 'Greška pri dodavanju igrača.');
+    } finally {
+      setInviting(false);
     }
   };
 
@@ -515,29 +619,122 @@ const AdminPanel = ({ user, view = 'all' }) => {
       <div className="admin-section">
         <h3>👥 Igrači tima</h3>
         <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
-          Dodaj igrače u tim - samo ime i prezime. Njihova statistika (golovi,
-          asistencije, odigrane utakmice) prati se direktno kroz utakmice.
+          Pretraži registrirane korisnike po imenu ili emailu, ili pozovi novog igrača koji se još nije registrirao.
         </p>
 
-        <form onSubmit={handleAddPlayer} className="player-add-form">
+        {/* Search + invite row */}
+        <div style={{ display: 'flex', gap: 10, marginBottom: 8, alignItems: 'center' }}>
           <input
             type="text"
             className="input-field"
-            placeholder="Ime i prezime igrača"
-            value={newPlayerName}
-            onChange={(e) => setNewPlayerName(e.target.value)}
-            maxLength={60}
+            placeholder="Pretraži po imenu ili emailu…"
+            value={searchTerm}
+            onChange={(e) => handleSearch(e.target.value)}
+            style={{ flex: 1 }}
           />
           <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={addingPlayer || !newPlayerName.trim()}
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => { setShowInviteModal(true); setInviteError(''); }}
           >
-            {addingPlayer ? '⏳ Dodajem…' : '➕ Dodaj igrača'}
+            + Pozovi novog igrača
           </button>
-        </form>
+        </div>
+        <div style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            style={{ fontSize: '0.82rem', color: 'var(--text-3)', background: 'none', border: 'none', padding: '2px 0', cursor: 'pointer', textDecoration: 'underline' }}
+            onClick={() => {
+              if (searchTerm === '' && searchResults.length > 0) {
+                setSearchResults([]);
+                setSelectedUsers(new Set());
+              } else {
+                setSearchResults(availableGlobalPlayers);
+                setSearchTerm('');
+              }
+            }}
+          >
+            Prikaži sve igrače ({availableGlobalPlayers.length})
+          </button>
+        </div>
+
+        {searchTerm.length >= 2 && searchResults.length === 0 && (
+          <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 8 }}>Nema rezultata.</p>
+        )}
+        {searchResults.length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 10px 0' }}>
+              {searchResults.map(u => (
+                <li key={u.email} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                  <input
+                    type="checkbox"
+                    checked={selectedUsers.has(u.email)}
+                    onChange={() => toggleSelectUser(u.email)}
+                    id={`player-${u.email}`}
+                  />
+                  <label htmlFor={`player-${u.email}`} style={{ cursor: 'pointer', flex: 1 }}>
+                    <div><strong>{u.name || u.email}</strong></div>
+                    {u.name && <div style={{ color: 'var(--text-3)', fontSize: '0.82rem' }}>{u.email}</div>}
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={selectedUsers.size === 0 || addingSelected}
+              onClick={handleAddSelectedUsers}
+            >
+              {addingSelected ? '⏳ Dodajem…' : `Dodaj odabrane (${selectedUsers.size})`}
+            </button>
+          </div>
+        )}
+
         {addError && (
           <p className="error-message" style={{ marginTop: 10 }}>{addError}</p>
+        )}
+
+        {/* Invite modal */}
+        {showInviteModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 28, width: '100%', maxWidth: 420, boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+              <h3 style={{ margin: '0 0 4px' }}>Pozovi novog igrača</h3>
+              <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 16 }}>
+                Igrač će se pojaviti u timu. Kad se registrira s ovim emailom, automatski se poveže s timom.
+              </p>
+              {inviteError && <p className="error-message" style={{ marginBottom: 12 }}>⚠ {inviteError}</p>}
+              <form onSubmit={handleInvitePlayer}>
+                <div className="form-field">
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    className="input-field"
+                    value={inviteEmail}
+                    onChange={e => setInviteEmail(e.target.value)}
+                    placeholder="marko@example.com"
+                    autoFocus
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                  <button type="submit" className="btn btn-primary" disabled={inviting} style={{ flex: 1 }}>
+                    {inviting ? 'Dodajem…' : 'Dodaj u tim'}
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={() => { setShowInviteModal(false); setInviteError(''); }} disabled={inviting}>
+                    Odustani
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {isTeamOwner && ownerNotYetPlayer && (
+          <div style={{ marginBottom: 14 }}>
+            <button className="btn btn-secondary btn-sm" onClick={handleAddSelfAsPlayer}>
+              + Dodaj sebe kao igrača
+            </button>
+          </div>
         )}
 
         {roster.length === 0 ? (

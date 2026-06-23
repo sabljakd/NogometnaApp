@@ -34,4 +34,16 @@ export const useIsTeamOwner = (user) => {
   return false;
 };
 
+// Returns true for owner OR any manager (managerUids array on team doc).
+// Use this for edit-gating (matches, players, schedule).
+// Use useIsTeamOwner for sensitive ops (settings, delete team).
+export const useCanEditTeam = (user) => {
+  const { teamData } = useTeam();
+
+  if (!user || !teamData) return false;
+  if (user.uid === teamData.ownerUid) return true;
+  if (!teamData.ownerUid && user.isAdmin === true) return true;
+  return Array.isArray(teamData.managerUids) && teamData.managerUids.includes(user.uid);
+};
+
 export default useIsTeamOwner;

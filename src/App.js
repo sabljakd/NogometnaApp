@@ -4,6 +4,7 @@ import {
   Route,
   Switch,
   Link,
+  Redirect,
   useHistory,
 } from 'react-router-dom';
 import { auth, db, signOut } from './firebase';
@@ -41,15 +42,17 @@ import {
 import { TeamProvider, useTeam } from './contexts/TeamContext';
 import { LanguageProvider, useTranslation } from './contexts/LanguageContext';
 import { useTeamPath } from './hooks/useTeamPath';
-import { useIsTeamOwner } from './hooks/useIsTeamOwner';
+import { useIsTeamOwner, useCanEditTeam } from './hooks/useIsTeamOwner';
 import { claimMembership, normalizeEmail } from './utils/membership';
 import { APP_VERSION, APP_COMMIT } from './version';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 import './App.css';
 
 const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
   const tp = useTeamPath();
   const isTeamOwner = useIsTeamOwner(user);
+  const canEditTeam = useCanEditTeam(user);
   const { teamId } = useTeam();
   const { t } = useTranslation();
   const hasScopedTeam = Boolean(teamId);
@@ -60,7 +63,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
         <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</Link>
-        {hasScopedTeam && isTeamOwner && (
+        {hasScopedTeam && canEditTeam && (
           <Link to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</Link>
         )}
         {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</Link>}
@@ -72,6 +75,18 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
         )}
         {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
         <LanguageSwitcher />
+        {(user.displayName || user.email) && (
+          <span style={{
+            fontSize: '0.82rem',
+            color: 'var(--text-2, #94a3b8)',
+            padding: '4px 8px',
+            borderRadius: 6,
+            background: 'rgba(255,255,255,0.05)',
+            whiteSpace: 'nowrap',
+          }}>
+            {user.displayName || user.email}
+          </span>
+        )}
         <button onClick={() => { onLogout(); closeMenu(); }}>{t('nav.logout')}</button>
       </div>
     </nav>
@@ -90,7 +105,7 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
 
     <div className="container">
       <Switch>
-        <Route path="/directory" component={Landing} />
+        <Route path="/directory" component={() => <Landing user={user} />} />
         <Route path="/create-team" component={() => <CreateTeam user={user} />} />
 
         <Route
@@ -137,7 +152,7 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
           path="/t/:slug/settings"
           component={() => (
             <TeamScope>
-              <OwnerOnly user={user}>
+              <OwnerOnly user={user} strict>
                 <TeamSettings />
               </OwnerOnly>
             </TeamScope>
@@ -151,6 +166,8 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
           )}
         />
 
+        <Route path="/login" render={() => <Redirect to="/" />} />
+        <Route path="/register" render={() => <Redirect to="/" />} />
         <Route path="/" exact component={() => <MyDashboard user={user} />} />
         {user.isAdmin && (
           <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
@@ -226,7 +243,7 @@ const AnonApp = ({ setUser }) => {
       path="/login"
       render={() => (
         <div className="auth-container">
-          <Login setUser={setUser} />
+          <Login />
           <p>
             {t('auth.noAccount')} <Link to="/register">{t('auth.registerHere')}</Link>.
           </p>
@@ -354,12 +371,6 @@ const AppBody = () => {
         return;
       }
 
-      if (!authUser.emailVerified) {
-        setUser(null);
-        setLoading(false);
-        return;
-      }
-
       try {
         let isAdmin = false;
         let displayName = authUser.displayName || '';
@@ -379,32 +390,42 @@ const AppBody = () => {
         }
 
         if (authUser.email) {
-          await setDoc(
-            doc(db, 'users', authUser.uid),
-            {
-              uid: authUser.uid,
-              email: normalizeEmail(authUser.email),
-              displayName,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          );
+          const profileData = {
+            uid: authUser.uid,
+            email: normalizeEmail(authUser.email),
+            updatedAt: serverTimestamp(),
+          };
+          if (displayName) profileData.displayName = displayName;
+          await setDoc(doc(db, 'users', authUser.uid), profileData, { merge: true });
         }
+
+        const needsPasswordChange = byUidSnap.exists()
+          ? byUidSnap.data().needsPasswordChange === true
+          : false;
 
         setUser({
           uid: authUser.uid,
           email: authUser.email,
           displayName,
           isAdmin,
+          needsPasswordChange,
         });
 
         if (authUser.email) {
-          claimMembership(authUser.uid, normalizeEmail(authUser.email)).catch((err) => {
+          claimMembership(authUser.uid, normalizeEmail(authUser.email), displayName).catch((err) => {
             console.warn('Claim membership pri loginu nije uspio (nastavljamo):', err);
           });
         }
       } catch (error) {
         console.error('Greška pri dohvaćanju korisnika iz Firestore:', error);
+        // Firestore failed but auth is valid — set minimal user so they stay logged in
+        setUser({
+          uid: authUser.uid,
+          email: authUser.email,
+          displayName: authUser.displayName || '',
+          isAdmin: false,
+          needsPasswordChange: false,
+        });
       } finally {
         setLoading(false);
       }
@@ -416,6 +437,9 @@ const AppBody = () => {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      Object.keys(localStorage)
+        .filter(k => k.startsWith('team-unlocked:'))
+        .forEach(k => localStorage.removeItem(k));
       setUser(null);
       history.push('/login');
     } catch (error) {
@@ -442,13 +466,20 @@ const AppBody = () => {
         <Route path="/brisanje-racuna" component={AccountDeletion} />
         <Route>
           {user ? (
-            <AuthedApp
-              user={user}
-              menuOpen={menuOpen}
-              toggleMenu={toggleMenu}
-              closeMenu={closeMenu}
-              onLogout={handleLogout}
-            />
+            user.needsPasswordChange ? (
+              <ChangePasswordPrompt
+                user={user}
+                onDone={() => setUser({ ...user, needsPasswordChange: false })}
+              />
+            ) : (
+              <AuthedApp
+                user={user}
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                closeMenu={closeMenu}
+                onLogout={handleLogout}
+              />
+            )
           ) : (
             <AnonApp setUser={setUser} />
           )}

@@ -1,58 +1,20 @@
 import React, { useState } from 'react';
-import { useHistory, Link } from 'react-router-dom';
-import { auth, db, signInWithEmailAndPassword, getDoc, doc } from '../firebase';
-import { setDoc, serverTimestamp } from 'firebase/firestore';
-import { claimMembership, normalizeEmail } from '../utils/membership';
+import { Link } from 'react-router-dom';
+import { auth, signInWithEmailAndPassword } from '../firebase';
 import { useTranslation } from '../contexts/LanguageContext';
 import '../App.css';
 
-const Login = ({ setUser }) => {
+const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const history = useHistory();
   const { t } = useTranslation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      const normalizedEmail = normalizeEmail(user.email || email);
-
-      let isAdmin = false;
-      let displayName = user.displayName || '';
-      const byUidSnap = await getDoc(doc(db, 'users', user.uid));
-      if (byUidSnap.exists()) {
-        isAdmin = byUidSnap.data().isAdmin === true;
-        displayName = byUidSnap.data().displayName || displayName;
-      } else if (user.email) {
-        const byEmailSnap = await getDoc(doc(db, 'users', normalizeEmail(user.email)));
-        if (byEmailSnap.exists()) {
-          isAdmin = byEmailSnap.data().isAdmin === true;
-          displayName = byEmailSnap.data().displayName || displayName;
-        }
-      }
-
-      await setDoc(
-        doc(db, 'users', user.uid),
-        {
-          uid: user.uid,
-          email: normalizedEmail,
-          displayName,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-
-      try {
-        await claimMembership(user.uid, normalizedEmail);
-      } catch (claimError) {
-        console.warn('Claim pri loginu nije uspio:', claimError);
-      }
-
-      setUser({ ...user, email: normalizedEmail, displayName, isAdmin });
-      history.push(isAdmin ? '/admin-stats' : '/');
+      await signInWithEmailAndPassword(auth, email, password);
+      // onAuthStateChanged u App.js preuzima dalje — nema potrebe za setUser/redirect ovdje
     } catch (err) {
       setError(t('auth.loginError'));
     }

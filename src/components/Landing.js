@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, collection, doc, getDoc, getDocs } from '../firebase';
+import { getAccessibleMemberships, normalizeEmail } from '../utils/membership';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
 
-const Landing = () => {
+const Landing = ({ user }) => {
   const [teams, setTeams] = useState([]);
+  const [editableTeamIds, setEditableTeamIds] = useState(new Set());
+  const [playerTeamIds, setPlayerTeamIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -21,20 +24,36 @@ const Landing = () => {
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const snap = await getDocs(collection(db, 'slugs'));
+        const [slugSnap, memberships] = await Promise.all([
+          getDocs(collection(db, 'slugs')),
+          user
+            ? getAccessibleMemberships({ uid: user.uid, email: normalizeEmail(user.email) }).catch(() => [])
+            : Promise.resolve([]),
+        ]);
+
+        const playerRoles = new Set(['player', 'pending-player', 'owner+player', 'owner+pending-player']);
+        const memberTeamIds = new Set(
+          memberships.filter((m) => playerRoles.has(m.role)).map((m) => m.teamId)
+        );
+        const editableIds = new Set();
+
         const list = await Promise.all(
-          snap.docs.map(async (d) => {
+          slugSnap.docs.map(async (d) => {
             const data = d.data();
             const teamId = data.teamId || d.id;
             let teamData = null;
 
             try {
               const teamSnap = await getDoc(doc(db, 'teams', teamId));
-              if (teamSnap.exists()) {
-                teamData = teamSnap.data();
-              }
+              if (teamSnap.exists()) teamData = teamSnap.data();
             } catch (teamError) {
               console.warn(`Nije moguce dohvatiti teams/${teamId}; koristim slug podatke.`, teamError);
+            }
+
+            if (user && teamData) {
+              const isOwner = teamData.ownerUid === user.uid;
+              const isManager = Array.isArray(teamData.managerUids) && teamData.managerUids.includes(user.uid);
+              if (isOwner || isManager) editableIds.add(teamId);
             }
 
             const visibility = teamData?.visibility || data.visibility || 'public';
@@ -50,6 +69,10 @@ const Landing = () => {
             };
           })
         );
+
+        setEditableTeamIds(editableIds);
+        setPlayerTeamIds(memberTeamIds);
+
         const visibleTeams = list.filter((team) =>
           team.visibility === 'public' || team.visibility === 'private' || team.passwordEnabled
         );
@@ -64,7 +87,7 @@ const Landing = () => {
     };
 
     fetchTeams();
-  }, []);
+  }, [user]);
 
   const initials = (name) => {
     if (!name) return '?';
@@ -76,6 +99,47 @@ const Landing = () => {
       .join('')
       .toUpperCase();
   };
+
+  const TeamCard = ({ team, editable = false }) => (
+    <Link
+      key={team.id}
+      to={`/t/${team.slug || team.id}`}
+      className="team-card"
+      title={team.name}
+    >
+      <div
+        className="team-card-avatar"
+        style={editable ? { background: 'rgba(0,245,160,0.15)', color: '#00f5a0' } : undefined}
+      >
+        {initials(team.name)}
+      </div>
+      <div className="team-card-body">
+        <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
+        <div className="team-card-meta">
+          <span className="team-card-slug">@{team.slug || team.id}</span>
+          {!(team.passwordEnabled || team.visibility === 'private') && (
+            <span className={`team-card-badge badge-${team.visibility}`}>
+              {team.visibility === 'public' ? 'Javno' : 'Privatno'}
+            </span>
+          )}
+          {(team.passwordEnabled || team.visibility === 'private') && (
+            <span className="team-card-badge badge-locked">
+              <span role="img" aria-label="Pod lozinkom">🔒</span> Pod lozinkom
+            </span>
+          )}
+        </div>
+        {team.description && (
+          <p style={{ marginTop: 10, fontSize: '0.9rem', color: 'var(--text-2)' }}>
+            {team.description}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+
+  const myPlayerTeams = teams.filter(t => playerTeamIds.has(t.id));
+  const myEditableTeams = teams.filter(t => editableTeamIds.has(t.id));
+  const publicTeams = teams.filter(t => !playerTeamIds.has(t.id) && !editableTeamIds.has(t.id));
 
   return (
     <div className="landing-page">
@@ -92,10 +156,36 @@ const Landing = () => {
         </div>
       </section>
 
+      {user && !loading && myPlayerTeams.length > 0 && (
+        <section className="landing-section">
+          <div className="landing-section-header">
+            <h2>Moji timovi</h2>
+            <span className="landing-count">{myPlayerTeams.length}</span>
+          </div>
+          <div className="team-grid">
+            {myPlayerTeams.map(team => <TeamCard key={team.id} team={team} />)}
+          </div>
+        </section>
+      )}
+
+      {user && !loading && myEditableTeams.length > 0 && (
+        <section className="landing-section">
+          <div className="landing-section-header">
+            <h2>Moji timovi za uređivanje</h2>
+            <span className="landing-count">{myEditableTeams.length}</span>
+          </div>
+          <div className="team-grid">
+            {myEditableTeams.map(team => (
+              <TeamCard key={team.id} team={team} editable />
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="landing-section">
         <div className="landing-section-header">
           <h2>Javni timovi</h2>
-          {!loading && <span className="landing-count">{teams.length}</span>}
+          {!loading && <span className="landing-count">{publicTeams.length}</span>}
         </div>
 
         {loading && <div className="empty-inline">Učitavanje timova...</div>}
@@ -105,51 +195,13 @@ const Landing = () => {
           </div>
         )}
 
-        {!loading && !error && teams.length === 0 && (
+        {!loading && !error && publicTeams.length === 0 && (
           <div className="empty-inline">Još nema javnih timova.</div>
         )}
 
-        {!loading && !error && teams.length > 0 && (
+        {!loading && !error && publicTeams.length > 0 && (
           <div className="team-grid">
-            {teams.map((team) => (
-              <Link
-                key={team.id}
-                to={`/t/${team.slug || team.id}`}
-                className="team-card"
-                title={team.name}
-              >
-                <div className="team-card-avatar">{initials(team.name)}</div>
-                <div className="team-card-body">
-                  <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
-
-                  <div className="team-card-meta">
-                    <span className="team-card-slug">@{team.slug || team.id}</span>
-                    {!(team.passwordEnabled || team.visibility === 'private') && (
-                      <span className={`team-card-badge badge-${team.visibility}`}>
-                        {team.visibility === 'public' ? 'Javno' : 'Privatno'}
-                      </span>
-                    )}
-                    {(team.passwordEnabled || team.visibility === 'private') && (
-                      <span className="team-card-badge badge-locked">
-                        <span role="img" aria-label="Pod lozinkom">🔒</span> Pod lozinkom
-                      </span>
-                    )}
-                  </div>
-
-                  {team.description && (
-                    <p
-                      style={{
-                        marginTop: 10,
-                        fontSize: '0.9rem',
-                        color: 'var(--text-2)',
-                      }}
-                    >
-                      {team.description}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
+            {publicTeams.map(team => <TeamCard key={team.id} team={team} />)}
           </div>
         )}
       </section>

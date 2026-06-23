@@ -62,7 +62,15 @@ service cloud.firestore {
              && request.resource.data.uid == request.auth.uid
              && isOwnMemberEmail(resource.data.email)
              && request.resource.data.diff(resource.data).changedKeys()
-                  .hasOnly(['uid', 'claimed', 'claimedAt']);
+                  .hasOnly(['uid', 'claimed', 'claimedAt', 'displayName']);
+    }
+
+    function isUpdatingOwnDisplayName() {
+      return isSignedIn()
+             && request.auth.token.email is string
+             && resource.data.email == request.auth.token.email
+             && request.resource.data.diff(resource.data).changedKeys()
+                  .hasOnly(['displayName', 'uid', 'claimed', 'claimedAt']);
     }
 
     function isCreatingAsOwner() {
@@ -148,7 +156,8 @@ service cloud.firestore {
         allow create: if isTeamOwner(teamId);
 
         allow update: if isTeamOwner(teamId)
-                         || isClaimingOwnMember();
+                         || isClaimingOwnMember()
+                         || isUpdatingOwnDisplayName();
 
         allow delete: if isTeamOwner(teamId);
       }
@@ -201,7 +210,7 @@ service cloud.firestore {
 
     // ----- Legacy top-level (locked down) -----
 
-    match /players/{doc}         { allow read, write: if false; }
+    match /players/{doc}         { allow read: if isSignedIn(); allow write: if false; }
     match /matches/{doc}         { allow read, write: if false; }
     match /players_sezona1/{doc} { allow read, write: if false; }
     match /matches_sezona1/{doc} { allow read, write: if false; }
