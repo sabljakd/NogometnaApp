@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, collection, getDocs, addDoc, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from '../firebase';
+import { db, collection, getDocs, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
