@@ -565,9 +565,9 @@ const MatchDetails = ({ user }) => {
           <section className="match-section">
             <h3>Rezultat</h3>
             <div className="score-row">
-              <input type="number" value={scoreA} onChange={(e) => setScoreA(Number(e.target.value) || 0)} />
+              <input type="number" value={scoreA} onChange={(e) => setScoreA(Number(e.target.value) || 0)} onFocus={(e) => e.target.select()} />
               <span className="divider">:</span>
-              <input type="number" value={scoreB} onChange={(e) => setScoreB(Number(e.target.value) || 0)} />
+              <input type="number" value={scoreB} onChange={(e) => setScoreB(Number(e.target.value) || 0)} onFocus={(e) => e.target.select()} />
             </div>
           </section>
 
@@ -583,6 +583,7 @@ const MatchDetails = ({ user }) => {
                     <input
                       type="number"
                       value={stats[playerName]?.goals || 0}
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) =>
                         setStats({
                           ...stats,
@@ -599,6 +600,7 @@ const MatchDetails = ({ user }) => {
                     <input
                       type="number"
                       value={stats[playerName]?.assists || 0}
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) =>
                         setStats({
                           ...stats,
