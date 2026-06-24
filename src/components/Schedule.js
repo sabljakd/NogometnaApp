@@ -341,9 +341,9 @@ const Schedule = ({ user }) => {
                     </div>
                   ) : (
                     <>
-                      <h3>📅 {match.date} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>·</span> ⏰ {match.time}</h3>
+                      <p><strong>📅 Datum:</strong> {match.date}</p>
+                      <p><strong>⏰ Vrijeme:</strong> {match.time}</p>
                       <p><strong>📍 Lokacija:</strong> {match.location}</p>
-                      <p><strong>👥 Igrači:</strong> {match.players?.length ? match.players.join(", ") : "Nema prijavljenih"}</p>
                     </>
                   )}
                 </div>
