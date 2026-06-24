@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db, collection, doc, getDoc, getDocs } from '../firebase';
+import { db, collection, doc, getDoc, getDocs, query, where } from '../firebase';
 import { getAccessibleMemberships, normalizeEmail } from '../utils/membership';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
@@ -36,6 +36,20 @@ const Landing = ({ user }) => {
           memberships.filter((m) => playerRoles.has(m.role)).map((m) => m.teamId)
         );
         const editableIds = new Set();
+
+        // Provjeri legacy players subcollection po email doc ID-u
+        if (user?.email) {
+          const normalizedEmail = normalizeEmail(user.email);
+          const allTeamIds = slugSnap.docs.map((d) => d.data().teamId || d.id).filter(Boolean);
+          const playerChecks = await Promise.all(
+            allTeamIds.map((teamId) =>
+              getDoc(doc(db, 'teams', teamId, 'players', normalizedEmail)).catch(() => null)
+            )
+          );
+          playerChecks.forEach((snap, i) => {
+            if (snap && snap.exists()) memberTeamIds.add(allTeamIds[i]);
+          });
+        }
 
         const list = await Promise.all(
           slugSnap.docs.map(async (d) => {

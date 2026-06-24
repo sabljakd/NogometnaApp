@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import {
   BrowserRouter as Router,
   Route,
@@ -7,7 +8,7 @@ import {
   Redirect,
   useHistory,
 } from 'react-router-dom';
-import { auth, db, signOut } from './firebase';
+import { auth, db, signOut, updatePassword, updateProfile, reauthenticateWithCredential, EmailAuthProvider, updateDoc } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import Login from './components/Login';
@@ -49,6 +50,141 @@ import LanguageSwitcher from './components/LanguageSwitcher';
 import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 import './App.css';
 
+const PasswordInput = ({ value, onChange, placeholder }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <div style={{ position: 'relative' }}>
+      <input
+        className="form-input"
+        type={show ? 'text' : 'password'}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder || '••••••••'}
+        style={{ paddingRight: 40 }}
+      />
+      <button
+        type="button"
+        onClick={() => setShow(s => !s)}
+        style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', fontSize: '1rem', lineHeight: 1, padding: 2 }}
+        tabIndex={-1}
+      >
+        {show ? '🙈' : '👁️'}
+      </button>
+    </div>
+  );
+};
+
+const UserEditModal = ({ user, onClose }) => {
+  const [displayName, setDisplayName] = useState(user.displayName || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add('modal-open');
+    return () => document.body.classList.remove('modal-open');
+  }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setSaving(true);
+    try {
+      if (displayName !== user.displayName) {
+        await updateProfile(auth.currentUser, { displayName });
+        await updateDoc(doc(db, 'users', auth.currentUser.uid), { displayName });
+      }
+      if (newPassword) {
+        if (!currentPassword) { setError('Unesi trenutnu lozinku za promjenu lozinke.'); setSaving(false); return; }
+        if (newPassword !== confirmPassword) { setError('Nova lozinka i potvrda se ne podudaraju.'); setSaving(false); return; }
+        if (newPassword.length < 6) { setError('Lozinka mora imati najmanje 6 znakova.'); setSaving(false); return; }
+        const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+        await reauthenticateWithCredential(auth.currentUser, credential);
+        await updatePassword(auth.currentUser, newPassword);
+      }
+      setSuccess('Promjene su spremljene.');
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+    } catch (err) {
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') setError('Trenutna lozinka nije ispravna.');
+      else setError(err.message || 'Greška pri spremanju.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const fieldStyle = { display: 'flex', flexDirection: 'column', gap: 6 };
+  const labelStyle = { fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' };
+  const hintStyle = { fontSize: '0.73rem', color: 'var(--text-3)', marginTop: 2 };
+
+  return ReactDOM.createPortal(
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      animation: 'lb-modal-fade 0.2s ease-out',
+    }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} onClick={onClose} />
+      <div style={{
+        position: 'relative', zIndex: 1,
+        background: 'var(--surface, #1a2235)',
+        border: '1px solid var(--border, #2a3442)',
+        borderRadius: 14,
+        padding: '24px 28px 28px',
+        width: '100%', maxWidth: 400,
+        boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>Uredi profil</h3>
+          <button onClick={onClose} className="lb-modal-close">×</button>
+        </div>
+
+        <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={fieldStyle}>
+            <label style={labelStyle}>Ime i prezime</label>
+            <input className="form-input" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Ime Prezime" />
+          </div>
+
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-3)', fontWeight: 600 }}>Promjena lozinke <span style={{ fontWeight: 400 }}>(neobavezno)</span></p>
+
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Trenutna lozinka</label>
+              <PasswordInput value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
+            </div>
+
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Nova lozinka</label>
+              <PasswordInput value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+              <span style={hintStyle}>Minimum 6 znakova</span>
+            </div>
+
+            <div style={fieldStyle}>
+              <label style={labelStyle}>Potvrdi novu lozinku</label>
+              <PasswordInput value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
+            </div>
+          </div>
+
+          {error && <p style={{ color: 'var(--danger, #f87171)', fontSize: '0.85rem', margin: 0 }}>{error}</p>}
+          {success && <p style={{ color: 'var(--accent, #00f5a0)', fontSize: '0.85rem', margin: 0 }}>{success}</p>}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+            <button type="submit" className="btn btn-primary btn-lg" style={{ flex: 1 }} disabled={saving}>
+              {saving ? 'Sprema...' : 'Spremi promjene'}
+            </button>
+            <button type="button" className="btn btn-secondary btn-lg" onClick={onClose} disabled={saving}>
+              Odustani
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
   const tp = useTeamPath();
   const isTeamOwner = useIsTeamOwner(user);
@@ -56,6 +192,7 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
   const { teamId } = useTeam();
   const { t } = useTranslation();
   const hasScopedTeam = Boolean(teamId);
+  const [showUserEdit, setShowUserEdit] = useState(false);
 
   return (
     <nav className="navbar">
@@ -63,30 +200,36 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
       <div className="hamburger" onClick={toggleMenu}>☰</div>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
         <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</Link>
+        {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</Link>}
         {hasScopedTeam && canEditTeam && (
           <Link to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</Link>
         )}
-        {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</Link>}
         {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>{t('nav.division')}</Link>}
-        <Link to="/directory" onClick={closeMenu}>{t('nav.teams')}</Link>
-        <Link to="/pravila-privatnosti" onClick={closeMenu}>{t('nav.privacy')}</Link>
         {hasScopedTeam && isTeamOwner && (
           <Link to={tp('/settings')} onClick={closeMenu}>{t('nav.settings')}</Link>
         )}
+        <Link to="/directory" onClick={closeMenu}>{t('nav.teams')}</Link>
         {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
         <LanguageSwitcher />
         {(user.displayName || user.email) && (
-          <span style={{
-            fontSize: '0.82rem',
-            color: 'var(--text-2, #94a3b8)',
-            padding: '4px 8px',
-            borderRadius: 6,
-            background: 'rgba(255,255,255,0.05)',
-            whiteSpace: 'nowrap',
-          }}>
+          <span
+            onClick={() => setShowUserEdit(true)}
+            style={{
+              fontSize: '0.82rem',
+              color: 'var(--text-2, #94a3b8)',
+              padding: '4px 8px',
+              borderRadius: 6,
+              background: 'rgba(255,255,255,0.05)',
+              whiteSpace: 'nowrap',
+              cursor: 'pointer',
+            }}
+            title="Uredi profil"
+          >
             {user.displayName || user.email}
           </span>
         )}
+        {showUserEdit && <UserEditModal user={user} onClose={() => setShowUserEdit(false)} />}
+        <Link to="/pravila-privatnosti" onClick={closeMenu} style={{ fontSize: '0.8rem', color: 'var(--text-3)' }}>{t('nav.privacy')}</Link>
         <button onClick={() => { onLogout(); closeMenu(); }}>{t('nav.logout')}</button>
       </div>
     </nav>
