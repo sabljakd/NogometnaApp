@@ -128,6 +128,8 @@ service cloud.firestore {
                      || resource.data.visibility == 'private'
                      || (isSignedIn() &&
                          request.auth.uid == resource.data.ownerUid)
+                     || (isSignedIn() &&
+                         request.auth.uid in resource.data.managerUids)
                      || isTeamMember(teamId);
 
       // Create: signed-in user mora postaviti sebe kao ownera
@@ -202,7 +204,7 @@ service cloud.firestore {
     // ----- /users/{userKey} -----
 
     match /users/{userKey} {
-      allow read: if isOwnUserDoc(userKey);
+      allow read: if isSignedIn();
       allow create: if isOwnUserDoc(userKey) && validUserProfileCreate();
       allow update: if isOwnUserDoc(userKey) && validUserProfileUpdate();
       allow delete: if isOwnUserDoc(userKey);

@@ -73,8 +73,14 @@ const MyDashboard = ({ user }) => {
           where('ownerUid', '==', userUid)
         );
 
-        const [ownerSnap, memberships] = await Promise.all([
+        const managerQ = query(
+          collection(db, 'teams'),
+          where('managerUids', 'array-contains', userUid)
+        );
+
+        const [ownerSnap, managerSnap, memberships] = await Promise.all([
           getDocs(ownerQ),
+          getDocs(managerQ).catch(() => ({ docs: [] })),
           getAccessibleMemberships({ uid: userUid, email: userEmail }).catch((e) => {
             console.warn(
               'getAccessibleMemberships nije uspio (nastavljamo bez member timova):',
@@ -89,6 +95,12 @@ const MyDashboard = ({ user }) => {
         const byId = new Map();
         ownerSnap.docs.forEach((d) => {
           byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
+        });
+
+        managerSnap.docs.forEach((d) => {
+          if (!byId.has(d.id)) {
+            byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
+          }
         });
 
         const memberTeamIds = memberships

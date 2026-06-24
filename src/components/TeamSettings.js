@@ -12,6 +12,7 @@ import {
   doc,
   collection,
   getDocs,
+  getDoc,
   updateDoc,
   setDoc,
   deleteDoc,
@@ -19,6 +20,8 @@ import {
   serverTimestamp,
   arrayUnion,
   arrayRemove,
+  query,
+  where,
 } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { normalizeEmail } from '../utils/membership';
@@ -105,45 +108,67 @@ const TeamSettings = () => {
     setNewSlug(slugify(val));
   };
 
+  const [managerProfiles, setManagerProfiles] = useState({});
+
+  useEffect(() => {
+    if (managerUids.length === 0) return;
+    managerUids.forEach(async (uid) => {
+      if (managerProfiles[uid]) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (snap.exists()) {
+          setManagerProfiles((prev) => ({ ...prev, [uid]: snap.data() }));
+        }
+      } catch (_) {}
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managerUids]);
+
   const managers = useMemo(() => {
     return managerUids.map((uid) => {
-      const m = teamMembers.find((tm) => tm.uid === uid);
-      return { uid, label: m?.displayName || m?.email || uid };
+      const member = teamMembers.find((tm) => tm.uid === uid);
+      const profile = managerProfiles[uid];
+      const label = member?.displayName || member?.email || profile?.displayName || profile?.email || uid;
+      return { uid, label };
     });
-  }, [managerUids, teamMembers]);
+  }, [managerUids, teamMembers, managerProfiles]);
 
   const handleAddManager = async () => {
     setManagerError('');
     setManagerSuccess('');
-    const email = managerEmail.trim().toLowerCase();
+    const email = normalizeEmail(managerEmail.trim());
     if (!email) return;
 
-    if (normalizeEmail(email) === normalizeEmail(teamData?.ownerEmail || '')) {
-      setManagerError('Owner je već vlasnik tima.');
-      return;
-    }
-
-    const member = teamMembers.find((m) => m.email === normalizeEmail(email));
-    if (!member) {
-      setManagerError('Korisnik s tim emailom nije član ovog tima.');
-      return;
-    }
-    if (!member.uid) {
-      setManagerError('Ovaj član još nije aktivirao račun.');
-      return;
-    }
-    if (managerUids.includes(member.uid)) {
-      setManagerError('Ovaj korisnik je već urednik.');
+    if (email === normalizeEmail(teamData?.ownerEmail || '')) {
+      setManagerError('Vlasnik tima ne treba biti urednik.');
       return;
     }
 
     setManagerLoading(true);
     try {
-      await updateDoc(doc(db, 'teams', teamId), { managerUids: arrayUnion(member.uid) });
-      const newUids = [...managerUids, member.uid];
-      setManagerUids(newUids);
+      // Traži korisnika u users kolekciji po emailu
+      const usersSnap = await getDocs(query(collection(db, 'users'), where('email', '==', email)));
+      if (usersSnap.empty) {
+        setManagerError('Korisnik s tim emailom nije registriran u aplikaciji.');
+        return;
+      }
+
+      const userData = usersSnap.docs[0].data();
+      const uid = userData.uid;
+
+      if (!uid) {
+        setManagerError('Korisnik nema valjan uid.');
+        return;
+      }
+      if (managerUids.includes(uid)) {
+        setManagerError('Ovaj korisnik je već urednik.');
+        return;
+      }
+
+      await updateDoc(doc(db, 'teams', teamId), { managerUids: arrayUnion(uid) });
+      setManagerUids((prev) => [...prev, uid]);
       setManagerEmail('');
-      setManagerSuccess(`${member.displayName || email} dodan kao urednik.`);
+      setManagerSuccess(`${userData.displayName || email} dodan kao urednik.`);
     } catch (err) {
       setManagerError('Greška: ' + err.message);
     } finally {

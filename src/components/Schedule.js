@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminPanel from './AdminPanel';
-import { db, collection, addDoc, onSnapshot, deleteDoc, doc } from '../firebase';
+import { db, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { useCanEditTeam } from '../hooks/useIsTeamOwner';
@@ -63,6 +63,31 @@ const Schedule = ({ user }) => {
   const [newTime, setNewTime] = useState('');
   const [newLocation, setNewLocation] = useState('');
   const [submittingMatch, setSubmittingMatch] = useState(false);
+
+  // Edit forma state
+  const [editingMatchId, setEditingMatchId] = useState(null);
+  const [editDate, setEditDate] = useState('');
+  const [editTime, setEditTime] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+
+  const startEdit = (match) => {
+    setEditingMatchId(match.id);
+    setEditDate(match.date || '');
+    setEditTime(match.time || '');
+    setEditLocation(match.location || '');
+  };
+
+  const cancelEdit = () => setEditingMatchId(null);
+
+  const saveEdit = async (matchId) => {
+    if (!teamId || !editDate) return;
+    await updateDoc(doc(db, 'teams', teamId, 'matches', matchId), {
+      date: editDate,
+      time: editTime,
+      location: editLocation,
+    });
+    setEditingMatchId(null);
+  };
 
   useEffect(() => {
     if (!teamId) return;
@@ -285,14 +310,52 @@ const Schedule = ({ user }) => {
             sortedMatches.map((match) => (
               <div key={match.id} className="schedule-card">
                 <div className="schedule-info">
-                  <h3>📅 {match.date} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>·</span> ⏰ {match.time}</h3>
-                  <p><strong>📍 Lokacija:</strong> {match.location}</p>
-                  <p><strong>👥 Igrači:</strong> {match.players?.length ? match.players.join(", ") : "Nema prijavljenih"}</p>
+                  {editingMatchId === match.id ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <input
+                          type="date"
+                          value={editDate}
+                          onChange={e => setEditDate(e.target.value)}
+                          className="form-input"
+                          style={{ flex: '1 1 140px' }}
+                        />
+                        {language === 'hr' ? (
+                          <TimeInput24h value={editTime} onChange={e => setEditTime(e.target.value)} />
+                        ) : (
+                          <input type="time" value={editTime} onChange={e => setEditTime(e.target.value)} className="form-input" style={{ flex: '1 1 120px' }} />
+                        )}
+                        <input
+                          type="text"
+                          value={editLocation}
+                          onChange={e => setEditLocation(e.target.value)}
+                          placeholder="Lokacija"
+                          className="form-input"
+                          style={{ flex: '2 1 160px' }}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button onClick={() => saveEdit(match.id)} className="btn btn-primary btn-sm">Spremi</button>
+                        <button onClick={cancelEdit} className="btn btn-secondary btn-sm">Odustani</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <h3>📅 {match.date} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>·</span> ⏰ {match.time}</h3>
+                      <p><strong>📍 Lokacija:</strong> {match.location}</p>
+                      <p><strong>👥 Igrači:</strong> {match.players?.length ? match.players.join(", ") : "Nema prijavljenih"}</p>
+                    </>
+                  )}
                 </div>
 
                 <div className="schedule-actions">
                   {isTeamOwner && (
                     <>
+                      {editingMatchId !== match.id && (
+                        <button onClick={() => startEdit(match)} className="btn btn-secondary btn-sm">
+                          ✏️ Uredi termin
+                        </button>
+                      )}
                       <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
                         ✏️ Uredi statistiku nakon odigrane utakmice
                       </Link>

@@ -124,5 +124,36 @@ export const calculatePlayerStatsFromMatches = (player, matches = []) => {
   };
 };
 
-export const calculateRosterStats = (roster = [], matches = []) =>
-  roster.map((player) => calculatePlayerStatsFromMatches(player, matches));
+const getMvpFromMatch = (match) => {
+  const allNames = [...(match.teamA || []), ...(match.teamB || [])];
+  const withStats = allNames
+    .map((name) => ({
+      name,
+      goals: match.stats?.[name]?.goals || 0,
+      assists: match.stats?.[name]?.assists || 0,
+    }))
+    .filter((p) => p.goals > 0 || p.assists > 0);
+
+  if (withStats.length === 0) return null;
+
+  return withStats.sort((a, b) => {
+    const aTotal = a.goals + a.assists;
+    const bTotal = b.goals + b.assists;
+    if (bTotal !== aTotal) return bTotal - aTotal;
+    if (b.goals !== a.goals) return b.goals - a.goals;
+    return a.name.localeCompare(b.name);
+  })[0].name;
+};
+
+export const calculateRosterStats = (roster = [], matches = []) => {
+  const mvpCounts = new Map();
+  matches.forEach((match) => {
+    const mvp = getMvpFromMatch(match);
+    if (mvp) mvpCounts.set(mvp, (mvpCounts.get(mvp) || 0) + 1);
+  });
+
+  return roster.map((player) => ({
+    ...calculatePlayerStatsFromMatches(player, matches),
+    mvpCount: mvpCounts.get(player.name) || 0,
+  }));
+};

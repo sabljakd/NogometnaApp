@@ -8,7 +8,8 @@ const Leaderboard = () => {
   const { teamId, teamData, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [sortedPlayers, setSortedPlayers] = useState([]);
-  const [sortType] = useState('mvpPoints');
+  const [sortType, setSortType] = useState('mvpPoints');
+  const [sortDir, setSortDir] = useState('desc');
   const [openModal, setOpenModal] = useState(null);
 
   useEffect(() => {
@@ -43,22 +44,35 @@ const Leaderboard = () => {
   const getTopScorers = (list) =>
     [...list].sort((a, b) => Number(b.goals || 0) - Number(a.goals || 0));
 
-  const sortLeaderboard = useCallback((list, type) => {
+  const getTopAssists = (list) =>
+    [...list].sort((a, b) => Number(b.assists || 0) - Number(a.assists || 0));
+
+  const getTopMvpCount = (list) =>
+    [...list].sort((a, b) => Number(b.mvpCount || 0) - Number(a.mvpCount || 0));
+
+  const sortLeaderboard = useCallback((list, type, dir) => {
     const sorted = [...list].sort((a, b) => {
       const aVal = type === 'successRate' ? parseFloat(a[type] || 0) : Number(a[type] || 0);
       const bVal = type === 'successRate' ? parseFloat(b[type] || 0) : Number(b[type] || 0);
-      return bVal - aVal;
+      return dir === 'asc' ? aVal - bVal : bVal - aVal;
     });
     setSortedPlayers(sorted);
   }, []);
+
+  const handleSort = (col) => {
+    const newDir = sortType === col && sortDir === 'desc' ? 'asc' : 'desc';
+    setSortType(col);
+    setSortDir(newDir);
+    sortLeaderboard(players, col, newDir);
+  };
 
   useEffect(() => {
     if (players.length === 0) {
       setSortedPlayers([]);
       return;
     }
-    sortLeaderboard(players, sortType);
-  }, [players, sortType, sortLeaderboard]);
+    sortLeaderboard(players, sortType, sortDir);
+  }, [players, sortType, sortDir, sortLeaderboard]);
 
   useEffect(() => {
     if (!openModal) return;
@@ -74,18 +88,27 @@ const Leaderboard = () => {
   }
 
   const modalRows =
-    openModal === 'scorers'
-      ? getTopScorers(sortedPlayers)
-      : openModal === 'mvp'
-      ? getTopMVPs(sortedPlayers)
-      : [];
+    openModal === 'scorers' ? getTopScorers(sortedPlayers) :
+    openModal === 'assists' ? getTopAssists(sortedPlayers) :
+    openModal === 'mvp' ? getTopMVPs(sortedPlayers) :
+    openModal === 'mvpCount' ? getTopMvpCount(sortedPlayers) :
+    [];
 
   const modalTitle =
-    openModal === 'scorers' ? 'Najbolji strijelci' : 'Top MVP igraci';
+    openModal === 'scorers' ? 'Najbolji strijelci' :
+    openModal === 'assists' ? 'Najbolji asistenti' :
+    openModal === 'mvpCount' ? 'Igrač utakmice' :
+    'Top MVP igraci';
   const modalValueLabel =
-    openModal === 'scorers' ? 'Golovi' : 'MVP bodovi';
+    openModal === 'scorers' ? 'Golovi' :
+    openModal === 'assists' ? 'Asistencije' :
+    openModal === 'mvpCount' ? 'Puta igrač utakmice' :
+    'MVP bodovi';
   const modalValue = (p) =>
-    openModal === 'scorers' ? p.goals || 0 : p.mvpPoints || 0;
+    openModal === 'scorers' ? p.goals || 0 :
+    openModal === 'assists' ? p.assists || 0 :
+    openModal === 'mvpCount' ? p.mvpCount || 0 :
+    p.mvpPoints || 0;
 
   return (
     <div className="leaderboard-container">
@@ -120,10 +143,26 @@ const Leaderboard = () => {
         <button
           type="button"
           className="leaderboard-action-btn"
+          onClick={() => setOpenModal('assists')}
+          disabled={sortedPlayers.length === 0}
+        >
+          Najbolji asistenti
+        </button>
+        <button
+          type="button"
+          className="leaderboard-action-btn"
           onClick={() => setOpenModal('mvp')}
           disabled={sortedPlayers.length === 0}
         >
           Top MVP igraci
+        </button>
+        <button
+          type="button"
+          className="leaderboard-action-btn"
+          onClick={() => setOpenModal('mvpCount')}
+          disabled={sortedPlayers.length === 0}
+        >
+          Igrač utakmice
         </button>
       </div>
 
@@ -133,18 +172,32 @@ const Leaderboard = () => {
             <tr>
               <th>#</th>
               <th>Igrac</th>
-              <th>G</th>
-              <th>A</th>
-              <th>UxB</th>
-              <th>U%</th>
-              <th>B</th>
-              <th>+/-</th>
-              <th>GF</th>
-              <th>GA</th>
-              <th>W</th>
-              <th>D</th>
-              <th>L</th>
-              <th>P</th>
+              {[
+                { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi' },
+                { key: 'goals',        label: 'G',   title: 'Golovi' },
+                { key: 'assists',      label: 'A',   title: 'Asistencije' },
+                { key: 'mvpCount',  label: 'IU',  title: 'Igrač utakmice - broj puta' },
+                { key: 'successPoints',label: 'UxB', title: 'Uspjeh x Bodovi' },
+                { key: 'successRate',  label: 'U%',  title: 'Stopa uspjeha' },
+                { key: 'points',       label: 'B',   title: 'Bodovi' },
+                { key: 'goalDifference',label:'+/-', title: 'Gol razlika' },
+                { key: 'goalsFor',     label: 'GF',  title: 'Dani golovi' },
+                { key: 'goalsAgainst', label: 'GA',  title: 'Primljeni golovi' },
+                { key: 'wins',         label: 'W',   title: 'Pobjede' },
+                { key: 'draws',        label: 'D',   title: 'Remiji' },
+                { key: 'losses',       label: 'L',   title: 'Porazi' },
+                { key: 'matchesPlayed',label: 'P',   title: 'Odigrane utakmice' },
+              ].map(({ key, label, title }) => (
+                <th
+                  key={key}
+                  title={title}
+                  onClick={() => handleSort(key)}
+                  style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}
+                >
+                  {label}
+                  {sortType === key ? (sortDir === 'desc' ? ' ▼' : ' ▲') : ''}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -153,8 +206,10 @@ const Leaderboard = () => {
                 <tr key={player.key || player.id}>
                   <td>{index + 1}</td>
                   <td>{player.name}</td>
+                  <td>{player.mvpPoints || 0}</td>
                   <td>{player.goals || 0}</td>
                   <td>{player.assists || 0}</td>
+                  <td>{player.mvpCount || 0}</td>
                   <td>{player.successPoints || 0}</td>
                   <td>{player.successRate || '0%'}</td>
                   <td>{player.points || 0}</td>
@@ -169,7 +224,7 @@ const Leaderboard = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="14">Nema dostupnih podataka</td>
+                <td colSpan="16">Nema dostupnih podataka</td>
               </tr>
             )}
           </tbody>
