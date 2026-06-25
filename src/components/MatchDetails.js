@@ -386,30 +386,6 @@ const MatchDetails = ({ user }) => {
     return Math.max(1, Math.ceil(max));
   }, [statsData]);
 
-  const handleAddToTeam = (team, playerKey) => {
-    const player = roster.find((p) => p.key === playerKey);
-    if (!player) return;
-
-    if (team === 'A' && !teamA.includes(player.name)) {
-      setTeamA([...teamA, player.name]);
-    } else if (team === 'B' && !teamB.includes(player.name)) {
-      setTeamB([...teamB, player.name]);
-    }
-  };
-
-  const handleRemoveFromTeam = (team, playerName) => {
-    if (team === 'A') {
-      setTeamA(teamA.filter((p) => p !== playerName));
-    } else {
-      setTeamB(teamB.filter((p) => p !== playerName));
-    }
-    setStats((prev) => {
-      const next = { ...prev };
-      delete next[playerName];
-      return next;
-    });
-  };
-
   const updateRosterEntryTotals = async (entry, delta) => {
     if (!teamId || !entry) return;
     const currentGoals = Number(entry.goals || 0);
