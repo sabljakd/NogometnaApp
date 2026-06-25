@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
@@ -7,6 +7,266 @@ import { useParams, useHistory } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { buildRoster } from '../utils/roster';
 import '../App.css';
+
+const balanceTeams = (players) => {
+  const sorted = [...players].sort((a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0));
+  const pattern = 'abbaabbaabbaabba';
+  const teamA = [];
+  const teamB = [];
+  sorted.forEach((player, i) => {
+    if (pattern[i % pattern.length] === 'a') teamA.push(player.name);
+    else teamB.push(player.name);
+  });
+  return { teamA, teamB };
+};
+
+const AutoAssign = ({ roster, setTeamA, setTeamB, setStats }) => {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState([]);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const togglePlayer = (name) => {
+    setSelected(prev =>
+      prev.includes(name) ? prev.filter(p => p !== name) : [...prev, name]
+    );
+  };
+
+  const handleAssign = () => {
+    if (selected.length < 2) return;
+    const selectedPlayers = roster.filter(p => selected.includes(p.name));
+    const { teamA: newA, teamB: newB } = balanceTeams(selectedPlayers);
+    setStats({});
+    setTeamA(newA);
+    setTeamB(newB);
+    setSelected([]);
+    setOpen(false);
+  };
+
+  return (
+    <div style={{ marginTop: 16 }} ref={dropdownRef}>
+      <label style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', fontWeight: 600, display: 'block', marginBottom: 8 }}>
+        Automatski rasporedi
+      </label>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <button
+            type="button"
+            onClick={() => setOpen(o => !o)}
+            style={{
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '8px 12px',
+              background: 'var(--surface-2, #1e2533)',
+              border: '1px solid var(--border, #2a3442)',
+              borderRadius: 8,
+              color: 'var(--text-1, #f1f5f9)',
+              cursor: 'pointer',
+              fontSize: '0.9rem',
+            }}
+          >
+            <span>
+              {selected.length > 0
+                ? `${selected.length} igrača odabrano`
+                : 'Odaberi igrače za raspoređivanje'}
+            </span>
+            <span style={{ opacity: 0.6, fontSize: '0.75rem' }}>{open ? '▲' : '▼'}</span>
+          </button>
+          {open && (
+            <div style={{
+              position: 'absolute',
+              zIndex: 100,
+              top: 'calc(100% + 4px)',
+              left: 0,
+              right: 0,
+              background: 'var(--surface-2, #1e2533)',
+              border: '1px solid var(--border, #2a3442)',
+              borderRadius: 8,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+              maxHeight: 280,
+              overflowY: 'auto',
+            }}>
+              <label style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '8px 14px', cursor: 'pointer',
+                borderBottom: '1px solid var(--border, #2a3442)',
+                fontSize: '0.83rem', color: 'var(--text-3)',
+                fontWeight: 600,
+              }}>
+                <input
+                  type="checkbox"
+                  checked={selected.length === roster.length}
+                  onChange={() => setSelected(selected.length === roster.length ? [] : roster.map(p => p.name))}
+                  style={{ width: 16, height: 16 }}
+                />
+                Odaberi sve
+              </label>
+              {roster.map((player) => (
+                <label
+                  key={player.key}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 10,
+                    padding: '8px 14px', cursor: 'pointer',
+                    borderBottom: '1px solid var(--border, #2a3442)',
+                    fontSize: '0.88rem', color: 'var(--text-1, #f1f5f9)',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(player.name)}
+                    onChange={() => togglePlayer(player.name)}
+                    style={{ accentColor: '#a78bfa', width: 16, height: 16 }}
+                  />
+                  {player.name}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleAssign}
+          disabled={selected.length < 2}
+          className="btn btn-primary"
+          style={{ whiteSpace: 'nowrap', opacity: selected.length < 2 ? 0.5 : 1 }}
+        >
+          Rasporedi
+        </button>
+      </div>
+      {selected.length > 0 && (
+        <p style={{ fontSize: '0.78rem', color: 'var(--text-3)', marginTop: 6 }}>
+          Raspoređuje prema MVP bodovima (snake draft) · {selected.length} igrača
+        </p>
+      )}
+    </div>
+  );
+};
+
+const TeamMultiSelect = ({ roster, teamA, teamB, setTeamA, setTeamB, setStats }) => {
+  const [openTeam, setOpenTeam] = useState(null);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setOpenTeam(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const toggle = (team, playerName) => {
+    const list = team === 'A' ? teamA : teamB;
+    const setList = team === 'A' ? setTeamA : setTeamB;
+    if (list.includes(playerName)) {
+      setList(list.filter(p => p !== playerName));
+      setStats(prev => { const next = { ...prev }; delete next[playerName]; return next; });
+    } else {
+      setList([...list, playerName]);
+    }
+  };
+
+  return (
+    <div className="dual-select" ref={dropdownRef}>
+        {['A', 'B'].map((team) => {
+          const teamList = team === 'A' ? teamA : teamB;
+          const otherList = team === 'A' ? teamB : teamA;
+          const isOpen = openTeam === team;
+          return (
+            <div key={team} style={{ position: 'relative' }}>
+              <label>Tim {team}</label>
+              <button
+                type="button"
+                onClick={() => setOpenTeam(isOpen ? null : team)}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '8px 12px',
+                  background: 'var(--surface-2, #1e2533)',
+                  border: '1px solid var(--border, #2a3442)',
+                  borderRadius: 8,
+                  color: 'var(--text-1, #f1f5f9)',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem',
+                }}
+              >
+                <span>
+                  {teamList.length > 0
+                    ? teamList.join(', ')
+                    : 'Odaberi igraca'}
+                </span>
+                <span style={{ marginLeft: 8, opacity: 0.6, fontSize: '0.75rem' }}>{isOpen ? '▲' : '▼'}</span>
+              </button>
+              {isOpen && (
+                <div style={{
+                  position: 'absolute',
+                  zIndex: 100,
+                  top: 'calc(100% + 4px)',
+                  left: 0,
+                  right: 0,
+                  background: 'var(--surface-2, #1e2533)',
+                  border: '1px solid var(--border, #2a3442)',
+                  borderRadius: 8,
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                  maxHeight: 280,
+                  overflowY: 'auto',
+                }}>
+                  {roster.map((player) => {
+                    const inThis = teamList.includes(player.name);
+                    const inOther = otherList.includes(player.name);
+                    return (
+                      <label
+                        key={player.key}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '8px 14px',
+                          cursor: inOther ? 'not-allowed' : 'pointer',
+                          opacity: inOther ? 0.4 : 1,
+                          borderBottom: '1px solid var(--border, #2a3442)',
+                          fontSize: '0.88rem',
+                          color: 'var(--text-1, #f1f5f9)',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={inThis}
+                          disabled={inOther}
+                          onChange={() => toggle(team, player.name)}
+                          style={{ accentColor: team === 'A' ? '#00f5a0' : '#38bdf8', width: 16, height: 16 }}
+                        />
+                        {player.name}
+                        {inOther && (
+                          <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--text-3)' }}>
+                            Tim {team === 'A' ? 'B' : 'A'}
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+  );
+};
 
 const MatchDetails = ({ user }) => {
   const { teamId, loading: teamLoading } = useTeam();
@@ -286,99 +546,28 @@ const MatchDetails = ({ user }) => {
         <>
           <section className="match-section">
             <h3>Dodaj igrace u timove</h3>
-            <div className="dual-select">
-              <div>
-                <label>Tim A</label>
-                <select onChange={(e) => handleAddToTeam('A', e.target.value)} value="">
-                  <option value="">Odaberi igraca</option>
-                  {roster.map((player) => (
-                    <option key={player.key} value={player.key}>
-                      {player.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label>Tim B</label>
-                <select onChange={(e) => handleAddToTeam('B', e.target.value)} value="">
-                  <option value="">Odaberi igraca</option>
-                  {roster.map((player) => (
-                    <option key={player.key} value={player.key}>
-                      {player.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="team-columns">
-              <div>
-                <label
-                  style={{
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.1em',
-                    color: 'var(--text-3)',
-                    fontWeight: 600,
-                    display: 'block',
-                    marginBottom: 8,
-                  }}
-                >
-                  Tim A
-                </label>
-                <ul className="team-roster">
-                  {teamA.length > 0 ? teamA.map((p, i) => (
-                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                      <span>{p}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFromTeam('A', p)}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
-                        title="Ukloni igrača"
-                        aria-label={`Ukloni ${p}`}
-                      >×</button>
-                    </li>
-                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
-                </ul>
-              </div>
-              <div>
-                <label
-                  style={{
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.1em',
-                    color: 'var(--text-3)',
-                    fontWeight: 600,
-                    display: 'block',
-                    marginBottom: 8,
-                  }}
-                >
-                  Tim B
-                </label>
-                <ul className="team-roster">
-                  {teamB.length > 0 ? teamB.map((p, i) => (
-                    <li key={`${p}-${i}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                      <span>{p}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFromTeam('B', p)}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: '2px 4px', borderRadius: 4 }}
-                        title="Ukloni igrača"
-                        aria-label={`Ukloni ${p}`}
-                      >×</button>
-                    </li>
-                  )) : <li style={{ color: 'var(--text-3)' }}>Jos nema igraca</li>}
-                </ul>
-              </div>
-            </div>
+            <TeamMultiSelect
+              roster={roster}
+              teamA={teamA}
+              teamB={teamB}
+              setTeamA={setTeamA}
+              setTeamB={setTeamB}
+              setStats={setStats}
+            />
+            <AutoAssign
+              roster={roster}
+              setTeamA={setTeamA}
+              setTeamB={setTeamB}
+              setStats={setStats}
+            />
           </section>
 
           <section className="match-section">
             <h3>Rezultat</h3>
             <div className="score-row">
-              <input type="number" value={scoreA} onChange={(e) => setScoreA(Number(e.target.value) || 0)} />
+              <input type="number" value={scoreA} onChange={(e) => setScoreA(Number(e.target.value) || 0)} onFocus={(e) => e.target.select()} />
               <span className="divider">:</span>
-              <input type="number" value={scoreB} onChange={(e) => setScoreB(Number(e.target.value) || 0)} />
+              <input type="number" value={scoreB} onChange={(e) => setScoreB(Number(e.target.value) || 0)} onFocus={(e) => e.target.select()} />
             </div>
           </section>
 
@@ -394,6 +583,7 @@ const MatchDetails = ({ user }) => {
                     <input
                       type="number"
                       value={stats[playerName]?.goals || 0}
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) =>
                         setStats({
                           ...stats,
@@ -410,6 +600,7 @@ const MatchDetails = ({ user }) => {
                     <input
                       type="number"
                       value={stats[playerName]?.assists || 0}
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) =>
                         setStats({
                           ...stats,

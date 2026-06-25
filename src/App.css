@@ -667,8 +667,22 @@ strong { color: var(--text); font-weight: 600; }
    ═══════════════════════════════════════════════════════════════ */
 .match-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
   gap: 16px;
+}
+@media (max-width: 500px) {
+  .match-grid {
+    grid-template-columns: 1fr;
+  }
+  .match-team .team-players {
+    white-space: normal;
+    font-size: 0.82rem;
+  }
+  .match-score {
+    font-size: 1.2rem;
+    min-width: 70px;
+    padding: 4px 6px;
+  }
 }
 
 .match-card {
@@ -676,7 +690,7 @@ strong { color: var(--text); font-weight: 600; }
   background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 20px 22px 18px;
+  padding: 18px 24px 20px;
   cursor: pointer;
   transition: all 0.2s ease;
   overflow: hidden;
@@ -699,8 +713,8 @@ strong { color: var(--text); font-weight: 600; }
 
 .match-meta {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 4px;
   font-size: 0.75rem;
   color: var(--text-3);
   margin-bottom: 14px;
@@ -714,6 +728,9 @@ strong { color: var(--text); font-weight: 600; }
   align-items: center;
   gap: 4px;
   color: var(--text-3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
 }
 
 .match-teams {
@@ -727,7 +744,6 @@ strong { color: var(--text); font-weight: 600; }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 0;
 }
 .match-team.team-right { text-align: right; align-items: flex-end; }
 .match-team .team-label {
@@ -738,15 +754,12 @@ strong { color: var(--text); font-weight: 600; }
   text-transform: uppercase;
 }
 .match-team .team-players {
+  display: block;
   font-size: 0.88rem;
   color: var(--text);
   font-weight: 500;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .match-score {
@@ -761,8 +774,9 @@ strong { color: var(--text); font-weight: 600; }
   background: var(--bg);
   border-radius: 8px;
   border: 1px solid var(--border);
-  min-width: 72px;
+  min-width: 88px;
   justify-content: center;
+  flex-shrink: 0;
 }
 .match-score .divider { color: var(--text-4); font-weight: 500; }
 .match-score.win-left .score-a { color: var(--win); }
@@ -771,14 +785,14 @@ strong { color: var(--text); font-weight: 600; }
 .match-score.win-right .score-a { color: var(--text-3); }
 
 .match-status {
-  position: absolute;
-  top: 14px; right: 16px;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .match-status.status-upcoming {
   background: rgba(56, 189, 248, 0.12);
@@ -1528,6 +1542,14 @@ strong { color: var(--text); font-weight: 600; }
 .leaderboard-action-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Blur stranice kada je modal otvoren */
+body.modal-open #root {
+  filter: blur(6px);
+  transition: filter 0.2s ease;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* Leaderboard modal (popup tablice) */
@@ -2562,42 +2584,39 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
 .landing-page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 16px 80px;
+  padding: 16px 16px 48px;
 }
 
 .landing-hero {
   text-align: center;
-  padding: 48px 16px 40px;
+  padding: 24px 16px 20px;
 }
 
 .landing-title {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin: 12px 0 8px;
-  background: linear-gradient(135deg, var(--text-1) 0%, var(--text-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin: 6px 0 6px;
+  color: var(--text-1);
 }
 
 .landing-subtitle {
   color: var(--text-3);
-  font-size: 1.02rem;
+  font-size: 0.95rem;
   max-width: 560px;
   margin: 0 auto;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .landing-section {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .landing-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   padding: 0 4px;
 }
 
@@ -2714,7 +2733,7 @@ select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-g
 }
 
 .landing-hero-cta {
-  margin-top: 24px;
+  margin-top: 16px;
   display: flex;
   justify-content: center;
 }

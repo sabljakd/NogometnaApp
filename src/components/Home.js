@@ -259,21 +259,23 @@ const Home = () => {
 
             return (
               <article key={match.id} className="match-card" onClick={() => history.push(tp(`/match/${match.id}`))}>
-                <span className={`match-status ${past && withScore ? "status-final" : "status-upcoming"}`}>
-                  {past && withScore ? "Završeno" : "Uskoro"}
-                </span>
                 <div className="match-meta">
-                  <span className="match-date">
-                    {match.date} · {match.time || "—"}
-                  </span>
-                  <span className="match-venue">📍 {match.location || "—"}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span className="match-date">
+                      {match.date} · {match.time || "—"}
+                    </span>
+                    <span className={`match-status ${past && withScore ? "status-final" : "status-upcoming"}`} style={{ position: 'static', marginLeft: 'auto' }}>
+                      {past && withScore ? "Završeno" : "Uskoro"}
+                    </span>
+                  </div>
+                  {match.location && <span className="match-venue">📍 {match.location}</span>}
                 </div>
                 <div className="match-teams">
                   <div className="match-team">
                     <span className="team-label">Tim A</span>
-                    <span className="team-players">
-                      {match.teamA?.length ? match.teamA.join(", ") : "Još nije određen"}
-                    </span>
+                    {match.teamA?.length
+                      ? match.teamA.map((p, i) => <span key={i} className="team-players">{p}</span>)
+                      : <span className="team-players">Još nije određen</span>}
                   </div>
                   <div className={`match-score ${scoreClass}`}>
                     <span className="score-a">{match.scoreA ?? "–"}</span>
@@ -282,9 +284,9 @@ const Home = () => {
                   </div>
                   <div className="match-team team-right">
                     <span className="team-label">Tim B</span>
-                    <span className="team-players">
-                      {match.teamB?.length ? match.teamB.join(", ") : "Još nije određen"}
-                    </span>
+                    {match.teamB?.length
+                      ? match.teamB.map((p, i) => <span key={i} className="team-players">{p}</span>)
+                      : <span className="team-players">Još nije određen</span>}
                   </div>
                 </div>
               </article>

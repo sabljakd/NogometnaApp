@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db, doc, getDoc, collection, getDocs, query, where } from '../firebase';
+import { db, doc, getDoc, collection, collectionGroup, getDocs, query, where } from '../firebase';
 import { claimMembership, getAccessibleMemberships, normalizeEmail } from '../utils/membership';
 import '../App.css';
 
@@ -73,8 +73,14 @@ const MyDashboard = ({ user }) => {
           where('ownerUid', '==', userUid)
         );
 
-        const [ownerSnap, memberships] = await Promise.all([
+        const managerQ = query(
+          collection(db, 'teams'),
+          where('managerUids', 'array-contains', userUid)
+        );
+
+        const [ownerSnap, managerSnap, memberships] = await Promise.all([
           getDocs(ownerQ),
+          getDocs(managerQ).catch(() => ({ docs: [] })),
           getAccessibleMemberships({ uid: userUid, email: userEmail }).catch((e) => {
             console.warn(
               'getAccessibleMemberships nije uspio (nastavljamo bez member timova):',
@@ -89,6 +95,12 @@ const MyDashboard = ({ user }) => {
         const byId = new Map();
         ownerSnap.docs.forEach((d) => {
           byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
+        });
+
+        managerSnap.docs.forEach((d) => {
+          if (!byId.has(d.id)) {
+            byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
+          }
         });
 
         const memberTeamIds = memberships
@@ -109,6 +121,50 @@ const MyDashboard = ({ user }) => {
               myRole: membership?.claimed ? 'player' : 'pending-player',
               ...snap.data(),
             });
+          });
+        }
+
+        // Dohvati timove iz legacy players kolekcije
+        // slugs kolekcija je world-readable — koristimo je za dohvat team ID-ova
+        if (userEmail) {
+          const slugsSnap = await getDocs(collection(db, 'slugs')).catch(() => ({ docs: [] }));
+          const allTeamIds = Array.from(new Set(
+            slugsSnap.docs.map((d) => d.data()?.teamId).filter(Boolean)
+          ));
+
+          const playerChecks = await Promise.all(
+            allTeamIds.map((teamId) =>
+              getDoc(doc(db, 'teams', teamId, 'players', userEmail)).catch(() => null)
+            )
+          );
+          if (cancelled) return;
+
+          const newTeamIds = playerChecks
+            .map((snap, i) => ({ snap, teamId: allTeamIds[i] }))
+            .filter(({ snap, teamId }) => snap && snap.exists() && !byId.has(teamId))
+            .map(({ teamId }) => teamId);
+
+          const teamDataFetches = newTeamIds.map((teamId) =>
+            getDoc(doc(db, 'teams', teamId)).catch(() => null)
+          );
+          const teamDatas = await Promise.all(teamDataFetches);
+          if (cancelled) return;
+
+          newTeamIds.forEach((teamId, i) => {
+            const teamSnap = teamDatas[i];
+            if (!teamSnap || !teamSnap.exists()) return;
+            byId.set(teamId, { id: teamId, myRole: 'player', ...teamSnap.data() });
+          });
+
+          // Za timove gdje je korisnik već owner/manager, upgradaj ulogu na owner+player
+          playerChecks.forEach((snap, i) => {
+            if (!snap || !snap.exists()) return;
+            const teamId = allTeamIds[i];
+            const existing = byId.get(teamId);
+            if (!existing) return;
+            if (existing.myRole === 'owner') {
+              existing.myRole = 'owner+player';
+            }
           });
         }
 

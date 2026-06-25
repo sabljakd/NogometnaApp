@@ -18,6 +18,15 @@ service cloud.firestore {
              request.auth.uid == teamData(teamId).ownerUid;
     }
 
+    function isTeamManager(teamId) {
+      return isSignedIn() &&
+             request.auth.uid in teamData(teamId).managerUids;
+    }
+
+    function canWriteTeamChild(teamId) {
+      return isTeamOwner(teamId) || isTeamManager(teamId);
+    }
+
     function isTeamMember(teamId) {
       return authEmail() != null
              && exists(/databases/$(database)/documents/teams/$(teamId)/members/$(authEmail()))
@@ -128,6 +137,8 @@ service cloud.firestore {
                      || resource.data.visibility == 'private'
                      || (isSignedIn() &&
                          request.auth.uid == resource.data.ownerUid)
+                     || (isSignedIn() &&
+                         request.auth.uid in resource.data.managerUids)
                      || isTeamMember(teamId);
 
       // Create: signed-in user mora postaviti sebe kao ownera
@@ -146,34 +157,34 @@ service cloud.firestore {
 
       match /players/{playerId} {
         allow read:  if canReadTeamChild(teamId);
-        allow write: if isTeamOwner(teamId);
+        allow write: if canWriteTeamChild(teamId);
       }
 
       match /members/{memberId} {
         allow read: if canReadTeamChild(teamId)
                        || isOwnMemberEmail(resource.data.email);
 
-        allow create: if isTeamOwner(teamId);
+        allow create: if canWriteTeamChild(teamId);
 
-        allow update: if isTeamOwner(teamId)
+        allow update: if canWriteTeamChild(teamId)
                          || isClaimingOwnMember()
                          || isUpdatingOwnDisplayName();
 
-        allow delete: if isTeamOwner(teamId);
+        allow delete: if canWriteTeamChild(teamId);
       }
 
       match /matches/{matchId} {
         allow read:  if canReadTeamChild(teamId);
-        allow write: if isTeamOwner(teamId);
+        allow write: if canWriteTeamChild(teamId);
       }
 
       match /seasons/{seasonId} {
         allow read:  if canReadTeamChild(teamId);
-        allow write: if isTeamOwner(teamId);
+        allow write: if canWriteTeamChild(teamId);
 
         match /{subcollection}/{docId} {
           allow read:  if canReadTeamChild(teamId);
-          allow write: if isTeamOwner(teamId);
+          allow write: if canWriteTeamChild(teamId);
         }
       }
     }
@@ -202,7 +213,7 @@ service cloud.firestore {
     // ----- /users/{userKey} -----
 
     match /users/{userKey} {
-      allow read: if isOwnUserDoc(userKey);
+      allow read: if isSignedIn();
       allow create: if isOwnUserDoc(userKey) && validUserProfileCreate();
       allow update: if isOwnUserDoc(userKey) && validUserProfileUpdate();
       allow delete: if isOwnUserDoc(userKey);
