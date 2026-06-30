@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db, collection, doc, getDoc, getDocs, query, where } from '../firebase';
+import { db, collection, doc, getDoc, getDocs } from '../firebase';
 import { getAccessibleMemberships, normalizeEmail } from '../utils/membership';
 import { useSeo } from '../hooks/useSeo';
 import '../App.css';
