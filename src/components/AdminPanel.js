@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, collection, getDocs, updateDoc, doc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from '../firebase';
+import { db, collection, getDocs, updateDoc, doc, setDoc, addDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
@@ -43,6 +43,18 @@ const AdminPanel = ({ user, view = 'all' }) => {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState('');
+
+  // Add player by name only (no email) — legacy players doc
+  const [showAddNameModal, setShowAddNameModal] = useState(false);
+  const [newPlayerNameOnly, setNewPlayerNameOnly] = useState('');
+  const [addingNameOnly, setAddingNameOnly] = useState(false);
+  const [addNameOnlyError, setAddNameOnlyError] = useState('');
+
+  // Add email naknadno na legacy igrača (bez emaila)
+  const [addEmailForEntryId, setAddEmailForEntryId] = useState(null);
+  const [addEmailValue, setAddEmailValue] = useState('');
+  const [addingEmail, setAddingEmail] = useState(false);
+  const [addEmailError, setAddEmailError] = useState('');
 
   const ownerEmail = teamData?.ownerEmail || '';
   const userEmail = user?.email || '';
@@ -130,7 +142,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
         kind: 'legacy',
         id: p.id,
         name: p.name || '(bez imena)',
-        email: null,
+        email: p.email || null,
         role: 'player',
         claimed: false,
         goals: p.goals || 0,
@@ -356,6 +368,86 @@ const AdminPanel = ({ user, view = 'all' }) => {
       setInviteError(err?.message || 'Greška pri dodavanju igrača.');
     } finally {
       setInviting(false);
+    }
+  };
+
+  const handleAddNameOnlyPlayer = async (e) => {
+    e.preventDefault();
+    setAddNameOnlyError('');
+    const name = newPlayerNameOnly.trim();
+    if (!name) { setAddNameOnlyError('Unesi ime igrača.'); return; }
+
+    const lower = name.toLowerCase();
+    if (roster.some(r => r.name.trim().toLowerCase() === lower)) {
+      setAddNameOnlyError('Igrač s tim imenom već postoji u timu.');
+      return;
+    }
+
+    setAddingNameOnly(true);
+    try {
+      await addDoc(collection(db, 'teams', teamId, 'players'), {
+        name,
+        goals: 0,
+        assists: 0,
+        matchesPlayed: 0,
+        createdAt: serverTimestamp(),
+      });
+      setShowAddNameModal(false);
+      setNewPlayerNameOnly('');
+    } catch (err) {
+      setAddNameOnlyError(err?.message || 'Greška pri dodavanju igrača.');
+    } finally {
+      setAddingNameOnly(false);
+    }
+  };
+
+  const handleStartAddEmail = (entry) => {
+    setAddEmailForEntryId(entry.id);
+    setAddEmailValue('');
+    setAddEmailError('');
+  };
+
+  const handleCancelAddEmail = () => {
+    setAddEmailForEntryId(null);
+    setAddEmailValue('');
+    setAddEmailError('');
+  };
+
+  const handleSaveEmailForLegacyPlayer = async (entry) => {
+    setAddEmailError('');
+    if (!addEmailValue.trim() || !looksLikeEmail(addEmailValue)) {
+      setAddEmailError('Unesi ispravan email.');
+      return;
+    }
+
+    const normalized = normalizeEmail(addEmailValue.trim());
+    if (members.some(m => normalizeEmail(m.email) === normalized)) {
+      setAddEmailError('Taj email je već u timu.');
+      return;
+    }
+
+    setAddingEmail(true);
+    try {
+      const memberId = memberIdFromEmail(normalized);
+      await setDoc(doc(db, 'teams', teamId, 'members', memberId), {
+        email: normalized,
+        displayName: entry.name,
+        uid: null,
+        claimed: false,
+        role: 'player',
+        createdAt: serverTimestamp(),
+      });
+      await migrateLegacyPlayerToMember(teamId, {
+        legacyPlayerId: entry.id,
+        memberEmail: normalized,
+        displayName: entry.name,
+      });
+      setAddEmailForEntryId(null);
+      setAddEmailValue('');
+    } catch (err) {
+      setAddEmailError(err?.message || 'Greška pri dodavanju emaila.');
+    } finally {
+      setAddingEmail(false);
     }
   };
 
@@ -634,6 +726,13 @@ const AdminPanel = ({ user, view = 'all' }) => {
           />
           <button
             type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => { setShowAddNameModal(true); setAddNameOnlyError(''); }}
+          >
+            + Dodaj igrača (samo ime)
+          </button>
+          <button
+            type="button"
             className="btn btn-primary btn-sm"
             onClick={() => { setShowInviteModal(true); setInviteError(''); }}
           >
@@ -729,6 +828,40 @@ const AdminPanel = ({ user, view = 'all' }) => {
           </div>
         )}
 
+        {/* Add name-only modal */}
+        {showAddNameModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 28, width: '100%', maxWidth: 420, boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+              <h3 style={{ margin: '0 0 4px' }}>Dodaj igrača (samo ime)</h3>
+              <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 16 }}>
+                Igrač se dodaje bez emaila i ne može se prijaviti u aplikaciju. Email mu možeš naknadno dodati klikom na "+ Dodaj email" pored njegovog imena.
+              </p>
+              {addNameOnlyError && <p className="error-message" style={{ marginBottom: 12 }}>⚠ {addNameOnlyError}</p>}
+              <form onSubmit={handleAddNameOnlyPlayer}>
+                <div className="form-field">
+                  <label>Ime i prezime</label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={newPlayerNameOnly}
+                    onChange={e => setNewPlayerNameOnly(e.target.value)}
+                    placeholder="Marko Marić"
+                    autoFocus
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                  <button type="submit" className="btn btn-primary" disabled={addingNameOnly} style={{ flex: 1 }}>
+                    {addingNameOnly ? 'Dodajem…' : 'Dodaj igrača'}
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={() => { setShowAddNameModal(false); setAddNameOnlyError(''); }} disabled={addingNameOnly}>
+                    Odustani
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
         {isTeamOwner && ownerNotYetPlayer && (
           <div style={{ marginBottom: 14 }}>
             <button className="btn btn-secondary btn-sm" onClick={handleAddSelfAsPlayer}>
@@ -772,11 +905,46 @@ const AdminPanel = ({ user, view = 'all' }) => {
                         Odustani
                       </button>
                     </div>
+                  ) : addEmailForEntryId === player.id && player.kind === 'legacy' ? (
+                    <div className="player-edit-row">
+                      <input
+                        type="email"
+                        className="input-field"
+                        value={addEmailValue}
+                        onChange={(e) => setAddEmailValue(e.target.value)}
+                        placeholder="marko@example.com"
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSaveEmailForLegacyPlayer(player);
+                          if (e.key === 'Escape') handleCancelAddEmail();
+                        }}
+                      />
+                      <button
+                        onClick={() => handleSaveEmailForLegacyPlayer(player)}
+                        className="btn btn-primary btn-sm"
+                        disabled={!addEmailValue.trim() || addingEmail}
+                      >
+                        {addingEmail ? '⏳' : '💾 Spremi'}
+                      </button>
+                      <button
+                        onClick={handleCancelAddEmail}
+                        className="btn btn-secondary btn-sm"
+                        disabled={addingEmail}
+                      >
+                        Odustani
+                      </button>
+                      {addEmailError && (
+                        <p className="error-message" style={{ width: '100%', margin: '4px 0 0' }}>⚠ {addEmailError}</p>
+                      )}
+                    </div>
                   ) : (
                     <>
                       <div className="player-name-stats">
                         <div>
                           <strong>{player.name || '(bez imena)'}</strong>
+                          {player.kind === 'legacy' && !player.email && (
+                            <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--text-3)' }}>bez emaila</span>
+                          )}
                         </div>
                         <span className="player-stat-pills">
                           <span>⚽ {player.goals || 0}</span>
@@ -785,6 +953,14 @@ const AdminPanel = ({ user, view = 'all' }) => {
                         </span>
                       </div>
                       <div className="player-actions">
+                        {player.kind === 'legacy' && !player.email && (
+                          <button
+                            onClick={() => handleStartAddEmail(player)}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            + Dodaj email
+                          </button>
+                        )}
                         <button
                           onClick={() => handleStartEditPlayer(player)}
                           className="btn btn-info btn-sm"
