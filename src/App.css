@@ -670,18 +670,27 @@ strong { color: var(--text); font-weight: 600; }
   grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
   gap: 16px;
 }
-@media (max-width: 500px) {
+@media (max-width: 600px) {
   .match-grid {
     grid-template-columns: 1fr;
   }
+  .match-card {
+    padding: clamp(10px, 3.5vw, 16px) clamp(10px, 3.5vw, 16px) clamp(12px, 4vw, 18px);
+  }
+  .match-teams {
+    gap: clamp(4px, 1.5vw, 8px);
+  }
   .match-team .team-players {
     white-space: normal;
-    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.62rem, 3vw, 0.8rem);
+    line-height: 1.35;
   }
   .match-score {
-    font-size: 1.2rem;
-    min-width: 70px;
-    padding: 4px 6px;
+    font-size: clamp(0.8rem, 4.2vw, 1.05rem);
+    min-width: clamp(40px, 12vw, 58px);
+    padding: clamp(2px, 1vw, 4px) clamp(3px, 1.5vw, 6px);
+    gap: clamp(2px, 1vw, 5px);
   }
 }
 
