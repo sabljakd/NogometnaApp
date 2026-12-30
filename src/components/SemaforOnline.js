@@ -9,12 +9,13 @@ import PublicPageNav from './PublicPageNav';
 
 
 const TEAM_COLORS = [
-  '#00f5a0',
+  '#ff8a2b',
+  '#ffffff',
   '#38bdf8',
+  '#4ade80',
   '#facc15',
   '#fb7185',
   '#a78bfa',
-  '#f97316',
 ];
 
 const FAQ_ITEMS = [
@@ -164,7 +165,7 @@ const SemaforOnline = () => {
   useJsonLd('semafor-breadcrumb', BREADCRUMB_JSONLD);
 
   const boardRef = useRef(null);
-  const [teamAName, setTeamAName] = useState('Domaci');
+  const [teamAName, setTeamAName] = useState('Domaći');
   const [teamBName, setTeamBName] = useState('Gosti');
   const [teamAColor, setTeamAColor] = useState(TEAM_COLORS[0]);
   const [teamBColor, setTeamBColor] = useState(TEAM_COLORS[1]);
@@ -259,8 +260,8 @@ const SemaforOnline = () => {
     : 0;
 
   return (
-    <div className="landing scoreboard-page">
-      <PublicPageNav className="scoreboard-nav" />
+    <div className="landing lp lp-tool scoreboard-page">
+      <PublicPageNav />
 
       <main className="scoreboard-shell">
         <section

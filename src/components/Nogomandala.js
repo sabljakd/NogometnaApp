@@ -281,7 +281,7 @@ const Nogomandala = () => {
   const lockSettings = history.length > 0 && status === 'playing';
 
   return (
-    <div className="landing nogomandala-page">
+    <div className="landing lp lp-tool nogomandala-page">
       <PublicPageNav />
 
       <main className="nogomandala-shell">

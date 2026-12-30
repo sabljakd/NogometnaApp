@@ -16,6 +16,7 @@ import Login from './components/Login';
 import Register from './components/Register';
 import ForgotPassword from './components/ForgotPassword';
 import AuthPage from './components/AuthPage';
+import PublicPageNav from './components/PublicPageNav';
 import Schedule from './components/Schedule';
 import Profile from './components/Profile';
 import Leaderboard from './components/Leaderboard';
@@ -341,37 +342,6 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
   </div>
 );
 
-const PublicNav = () => {
-  const { t } = useTranslation();
-
-  return (
-    <header className="public-nav">
-      <div className="public-nav-inner">
-        <Link to="/" className="public-nav-brand">
-          <span className="public-nav-mark" role="img" aria-label={t('common.brandBall')}>⚽</span>
-          <span className="public-nav-text">StatArena</span>
-        </Link>
-        <nav className="public-nav-links">
-          <Link to="/directory">{t('nav.teams')}</Link>
-          <Link to="/pravila-privatnosti">{t('nav.privacy')}</Link>
-          <LanguageSwitcher />
-          <Link to="/login" className="public-nav-login">{t('nav.login')}</Link>
-          <Link to="/register" className="btn btn-primary public-nav-cta">
-            {t('nav.register')}
-          </Link>
-        </nav>
-      </div>
-    </header>
-  );
-};
-
-const PublicShell = ({ children }) => (
-  <>
-    <PublicNav />
-    <div className="container">{children}</div>
-  </>
-);
-
 const PUBLIC_TEAM_PATHS = [
   '/t/:slug/match/:id',
   '/t/:slug/profile/:email',
@@ -386,30 +356,6 @@ const AnonApp = ({ setUser }) => {
 
   return (
   <Switch>
-    <Route
-      path="/pravila-privatnosti"
-      render={() => (
-        <PublicShell>
-          <PrivacyPolicy />
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/uvjeti-koristenja"
-      render={() => (
-        <PublicShell>
-          <TermsOfUse />
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/brisanje-racuna"
-      render={() => (
-        <PublicShell>
-          <AccountDeletion />
-        </PublicShell>
-      )}
-    />
     <Route
       path="/login"
       render={() => (
@@ -465,9 +411,10 @@ const AnonApp = ({ setUser }) => {
     <Route path="/" exact component={LandingPage} />
     <Route
       render={() => (
-        <PublicShell>
-          <NotFoundPage />
-        </PublicShell>
+        <div className="lp lp-team lp-app">
+          <PublicPageNav />
+          <div className="lp-wrap"><NotFoundPage /></div>
+        </div>
       )}
     />
   </Switch>

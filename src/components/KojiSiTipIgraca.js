@@ -710,8 +710,8 @@ const KojiSiTipIgraca = () => {
   const currentQuestion = QUESTIONS[step];
 
   return (
-    <div className="landing tipigraca-page">
-      <PublicPageNav className="tipigraca-nav" />
+    <div className="landing lp lp-tool tipigraca-page">
+      <PublicPageNav />
 
       <main className="tipigraca-shell">
         {phase === 'intro' && (
