@@ -87,7 +87,7 @@ const DivisionGenerator = () => {
   };
 
   if (teamLoading) {
-    return <div className="loading-screen">Ucitavanje tima...</div>;
+    return <div className="loading-screen">Učitavanje tima...</div>;
   }
 
   return (
@@ -98,7 +98,7 @@ const DivisionGenerator = () => {
       </div>
 
       <p style={{ marginBottom: 20, color: 'var(--text-2)' }}>
-        Klikni na igrace koje zelis ukljuciti u novu utakmicu. Generator raspodjeljuje
+        Klikni na igrače koje želiš uključiti u novu utakmicu. Generator raspodjeljuje
         timove prema MVP bodovima za balansirane timove.
       </p>
 
@@ -124,7 +124,7 @@ const DivisionGenerator = () => {
         </button>
         {selectedPlayers.length > 0 && (
           <button onClick={clearSelection} className="btn btn-secondary btn-lg">
-            Ponisti odabir
+            Poništi odabir
           </button>
         )}
       </div>

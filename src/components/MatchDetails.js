@@ -207,7 +207,7 @@ const TeamMultiSelect = ({ roster, teamA, teamB, setTeamA, setTeamB, setStats })
                 <span>
                   {teamList.length > 0
                     ? teamList.join(', ')
-                    : 'Odaberi igraca'}
+                    : 'Odaberi igrača'}
                 </span>
                 <span style={{ marginLeft: 8, opacity: 0.6, fontSize: '0.75rem' }}>{isOpen ? '▲' : '▼'}</span>
               </button>
@@ -479,18 +479,18 @@ const MatchDetails = ({ user }) => {
         })
       );
 
-      alert('Utakmica i statistika igraca su azurirani.');
+      alert('Utakmica i statistika igrača su ažurirani.');
     } catch (error) {
       console.error('Greska pri spremanju utakmice:', error);
     }
   };
 
   if (teamLoading) {
-    return <div className="loading-screen">Ucitavanje tima...</div>;
+    return <div className="loading-screen">Učitavanje tima...</div>;
   }
 
   if (!match) {
-    return <div className="empty-state" style={{ margin: 40 }}>Ucitavanje podataka...</div>;
+    return <div className="empty-state" style={{ margin: 40 }}>Učitavanje podataka...</div>;
   }
 
   return (
@@ -521,7 +521,7 @@ const MatchDetails = ({ user }) => {
       {isTeamOwner && (
         <>
           <section className="match-section">
-            <h3>Dodaj igrace u timove</h3>
+            <h3>Dodaj igrače u timove</h3>
             <TeamMultiSelect
               roster={roster}
               teamA={teamA}
@@ -548,7 +548,7 @@ const MatchDetails = ({ user }) => {
           </section>
 
           <section className="match-section">
-            <h3>Statistika igraca</h3>
+            <h3>Statistika igrača</h3>
             {[...teamA, ...teamB]
               .sort((a, b) => a.localeCompare(b))
               .map((playerName) => (
