@@ -32,6 +32,7 @@ import KojiSiTipIgraca from './components/KojiSiTipIgraca';
 import Nogomandala from './components/Nogomandala';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
+import TeamPage from './components/TeamPage';
 import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
 import Home from './components/Home';
@@ -355,6 +356,15 @@ const PublicShell = ({ children }) => (
   </>
 );
 
+const PUBLIC_TEAM_PATHS = [
+  '/t/:slug/match/:id',
+  '/t/:slug/profile/:email',
+  '/t/:slug/profile',
+  '/t/:slug/leaderboard',
+  '/t/:slug/division',
+  '/t/:slug',
+];
+
 const AnonApp = ({ setUser }) => {
   const { t } = useTranslation();
 
@@ -419,64 +429,20 @@ const AnonApp = ({ setUser }) => {
       component={DirectoryPage}
     />
     <Route
-      path="/t/:slug/match/:id"
-      render={() => (
-        <PublicShell>
-          <TeamScope>
-            <MatchDetails user={null} />
-          </TeamScope>
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/t/:slug/profile/:email"
-      render={() => (
-        <PublicShell>
-          <TeamScope>
-            <Profile user={null} />
-          </TeamScope>
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/t/:slug/profile"
-      render={() => (
-        <PublicShell>
-          <TeamScope>
-            <Profile user={null} />
-          </TeamScope>
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/t/:slug/leaderboard"
-      render={() => (
-        <PublicShell>
-          <TeamScope>
-            <Leaderboard />
-          </TeamScope>
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/t/:slug/division"
-      render={() => (
-        <PublicShell>
-          <TeamScope>
-            <DivisionGenerator />
-          </TeamScope>
-        </PublicShell>
-      )}
-    />
-    <Route
-      path="/t/:slug"
+      path={PUBLIC_TEAM_PATHS}
       exact
       render={() => (
-        <PublicShell>
+        <TeamPage>
           <TeamScope>
-            <Home />
+            <Switch>
+              <Route path="/t/:slug/match/:id" render={() => <MatchDetails user={null} />} />
+              <Route path="/t/:slug/profile/:email?" render={() => <Profile user={null} />} />
+              <Route path="/t/:slug/leaderboard" component={Leaderboard} />
+              <Route path="/t/:slug/division" component={DivisionGenerator} />
+              <Route component={Home} />
+            </Switch>
           </TeamScope>
-        </PublicShell>
+        </TeamPage>
       )}
     />
 
