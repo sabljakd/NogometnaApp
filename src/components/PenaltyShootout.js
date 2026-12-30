@@ -426,8 +426,8 @@ const PenaltyShootout = () => {
   })();
 
   return (
-    <div className="landing penalty-page">
-      <PublicPageNav className="penalty-nav" />
+    <div className="landing lp lp-tool penalty-page">
+      <PublicPageNav />
 
       <main className="penalty-shell">
         <div className="penalty-header">

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useSeo } from '../hooks/useSeo';
 import { useTranslation } from '../contexts/LanguageContext';
+import PublicPageNav from './PublicPageNav';
 import '../App.css';
 
 const CONTACT_EMAIL = 'statarena@proton.me';
@@ -18,17 +19,21 @@ const LegalShell = ({ title, description, children }) => {
   });
 
   return (
+    <div className="lp lp-tool">
+    <PublicPageNav />
     <main className="legal-page">
-      <div className="legal-header">
-        <Link to="/" className="legal-back">StatArena</Link>
-        <span className="section-badge">{t('legal.badge')}</span>
-      </div>
       <section className="legal-hero">
         <h1>{title}</h1>
         <p>{description}</p>
       </section>
       <div className="legal-content">{children}</div>
+      <nav className="legal-links" aria-label={t('legal.badge')}>
+        <Link to="/pravila-privatnosti">{t('legal.privacyTitle')}</Link>
+        <Link to="/uvjeti-koristenja">{t('legal.termsTitle')}</Link>
+        <Link to="/brisanje-racuna">{t('legal.deletionTitle')}</Link>
+      </nav>
     </main>
+    </div>
   );
 };
 

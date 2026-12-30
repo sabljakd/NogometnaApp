@@ -333,7 +333,7 @@ const RasporedTurnira = () => {
   };
 
   return (
-    <div className="landing">
+    <div className="landing lp lp-tool">
       <PublicPageNav />
 
       <section className="landing-hero gt-hero">

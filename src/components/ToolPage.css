@@ -1,0 +1,286 @@
+/* Javni alati, igre i pravne stranice u temi terena.
+   Osnovne klase su u CSS datotekama pojedinih alata; ovdje se mijenja izgled. */
+
+.lp.lp-tool {
+  overflow-x: clip;
+  color: #fff;
+  background: repeating-linear-gradient(180deg, var(--turf) 0 180px, #174f30 180px 360px);
+  --surface: var(--turf-dark);
+  --border-2: rgba(255, 255, 255, 0.35);
+  --accent-glow: transparent;
+  --accent-soft: transparent;
+}
+.lp.lp-tool::before { display: none; }
+.lp .landing-logo-text { background: none; -webkit-text-fill-color: #fff; color: #fff; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 24px; letter-spacing: 0; }
+.lp .landing-logo-mark { filter: none; }
+
+/* Bijela ploha: obrasci, rezultati, pravni tekst */
+.lp-tool .gt-tool, .lp-tool .gt-team-card, .lp-tool .rt-round-card,
+.lp-tool .scoreboard-control-group, .lp-tool .scoreboard-control-actions,
+.lp-tool .tipigraca-intro, .lp-tool .tipigraca-quiz, .lp-tool .tipigraca-result-card, .lp-tool .tipigraca-ranked,
+.lp-tool .penalty-overlay-card, .lp-tool .nogomandala-board, .lp-tool .legal-content {
+  --text: var(--ink);
+  --text-2: #344c3d;
+  --text-3: #4d6556;
+  --text-4: #4d6556;
+  --surface-2: #ebf2ec;
+  --surface-3: #dfe9e1;
+  --border: #cbd8ce;
+  --border-2: #a9bcae;
+  --accent: #14663a;
+  --loss: #b3261e;
+  border: 0;
+  border-radius: 4px;
+  background: #f7faf6;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--ink);
+}
+.lp-tool .gt-tool h3, .lp-tool .gt-team-card h3, .lp-tool .rt-round-card h3,
+.lp-tool .scoreboard-control-group h2, .lp-tool .tipigraca-intro h1, .lp-tool .tipigraca-quiz h2,
+.lp-tool .tipigraca-result-card h3, .lp-tool .penalty-overlay-card h2, .lp-tool .nogomandala-board h2, .lp-tool .legal-content h2 { color: var(--ink) !important; }
+
+/* Gumbi */
+.lp-tool .btn { border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; }
+.lp-tool .btn:hover { transform: none; box-shadow: none; }
+.lp-tool .btn-primary, .lp-tool .nogomandala-actions .btn-primary { border: 0; background: var(--bib); color: var(--ink); }
+.lp-tool .btn-primary:hover { background: #ffa255; color: var(--ink); }
+.lp-tool .btn-primary:disabled { opacity: 0.6; cursor: default; }
+.lp-tool .btn-danger { border-color: currentColor; }
+
+/* Polja */
+.lp-tool .gt-textarea, .lp-tool .rt-field input, .lp-tool .nogomandala-input,
+.lp-tool .scoreboard-control-grid input:not([type='checkbox']), .lp-tool .scoreboard-control-grid select {
+  border: 2px solid #718a7a;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--ink);
+  color-scheme: light;
+  font-size: 16px;
+}
+.lp-tool .gt-textarea::placeholder, .lp-tool .nogomandala-input::placeholder { color: #5d7365; }
+.lp-tool .gt-textarea:focus, .lp-tool .rt-field input:focus, .lp-tool .nogomandala-input:focus,
+.lp-tool .scoreboard-control-grid input:focus, .lp-tool .scoreboard-control-grid select:focus {
+  outline: none;
+  border-color: #14663a;
+  box-shadow: 0 0 0 3px rgba(20, 102, 58, 0.25);
+}
+.lp-tool .gt-tool button:focus-visible, .lp-tool .tipigraca-quiz button:focus-visible, .lp-tool .tipigraca-intro button:focus-visible,
+.lp-tool .nogomandala-board button:focus-visible, .lp-tool .penalty-overlay-card button:focus-visible, .lp-tool .scoreboard-controls button:focus-visible { outline-color: var(--ink); }
+
+/* Uvod i zajednički odjeljci s tekstom */
+.lp-tool .landing-hero { display: block; max-width: 1160px; min-height: 0; padding: 48px 24px 32px; text-align: left; }
+.lp-tool .landing-hero .hero-eyebrow { display: none; }
+.lp-tool .landing-hero-title { max-width: 16em; margin-bottom: 18px; font-size: clamp(40px, 5.6vw, 68px); line-height: 0.98; }
+.lp-tool .landing-hero-title .accent { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+.lp-tool .landing-hero-subtitle { max-width: 44em; margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-2); }
+
+.lp-tool .landing-section, .lp-tool .landing-section-alt { max-width: 1160px; margin: 0 auto; padding: 64px 24px; background: none; }
+.lp-tool .landing-section-alt > * { max-width: none; padding-left: 0; padding-right: 0; }
+.lp-tool .landing-section-header.section-header { margin-bottom: 32px !important; text-align: left !important; }
+.lp-tool .landing-section-header h2 { margin: 0 0 14px; font-size: clamp(32px, 4.2vw, 46px); text-align: left; }
+.lp-tool .landing-section-sub { max-width: 42em; margin: 0; font-size: 17px; color: var(--text-2); }
+
+.lp-tool .landing-features { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 36px 48px; }
+.lp-tool .landing-feature { display: block; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.lp-tool .landing-feature:hover { transform: none; box-shadow: none; }
+.lp-tool .landing-feature-icon { display: none; }
+.lp-tool .landing-feature h3, .lp-tool .landing-step h3 { margin-bottom: 8px; font-size: 18px; text-align: left; }
+.lp-tool .landing-feature p, .lp-tool .landing-step p { max-width: none; font-size: 16px; line-height: 1.6; text-align: left; color: var(--text-2); }
+
+.lp-tool .landing-step { display: block; padding: 0; border: 0; background: none; text-align: left; }
+.lp-tool .landing-step-num { display: block; width: auto; height: auto; margin: 0 0 8px; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 700 56px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+.lp-tool .faq-list { margin: 0; }
+
+.lp-tool .landing-cta { max-width: 1112px; margin: 24px auto 72px; padding: 40px 0 0; border: 0; border-top: 3px solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: left; }
+.lp-tool .landing-cta h2 { font-size: clamp(32px, 4.2vw, 46px); }
+.lp-tool .landing-cta p { max-width: 40em; margin: 0 0 24px; color: var(--text-2); }
+.lp-tool .landing-cta-actions { justify-content: flex-start; }
+
+/* Generator timova i raspored turnira */
+.lp-tool .gt-tool-section { max-width: 1160px; padding: 0 24px 32px; z-index: auto; }
+.lp-tool .gt-label { font-size: 15px; letter-spacing: 0; }
+.lp-tool .gt-label-hint, .lp-tool .gt-counter, .lp-tool .gt-summary-row, .lp-tool .rt-checkbox, .lp-tool .rt-field, .lp-tool .rt-format-btn span { font-size: 14px; }
+.lp-tool .gt-link-btn { color: var(--accent); font-size: 14px; font-weight: 600; text-decoration-style: solid; }
+.lp-tool .gt-team-btn, .lp-tool .rt-format-btn { border: 2px solid #a9bcae; border-radius: 6px; background: #fff; color: var(--ink); }
+.lp-tool .gt-team-btn:hover, .lp-tool .rt-format-btn:hover { border-color: #718a7a; background: #fff; }
+.lp-tool .gt-team-btn.active, .lp-tool .rt-format-btn.active { border-color: var(--bib); background: var(--bib); color: var(--ink); box-shadow: none; }
+.lp-tool .rt-format-btn.active span { color: var(--ink); }
+.lp-tool .gt-summary, .lp-tool .rt-checkbox, .lp-tool .rt-advanced { border: 0; border-radius: 6px; background: #ebf2ec; }
+.lp-tool .rt-advanced summary { font-size: 14px; }
+.lp-tool .gt-error { background: #fde8e6; border-color: #d9776e; color: #8c1d13; }
+.lp-tool .gt-results-header h2 { font-size: 40px; letter-spacing: 0; }
+.lp-tool .gt-team-card { border-width: 8px 0 0; border-style: solid; }
+.lp-tool .gt-team-list { font-size: 16px; }
+.lp-tool .rt-round-header h3 { font-size: 18px; }
+.lp-tool .rt-round-count { font-size: 14px; }
+.lp-tool .rt-match { background: #ebf2ec; border-radius: 4px; font-size: 15px; }
+.lp-tool .rt-match-time { font-family: inherit; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lp-tool .rt-vs { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.lp-tool .rt-match-tbd { opacity: 1; background: #f1f5f1; }
+.lp-tool .rt-match-bye { border-color: #a9bcae; background: none; }
+.lp-tool .rt-vs-bye { color: #ad4300; }
+
+/* Semafor: tamna ploča, čitljiva i s druge strane terena */
+.lp-tool .scoreboard-shell { max-width: 1208px; }
+.lp-tool .scoreboard-stage { border: 0; border-radius: 4px; background: #081a10; box-shadow: none; }
+.lp-tool .scoreboard-stage:fullscreen { border-radius: 0; }
+.lp-tool .scoreboard-eyebrow { display: none; }
+.lp-tool .scoreboard-topbar h1 { margin: 0; font-size: 28px; }
+.lp-tool .scoreboard-icon-btn, .lp-tool .scoreboard-score-controls button, .lp-tool .scoreboard-card-controls button { border-color: rgba(255, 255, 255, 0.3); border-radius: 6px; background: none; }
+.lp-tool .scoreboard-icon-btn:hover, .lp-tool .scoreboard-score-controls button:hover, .lp-tool .scoreboard-card-controls button:hover { background: rgba(255, 255, 255, 0.1); }
+.lp-tool .scoreboard-team, .lp-tool .scoreboard-clock-panel, .lp-tool .scoreboard-card-controls { border-radius: 4px; background: #0f2a1a; }
+.lp-tool .scoreboard-team { border: 0; border-top: 8px solid var(--team-a); }
+.lp-tool .scoreboard-team-b { border-top-color: var(--team-b); }
+.lp-tool .scoreboard-clock-panel, .lp-tool .scoreboard-card-controls { border: 0; }
+.lp-tool .scoreboard-team input, .lp-tool .scoreboard-score, .lp-tool .scoreboard-clock { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; text-shadow: none; font-variant-numeric: tabular-nums; }
+.lp-tool .scoreboard-score { font-size: clamp(7rem, 17vw, 14rem); line-height: 0.85; }
+.lp-tool .scoreboard-clock { font-size: clamp(5rem, 8.4vw, 9rem); }
+.lp-tool .scoreboard-period { font-size: 18px; letter-spacing: 0; text-transform: none; }
+.lp-tool .scoreboard-progress { border-radius: 0; }
+.lp-tool .scoreboard-progress span { background: var(--bib); }
+.lp-tool .scoreboard-control-group h2 { margin-bottom: 18px; font-size: 26px; }
+.lp-tool .scoreboard-control-grid label, .lp-tool .scoreboard-swatches > div { color: var(--ink); font-size: 15px; font-weight: 600; }
+.lp-tool .scoreboard-swatch-row button { border: 2px solid #a9bcae; border-radius: 6px; }
+.lp-tool .scoreboard-swatch-row button.active { outline: 3px solid var(--ink); outline-offset: 2px; }
+.lp-tool .scoreboard-shell .landing-section { padding-left: 0; padding-right: 0; }
+
+/* Jedanaesterci */
+.lp-tool .penalty-header, .lp-tool .nogomandala-header { text-align: left; }
+.lp-tool .penalty-header h1, .lp-tool .nogomandala-header h1 { margin-bottom: 14px; background: none; -webkit-text-fill-color: #fff; font-size: clamp(40px, 5.6vw, 68px); line-height: 0.98; }
+.lp-tool .penalty-header p, .lp-tool .nogomandala-header p { max-width: 44em; margin: 0; font-size: 17px; line-height: 1.6; color: var(--text-2); }
+.lp-tool .penalty-scoreboard { border: 0; border-radius: 4px; background: #081a10; box-shadow: none; }
+.lp-tool .penalty-score-big { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(3rem, 8vw, 4.6rem); line-height: 1; text-shadow: none; }
+.lp-tool .penalty-scorerow.is-active .penalty-scorerow-label { color: var(--bib); text-shadow: none; }
+.lp-tool .penalty-dot.is-goal { box-shadow: none; }
+.lp-tool .penalty-scorerow-badge { padding: 0; border: 0; background: none; color: var(--bib); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.lp-tool .penalty-sudden { border: 0; border-radius: 4px; background: var(--bib); color: var(--ink); }
+.lp-tool .penalty-stage { border: 0; border-radius: 4px; box-shadow: none; }
+.lp-tool .penalty-overlay { background: rgba(8, 26, 16, 0.78); }
+.lp-tool .penalty-overlay-card h2 { font-size: 40px; }
+.lp-tool .penalty-overlay-card p { color: #344c3d; }
+.lp-tool .penalty-final-score strong { color: var(--ink); }
+.lp-tool .penalty-turnhint { padding: 0; border: 0; background: none; color: #fff; }
+.lp-tool .penalty-dive-btn { border: 0; border-radius: 6px; background: var(--bib); color: var(--ink); letter-spacing: 0; text-transform: none; }
+.lp-tool .penalty-dive-btn:hover { background: #ffa255; transform: none; }
+.lp-tool .penalty-dive-btn-center { background: #fff; }
+.lp-tool .penalty-dive-btn-center:hover { background: #dcebe0; }
+.lp-tool .penalty-reset-btn { border-color: var(--border-2); border-radius: 6px; color: #fff; font-size: 15px; }
+.lp-tool .penalty-banner { border: 0; border-radius: 4px; box-shadow: none; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0; text-shadow: none; }
+.lp-tool .penalty-banner-goal { background: var(--bib); color: var(--ink); }
+.lp-tool .penalty-banner-save { background: #fff; color: var(--ink); }
+
+/* Kviz */
+.lp-tool .tipigraca-intro { text-align: left; padding: 40px; }
+.lp-tool .tipigraca-intro-emoji { display: none; }
+.lp-tool .tipigraca-intro h1 { background: none; -webkit-text-fill-color: currentColor; font-size: clamp(44px, 6.4vw, 72px); line-height: 0.95; }
+.lp-tool .tipigraca-intro-sub { margin: 0 0 24px; color: #344c3d; }
+.lp-tool .tipigraca-intro-bullets { justify-content: flex-start; color: var(--ink); }
+.lp-tool .tipigraca-intro-bullets span { display: none; }
+.lp-tool .tipigraca-cta { border-radius: 6px; background: var(--bib); color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: 0; box-shadow: none; }
+.lp-tool .tipigraca-cta:hover:not(:disabled) { background: #ffa255; transform: none; box-shadow: none; }
+.lp-tool .tipigraca-cta-secondary { border: 0; background: #fff; }
+.lp-tool .tipigraca-cta-secondary:hover:not(:disabled) { background: #dcebe0; box-shadow: none; }
+.lp-tool .tipigraca-cta-ghost { border: 2px solid var(--border-2); background: none; color: #fff; }
+.lp-tool .tipigraca-cta-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.lp-tool .tipigraca-progress { border-radius: 0; background: #dfe9e1; }
+.lp-tool .tipigraca-progress-bar { background: var(--bib); }
+.lp-tool .tipigraca-step-indicator { color: #4d6556; font-size: 15px; letter-spacing: 0; text-transform: none; }
+.lp-tool .tipigraca-question { font-size: clamp(30px, 4.4vw, 42px); line-height: 1.05; }
+.lp-tool .tipigraca-option { border: 2px solid #cbd8ce; border-radius: 6px; background: #fff; color: var(--ink); }
+.lp-tool .tipigraca-option:hover { border-color: var(--bib); background: #fff3e8; transform: none; }
+.lp-tool .tipigraca-option-letter { border: 0; border-radius: 4px; background: #dfe9e1; color: var(--ink); }
+.lp-tool .tipigraca-back { border: 2px solid #a9bcae; border-radius: 6px; color: var(--ink); font-size: 15px; }
+.lp-tool .tipigraca-back:hover:not(:disabled) { border-color: #718a7a; background: #ebf2ec; }
+/* Zatamnjenje ispod teksta, da se bijelo ime čita i na svijetlim bojama igrača */
+.lp-tool .tipigraca-result-hero { border-radius: 4px; box-shadow: inset 0 0 0 999px rgba(8, 26, 16, 0.42); }
+.lp-tool .tipigraca-result-hero::after { display: none; }
+.lp-tool .tipigraca-result-eyebrow { font-size: 18px; letter-spacing: 0; opacity: 1; }
+.lp-tool .tipigraca-result-name { font-size: clamp(56px, 9vw, 96px); line-height: 0.95; letter-spacing: 0; }
+.lp-tool .tipigraca-result-tagline { color: #fff; }
+.lp-tool .tipigraca-result-card h3 { font-size: 18px; letter-spacing: 0; text-transform: none; }
+.lp-tool .tipigraca-result-card li, .lp-tool .tipigraca-result-card-advice p, .lp-tool .tipigraca-ranked summary { color: var(--ink); }
+.lp-tool .tipigraca-ranked summary::before { color: #14663a; }
+.lp-tool .tipigraca-ranked-list li { border-radius: 4px; background: #ebf2ec; }
+.lp-tool .tipigraca-ranked-rank { color: #4d6556; }
+.lp-tool .tipigraca-ranked-score { color: #ad4300; font-weight: 600; }
+
+/* Nogomandala */
+.lp-tool .nogomandala-header strong { color: #fff; }
+.lp-tool .nogomandala-meta { justify-content: flex-start; color: var(--text-3); font-size: 15px; }
+.lp-tool .nogomandala-setting-group { gap: 8px; padding: 0; border: 0; background: none; }
+.lp-tool .nogomandala-chip { min-height: 42px; border: 2px solid #a9bcae; border-radius: 6px; background: #fff; color: var(--ink); font-size: 15px; }
+.lp-tool .nogomandala-chip:hover:not(:disabled) { border-color: #718a7a; background: #fff; color: var(--ink); }
+.lp-tool .nogomandala-chip.is-active { border-color: var(--bib); background: var(--bib); color: var(--ink); }
+.lp-tool .nogomandala-suggestions { border-color: #a9bcae; border-radius: 6px; background: #fff; box-shadow: 0 12px 28px rgba(8, 26, 16, 0.28); }
+.lp-tool .nogomandala-suggestion.is-active, .lp-tool .nogomandala-suggestion:hover { background: #ebf2ec; }
+.lp-tool .suggestion-name { color: var(--ink); }
+.lp-tool .suggestion-club, .lp-tool .nogomandala-remaining { color: #4d6556; font-size: 15px; }
+.lp-tool .nogomandala-remaining strong { color: var(--ink); }
+.lp-tool .nogomandala-error { border-color: #d9776e; background: #fde8e6; color: #8c1d13; }
+.lp-tool .nogomandala-hint span, .lp-tool .nogomandala-hint-button { border: 0; border-radius: 6px; background: #ffe3c9; color: var(--ink); }
+.lp-tool .nogomandala-hint-button:disabled { background: #ebf2ec; color: #4d6556; }
+.lp-tool .nogomandala-result { border: 0; border-radius: 4px; }
+.lp-tool .nogomandala-result.is-won { background: #dff1e4; }
+.lp-tool .nogomandala-result.is-lost { background: #fde8e6; }
+.lp-tool .nogomandala-result h2 { font-size: 40px; }
+.lp-tool .nogomandala-result p { color: var(--ink); }
+.lp-tool .nogomandala-actions .btn { border-radius: 6px; }
+.lp-tool .nogomandala-actions .btn:not(.btn-primary) { border: 2px solid #718a7a; background: #fff; color: var(--ink); }
+.lp-tool .nogomandala-table-wrap { border-color: #cbd8ce; border-radius: 4px; }
+.lp-tool .nogomandala-table thead th { border-color: #cbd8ce; background: #dfe9e1; color: #344c3d; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.lp-tool .nogomandala-table tbody td { border-color: #fff; }
+.lp-tool .nogomandala-table .cell { border-left: 2px solid #f7faf6; }
+.lp-tool .cell-num { color: #4d6556; }
+.lp-tool .cell-name { color: var(--ink); }
+.lp-tool .cell-eq, .lp-tool .legend-eq { background: #3fb868; }
+.lp-tool .cell-near, .lp-tool .legend-near { background: #ffc43d; }
+.lp-tool .cell-no { background: #5a6b61; color: #fff; }
+.lp-tool .legend-no { background: #8b9b91; }
+.lp-tool .nogomandala-howto { padding: 0; border: 0; background: none; }
+.lp-tool .nogomandala-howto h2, .lp-tool .nogomandala-seo-copy h2 { margin-bottom: 14px; color: #fff; font-size: clamp(30px, 4vw, 42px); }
+.lp-tool .nogomandala-howto ol, .lp-tool .nogomandala-seo-copy, .lp-tool .nogomandala-seo-copy p { max-width: 46em; margin-left: 0; color: var(--text-2); font-size: 16px; }
+
+/* Pravne stranice */
+.lp-tool .legal-page { width: auto; max-width: 1160px; margin-bottom: 0; padding: 0 24px 80px; }
+.lp-tool .legal-hero { padding: 48px 0 32px; border: 0; }
+.lp-tool .legal-hero h1 { margin-bottom: 16px; font-size: clamp(44px, 6.4vw, 76px); line-height: 0.95; }
+.lp-tool .legal-hero p { font-size: 17px; color: var(--text-2); }
+.lp-tool .legal-content { display: block; max-width: 800px; padding: 36px 40px; }
+.lp-tool .legal-content section { padding: 0; border: 0; }
+.lp-tool .legal-content section + section { margin-top: 28px; }
+.lp-tool .legal-content h2 { margin-bottom: 8px; font-size: 26px; }
+.lp-tool .legal-content p { font-size: 16px; }
+.lp-tool .legal-content a { text-decoration: underline; text-underline-offset: 3px; }
+.lp-tool .legal-updated { margin-top: 28px; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; }
+.lp-tool .legal-links a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 700px) {
+  .lp-tool .landing-hero { padding: 32px 20px 24px; }
+  .lp-tool .landing-section { padding: 48px 20px; }
+  .lp-tool .gt-tool-section { padding: 0 20px 16px; }
+  .lp-tool .landing-cta { margin: 16px 20px 56px; }
+  .lp-tool .scoreboard-team { padding: 14px; }
+  .lp-tool .scoreboard-score { font-size: 7rem; }
+  .lp-tool .tipigraca-intro { padding: 28px 20px; }
+  .lp-tool .penalty-scoreboard { grid-template-columns: 1fr auto 1fr; }
+  .lp-tool .penalty-scorerow { flex-wrap: wrap; gap: 6px; }
+  .lp-tool .legal-page { padding: 0 20px 80px; }
+  .lp-tool .penalty-overlay { padding: 8px; }
+  .lp-tool .penalty-overlay-card { padding: 12px 16px; }
+  .lp-tool .penalty-overlay-card h2 { margin-bottom: 6px; font-size: 28px; }
+  .lp-tool .penalty-overlay-card p { margin-bottom: 12px; font-size: 15px; line-height: 1.35; }
+  .lp-tool .penalty-overlay-card .btn { padding: 11px 20px !important; }
+  .lp-tool .legal-content { padding: 26px 20px; }
+}
+
+/* Ispis rasporeda turnira: samo raspored, na bijelom papiru */
+@media print {
+  .lp.lp-tool { background: #fff; }
+  .lp-tool > .lp-nav, .lp-tool > .snowfall, .lp-tool .landing-hero { display: none !important; }
+  .lp-tool .gt-tool { display: none !important; }
+  .lp-tool .rt-round-card { border: 1px solid #ccc; }
+  .version-badge { display: none; }
+}

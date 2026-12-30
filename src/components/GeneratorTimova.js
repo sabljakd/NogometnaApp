@@ -9,12 +9,12 @@ import PublicPageNav from './PublicPageNav';
 
 
 const TEAM_COLORS = [
-  { bg: 'rgba(16, 185, 129, 0.12)', border: '#10b981', label: 'Tim 1' },
-  { bg: 'rgba(56, 189, 248, 0.12)', border: '#38bdf8', label: 'Tim 2' },
-  { bg: 'rgba(251, 191, 36, 0.12)', border: '#fbbf24', label: 'Tim 3' },
-  { bg: 'rgba(244, 114, 182, 0.12)', border: '#f472b6', label: 'Tim 4' },
-  { bg: 'rgba(167, 139, 250, 0.12)', border: '#a78bfa', label: 'Tim 5' },
-  { bg: 'rgba(248, 113, 113, 0.12)', border: '#f87171', label: 'Tim 6' },
+  { bg: '#f7faf6', border: '#ff8a2b', label: 'Tim 1' },
+  { bg: '#f7faf6', border: '#14663a', label: 'Tim 2' },
+  { bg: '#f7faf6', border: '#2f7fc1', label: 'Tim 3' },
+  { bg: '#f7faf6', border: '#e0a800', label: 'Tim 4' },
+  { bg: '#f7faf6', border: '#c8372d', label: 'Tim 5' },
+  { bg: '#f7faf6', border: '#7c5cc4', label: 'Tim 6' },
 ];
 
 const parseNames = (text) =>
@@ -132,7 +132,7 @@ const GeneratorTimova = () => {
   };
 
   return (
-    <div className="landing">
+    <div className="landing lp lp-tool">
       <PublicPageNav />
 
       <section className="landing-hero gt-hero">
