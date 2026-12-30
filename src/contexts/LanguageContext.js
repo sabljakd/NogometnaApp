@@ -26,6 +26,11 @@ const translations = {
       howItWorks: 'Kako radi',
       tools: 'Alati',
       games: 'Igre',
+      menu: 'Izbornik',
+      allTeams: 'Svi timovi',
+      teamPages: 'Stranice tima',
+      teamHome: 'Utakmice',
+      leaderboard: 'Rang-lista',
     },
     auth: {
       loginTitle: 'Prijava',
@@ -204,6 +209,11 @@ const translations = {
       howItWorks: 'How it works',
       tools: 'Tools',
       games: 'Games',
+      menu: 'Menu',
+      allTeams: 'All teams',
+      teamPages: 'Team pages',
+      teamHome: 'Matches',
+      leaderboard: 'Leaderboard',
     },
     auth: {
       loginTitle: 'Log in',

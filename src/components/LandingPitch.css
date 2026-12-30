@@ -87,6 +87,39 @@
 .lp .nav-dropdown-menu { background: var(--turf-dark); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .lp .nav-dropdown-item:hover, .lp .nav-dropdown-item-icon { background: var(--surface-3); }
 
+/* Izbornik na manjim zaslonima */
+.lp-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lp-nav nav.lp-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: block;
+  max-height: calc(100vh - 64px);
+  padding: 4px 24px 28px;
+  overflow-y: auto;
+  background: var(--turf-dark);
+  border-top: 1px solid var(--border);
+}
+.lp-nav nav.lp-menu > a { display: block; padding: 12px 0; color: #fff; font-size: 18px; font-weight: 600; }
+.lp-nav nav.lp-menu > a.active { box-shadow: none; color: var(--bib); }
+.lp-menu p { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 15px; }
+
+@media (min-width: 1041px) {
+  .lp-nav nav.lp-menu { display: none; }
+}
+
 /* Uvod */
 .lp-hero {
   display: grid;
@@ -188,6 +221,7 @@
 
 @media (max-width: 1040px) {
   .lp-nav nav > a.lp-nav-wide, .lp-nav .nav-dropdown { display: none; }
+  .lp-menu-btn { display: block; }
   .lp-hero, .lp-after { gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
 }
 
@@ -203,7 +237,8 @@
   .lp-nav .lp-wrap { gap: 10px; padding-left: 14px; padding-right: 14px; }
   .lp-nav nav { gap: 12px; }
   .lp-nav nav > a.lp-btn { padding: 10px 12px; font-size: 14px; }
-  .lp-nav nav > a { font-size: 14px; }
+  .lp-nav nav > a.lp-nav-login { display: none; }
+  .lp-nav nav.lp-menu { padding-left: 20px; padding-right: 20px; }
   .lp-brand { font-size: 22px; gap: 5px; }
   .lp-nav .language-switcher button { min-width: 28px; padding: 5px; }
   .lp-hero { padding-top: 32px; padding-bottom: 48px; }

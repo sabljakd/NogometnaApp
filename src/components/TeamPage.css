@@ -1,0 +1,219 @@
+/* Javne stranice tima u temi terena. Postojeće komponente koriste varijable
+   iz App.css, pa im se ovdje samo mijenjaju vrijednosti. */
+
+/* Snijeg ide iza svega, da skočni prozor rang-liste može biti iznad izbornika. */
+.lp-team { isolation: isolate; }
+.lp-team > .snowfall { z-index: -1; }
+.lp-team > main { z-index: auto; padding-bottom: 96px; }
+
+.lp-team {
+  --bg: transparent;
+  --surface: var(--turf-dark);
+  --border-2: rgba(255, 255, 255, 0.35);
+  --accent-soft: transparent;
+  --accent-glow: transparent;
+  --accent-2: #ffa255;
+  --glow: none;
+  --shadow: none;
+  --shadow-md: none;
+}
+
+/* Ime tima i kartice */
+.lp-team-head { padding-top: 36px; }
+.lp .lp-team-head h1 { margin: 18px 0 0; font-size: clamp(44px, 6.4vw, 80px); line-height: 0.95; overflow-wrap: anywhere; }
+.lp-team-head > p { max-width: 38em; margin-top: 14px; font-size: 17px; line-height: 1.55; color: var(--text-2); }
+.lp-team-tabs { display: flex; gap: 28px; margin-top: 28px; border-bottom: 3px solid var(--line); overflow-x: auto; }
+.lp-team-tabs a { padding: 10px 0 12px; color: var(--text-2); font-size: 17px; font-weight: 600; white-space: nowrap; }
+.lp-team-tabs a:hover { color: #fff; }
+.lp-team-tabs a.active { color: #fff; box-shadow: inset 0 -5px 0 var(--bib); }
+.lp-team .lp-team-tabs a:focus-visible { outline-offset: -3px; }
+.lp-team-body { padding-top: 32px; }
+
+/* Pozdrav s početne tima je namijenjen članovima; posjetitelju ostaje samo gumb. */
+.lp-team .hero { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.lp-team .hero::before, .lp-team .hero-eyebrow, .lp-team .hero-title, .lp-team .hero-subtitle { display: none; }
+.lp-team .hero-actions { margin: 0 0 32px; }
+.lp-team .hero-actions:empty { display: none; }
+
+/* Naslovi */
+.lp-team .section-header { align-items: baseline; justify-content: flex-start; gap: 8px 16px; margin: 0 0 20px; }
+.lp-team .match-grid ~ .section-header, .lp-team .player-grid + div .section-header { margin-top: 56px; }
+.lp-team .section-header h2 { font-size: clamp(32px, 4vw, 42px); }
+/* Ime tima već stoji na vrhu stranice */
+.lp-team .leaderboard-container h2 > span, .lp-team .settings-page .section-badge { display: none; }
+.lp-team .section-header .section-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lp-team .leaderboard-container { max-width: none; margin-top: 0; }
+.lp-team .match-grid + .leaderboard-container { margin-top: 56px; }
+
+/* Gumbi */
+.lp-team .btn { border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 16px; }
+.lp-team .btn:hover { transform: none; }
+.lp-team .btn-primary { padding: 14px 22px; background: var(--bib); color: var(--ink); }
+.lp-team .btn-primary:hover { background: #ffa255; color: var(--ink); }
+.lp-team .btn-primary:disabled { opacity: 0.6; cursor: default; }
+.lp-team .leaderboard-action-btn { padding: 11px 16px; border-radius: 6px; font-size: 15px; }
+
+/* Bijele kartice: zapisnik na terenu */
+.lp-team .match-card,
+.lp-team .player-card,
+.lp-team .stat-card,
+.lp-team .scroll-container,
+.lp-team .lb-modal-card,
+.lp-team .chart-container,
+.lp-team .match-hero,
+.lp-team .match-section,
+.lp-team .profile-hero,
+.lp-team .profile-empty,
+.lp-team .team-result-card,
+.lp-team .settings-form,
+.lp-team .empty-state,
+.lp-team .meme-container {
+  --text: var(--ink);
+  --text-1: var(--ink);
+  --text-2: #344c3d;
+  --text-3: #4d6556;
+  --text-4: #4d6556;
+  --bg: #f7faf6;
+  --bg-elev: #f7faf6;
+  --surface: #f7faf6;
+  --surface-1: #f7faf6;
+  --surface-2: #ebf2ec;
+  --surface-3: #dfe9e1;
+  --border: #cbd8ce;
+  --border-2: #a9bcae;
+  --accent: #ad4300;
+  --info: #14663a;
+  --win: #14663a;
+  --gold: #8a5a00;
+  --silver: #4d6556;
+  --bronze: #8f3d0a;
+  background: #f7faf6;
+  border-color: transparent;
+  border-radius: 4px;
+  color: var(--ink);
+}
+.lp-team .match-card h3, .lp-team .stat-card h3, .lp-team .match-section h3, .lp-team .lb-modal-card h3,
+.lp-team .team-result-card h3, .lp-team .profile-empty h3, .lp .lp-team-body .empty-state h2 { color: var(--ink); }
+.lp-team .match-hero::before, .lp-team .profile-hero::before, .lp-team .match-mvp::before { display: none; }
+
+.lp-team .match-card:hover, .lp-team .player-card:hover, .lp-team .player-card.selected {
+  transform: none;
+  border-color: transparent;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--bib);
+}
+.lp-team .match-card::before { display: none; }
+.lp-team .stat-card:hover { transform: none; border-color: transparent; }
+
+/* Utakmice */
+.lp-team .match-meta, .lp-team .match-hero-meta { font-size: 15px; letter-spacing: 0; text-transform: none; }
+.lp-team .match-team .team-label, .lp-team .match-hero-team .team-label, .lp-team .match-stats-team-label {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lp-team .match-team .team-players { font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
+.lp-team .match-teams { align-items: start; }
+.lp-team .match-score, .lp-team .match-hero-score-number {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lp-team .match-score { font-size: 44px; line-height: 1; }
+.lp-team .match-hero-score-number { font-size: clamp(56px, 9vw, 88px); }
+.lp-team .match-status { padding: 0; border: 0; background: none; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.lp-team .match-status.status-upcoming { background: none; border: 0; color: var(--accent); }
+.lp-team .match-details, .lp-team .division-container { max-width: none; }
+.lp-team .match-section h3 { font-size: 20px; letter-spacing: 0; text-transform: none; }
+
+.lp-team .match-mvp { border: 0; border-radius: 4px; background: #ffe3c9; box-shadow: none; }
+.lp-team .match-mvp-badge { color: var(--ink); font-size: 15px; letter-spacing: 0; text-transform: none; }
+.lp-team .match-mvp-name, .lp-team .match-stats-team-score, .lp-team .profile-name { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 34px; color: var(--ink); letter-spacing: 0; }
+.lp-team .match-stats-team { border: 0; border-radius: 4px; }
+.lp-team .match-stats-row { border: 0; border-radius: 4px; }
+.lp-team .match-stats-total { font-size: 15px; letter-spacing: 0; text-transform: none; }
+.lp-team .stat-chip, .lp-team .stat-pill { border-color: var(--border-2); background: #fff; }
+.lp-team .stat-chip-goal { color: var(--accent); }
+.lp-team .stat-chip-assist { color: var(--info); }
+.lp-team .stat-chip-muted { opacity: 1; background: none; border-color: transparent; }
+
+/* Igrači: inicijali na dresu */
+.lp-team .player-avatar {
+  width: 46px;
+  height: 42px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bib);
+  color: var(--ink);
+  font: 700 16px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  clip-path: polygon(33% 4%, 42% 11%, 58% 11%, 67% 4%, 97% 21%, 86% 49%, 74% 43%, 74% 97%, 26% 97%, 26% 43%, 14% 49%, 3% 21%);
+}
+.lp-team .player-card.selected .player-avatar { background: var(--ink); color: #fff; }
+.lp-team .player-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.lp-team .player-card { padding: 12px 14px; }
+.lp-team .player-name { font-size: 16px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+.lp-team .stat-card h3 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0; text-shadow: none; }
+.lp-team .stat-card p, .lp-team .stat-label { font-size: 15px; letter-spacing: 0; text-transform: none; }
+.lp-team .stat-sub, .lp-team .profile-section-sub, .lp-team .profile-eyebrow, .lp-team .profile-chip { font-family: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.lp-team .profile-section-head h4 { font: 700 28px/1.1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0; text-transform: none; color: #fff; }
+.lp-team .profile-section-sub { color: var(--text-2); }
+
+/* Tablice */
+.lp-team .leaderboard-table, .lp-team .leaderboard-table td { font-size: 15px; }
+.lp-team .leaderboard-table td { font-family: inherit; font-variant-numeric: tabular-nums; }
+.lp-team .leaderboard-table th { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.lp-team .leaderboard-table tr:nth-child(even) td { background: #f0f5f0; }
+.lp-team .leaderboard-table td:first-child { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 18px; }
+.lp-team .leaderboard-table tbody tr:nth-child(-n + 3) td:first-child { color: var(--accent); }
+.lp-team #archive .btn { opacity: 1 !important; }
+.lp-team #archive .btn:disabled { border-color: transparent; background: none; color: var(--text-2); cursor: default; }
+.lp-team #archive label > span { color: var(--text-2) !important; }
+.lp-team .lb-modal-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Podjela timova: A nosi markere, B ne */
+.lp-team .team-result-card.team-a::before, .lp-team .team-result-card.team-a li::before { background: var(--bib); }
+
+.lp-team .settings-page { max-width: 460px; margin: 0; padding: 0; }
+.lp-team .settings-form .input-field { margin: 0; border-color: #718a7a; background: #fff; font-size: 16px; }
+.lp-team .settings-form .input-field:focus { border-color: var(--info); box-shadow: 0 0 0 3px rgba(20, 102, 58, 0.25); }
+.lp-team .form-error { margin-bottom: 14px; background: #fde8e6; border-color: #d9776e; color: #8c1d13; }
+.lp-team .empty-state { margin: 0 !important; padding: 32px 20px; }
+.lp-team .team-result-card { border: 0; }
+.lp-team .stat-pill, .lp-team .stat-pill-value { font-family: inherit; }
+.lp-team .loading-screen { min-height: 50vh; background: none; font-family: inherit; }
+
+/* Grafikoni: iste boje kao markeri i trava umjesto mint i plave */
+.lp-team [fill='#00f5a0'] { fill: var(--bib); }
+.lp-team [fill='#38bdf8'] { fill: #14663a; }
+.lp-team [fill='#fbbf24'] { fill: #7fae8e; }
+
+@media (max-width: 600px) {
+  .lp-team-head { padding-top: 24px; }
+  .lp-team-tabs { gap: 20px; }
+  .lp-team-tabs a { font-size: 16px; }
+  .lp-team .match-score { font-size: 38px; }
+  .lp-team .match-hero { padding: 20px 16px; }
+  .lp-team .match-hero-score { gap: 8px; padding: 8px 0; }
+  .lp-team .match-section { padding: 20px 16px; }
+  .lp-team .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-team .player-card { gap: 8px; padding: 10px; }
+}
+
+/* Profil igrača */
+.lp-team .profile-avatar { background: var(--bib) !important; box-shadow: none; color: var(--ink); font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; text-shadow: none; }
+.lp-team .profile-avatar::after { display: none; }
+.lp-team .stat-card--accent { box-shadow: none; }
+.lp-team .stat-card--accent .stat-card-icon { border-color: var(--border); background: var(--surface-3); }
+.lp-team .stat-bar-fill { background: var(--bib); box-shadow: none; }
+.lp-team .stat-bar-fill--info { background: var(--info); }
