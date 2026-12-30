@@ -5,7 +5,7 @@ import { buildRoster, calculateRosterStats } from '../utils/roster';
 import '../App.css';
 
 const COLUMNS = [
-  { key: 'elo', label: 'ELO', title: 'ELO: snaga igrača prema rezultatima i jačini protivnika' },
+  { key: 'elo', label: 'ELO', title: 'ELO: snaga igrača prema učinku i rezultatima' },
   { key: 'matchesPlayed', label: 'Ut.', title: 'Odigrane utakmice' },
   { key: 'wins', label: 'Pob.', title: 'Pobjede' },
   { key: 'draws', label: 'Rem.', title: 'Remiji' },
@@ -238,7 +238,8 @@ const Leaderboard = () => {
         </table>
       </div>
       <p className="elo-note">
-        ELO: svi kreću od 1000. Pobjeda protiv jače ekipe nosi više, a golovi se ne broje.
+        ELO: 1000 je prosjek. Najviše nosi koliki dio golova ekipe igrač zabije ili namjesti,
+        a manje rezultat i jačina protivnika.
         Strelica pokazuje tko se od zadnjeg termina popeo, a tko pao.
       </p>
 

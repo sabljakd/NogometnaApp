@@ -159,6 +159,6 @@ export const calculateRosterStats = (roster = [], allMatches = []) => {
   return roster.map((player) => ({
     ...calculatePlayerStatsFromMatches(player, matches),
     mvpCount: mvpCounts.get(player.name) || 0,
-    ...(ratings.get(player.name) || { elo: START_ELO, change: 0, move: 0 }),
+    ...(ratings.get(player.name) || { elo: START_ELO, move: 0 }),
   }));
 };

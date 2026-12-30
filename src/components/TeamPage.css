@@ -236,3 +236,4 @@
 .lp-team .team-result-card h3 { justify-content: space-between; }
 .lp-team .team-result-card h3 span { color: #4d6556; font-size: 15px; font-weight: 500; }
 @media (max-width: 600px) { .lp-team .leaderboard-table.compact { min-width: 560px; } }
+.lp-team .team-result-elo { margin-left: auto; color: #4d6556; font-variant-numeric: tabular-nums; }

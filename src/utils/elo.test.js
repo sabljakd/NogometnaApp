@@ -59,7 +59,32 @@ describe('calculateElo', () => {
   });
 });
 
+describe('učinak igrača', () => {
+  const stats = { Zvijezda: { goals: 4, assists: 2 }, Drugi: { goals: 1, assists: 0 }, C: { goals: 3, assists: 1 }, D: { goals: 3, assists: 1 } };
+  const list = ['03', '10', '17'].map((d) => ({ ...game(`2026-11-${d}`, ['Zvijezda', 'Drugi'], ['C', 'D'], 5, 6), stats }));
+  test('tko nosi ekipu ima viši ELO iako ekipa gubi', () => {
+    const elo = calculateElo(list, null, today);
+    expect(elo.get('Zvijezda').elo).toBeGreaterThan(elo.get('C').elo);
+    expect(elo.get('C').elo).toBeGreaterThan(elo.get('Drugi').elo);
+  });
+  test('uz isti učinak bolji je onaj tko pobjeđuje', () => {
+    const even = { A: { goals: 2 }, B: { goals: 2 }, C: { goals: 2 }, D: { goals: 2 } };
+    const elo = calculateElo([{ ...game('2026-11-03', ['A', 'B'], ['C', 'D'], 5, 4), stats: even }], null, today);
+    expect(elo.get('A').elo).toBeGreaterThan(elo.get('C').elo);
+  });
+  test('više utakmica s istim učinkom daje veći odmak od prosjeka', () => {
+    const once = calculateElo(list.slice(0, 1), null, today).get('Zvijezda').elo;
+    expect(calculateElo(list, null, today).get('Zvijezda').elo).toBeGreaterThan(once);
+  });
+});
+
 describe('splitByElo', () => {
+  test('dva najjača igrača nikad nisu zajedno', () => {
+    for (let i = 0; i < 20; i += 1) {
+      const { teamA } = splitByElo(players);
+      expect(teamA.some((p) => p.key === 0)).toBe(!teamA.some((p) => p.key === 1));
+    }
+  });
   const players = [1200, 1150, 1100, 1050, 1000, 1000, 950, 900, 850, 800].map((elo, i) => ({ key: i, elo }));
   test('podjednake ekipe, svaki igrač točno jednom', () => {
     const { teamA, teamB } = splitByElo(players);

@@ -161,7 +161,7 @@ const DivisionGenerator = ({ user }) => {
             <h3>Tim A <span>prosjek ELO {averageElo(teamA)}</span></h3>
             <ul>
               {teamA.map((player) => (
-                <li key={player.key}>{player.name}</li>
+                <li key={player.key}>{player.name} <span className="team-result-elo">{player.elo}</span></li>
               ))}
             </ul>
           </div>
@@ -169,7 +169,7 @@ const DivisionGenerator = ({ user }) => {
             <h3>Tim B <span>prosjek ELO {averageElo(teamB)}</span></h3>
             <ul>
               {teamB.map((player) => (
-                <li key={player.key}>{player.name}</li>
+                <li key={player.key}>{player.name} <span className="team-result-elo">{player.elo}</span></li>
               ))}
             </ul>
           </div>
