@@ -53,6 +53,7 @@ import { useIsTeamOwner, useCanEditTeam } from './hooks/useIsTeamOwner';
 import { claimMembership, normalizeEmail } from './utils/membership';
 import { APP_VERSION, APP_COMMIT } from './version';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import CookieConsent from './components/CookieConsent';
 import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 import './App.css';
 import './components/AppShell.css';
@@ -569,6 +570,7 @@ const App = () => {
       <LanguageProvider>
         <TeamProvider>
           <AppBody />
+          <CookieConsent />
         </TeamProvider>
       </LanguageProvider>
     </Router>
