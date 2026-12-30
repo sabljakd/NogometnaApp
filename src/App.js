@@ -14,6 +14,7 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import Login from './components/Login';
 import Register from './components/Register';
 import ForgotPassword from './components/ForgotPassword';
+import AuthPage from './components/AuthPage';
 import Schedule from './components/Schedule';
 import Profile from './components/Profile';
 import Leaderboard from './components/Leaderboard';
@@ -385,31 +386,29 @@ const AnonApp = ({ setUser }) => {
     <Route
       path="/login"
       render={() => (
-        <div className="auth-container">
+        <AuthPage
+          footer={<>{t('auth.noAccount')} <Link to="/register">{t('auth.registerHere')}</Link>.</>}
+        >
           <Login />
-          <p>
-            {t('auth.noAccount')} <Link to="/register">{t('auth.registerHere')}</Link>.
-          </p>
-        </div>
+        </AuthPage>
       )}
     />
     <Route
       path="/register"
       render={() => (
-        <div className="auth-container">
+        <AuthPage
+          footer={<>{t('auth.alreadyAccount')} <Link to="/login">{t('auth.loginHere')}</Link>.</>}
+        >
           <Register setUser={setUser} />
-          <p>
-            {t('auth.alreadyAccount')} <Link to="/login">{t('auth.loginHere')}</Link>.
-          </p>
-        </div>
+        </AuthPage>
       )}
     />
     <Route
       path="/forgot-password"
       render={() => (
-        <div className="auth-container">
+        <AuthPage>
           <ForgotPassword />
-        </div>
+        </AuthPage>
       )}
     />
 

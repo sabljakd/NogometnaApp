@@ -1,0 +1,107 @@
+/* Prijava, registracija i zaboravljena lozinka: obrazac na centru terena. */
+
+.lp-auth { display: flex; flex-direction: column; }
+.lp-auth a.lp-brand { color: #fff; }
+
+.lp-auth > .lp-auth-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px 64px;
+  overflow: hidden;
+}
+
+/* Srednja linija i centar */
+.lp-auth-main::before, .lp-auth-main::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  opacity: 0.45;
+}
+.lp-auth-main::before { width: 100%; margin-left: -50%; border-top: 3px solid #fff; }
+.lp-auth-main::after {
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+.lp-auth-main > * { position: relative; z-index: 1; }
+
+.lp-auth-card {
+  --text: var(--ink);
+  --text-2: #41594a;
+  --accent: #14663a;
+  width: 100%;
+  max-width: 430px;
+  padding: 34px 34px 30px;
+  border-radius: 4px;
+  background: #f7faf6;
+  color: var(--ink);
+}
+.lp-auth-card > .container { max-width: none; margin: 0; padding: 0; }
+.lp .lp-auth-card h2 { margin-bottom: 20px; font-size: 44px; color: var(--ink); }
+.lp-auth-card p { font-size: 15px; line-height: 1.55; }
+
+/* Obrasci imaju skrivene labele; ovdje su vidljive, a placeholder nije potreban. */
+.lp-auth-card form label.sr-only {
+  position: static !important;
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 0 6px !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: normal !important;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lp-auth-card .input-field {
+  margin: 0 0 18px;
+  padding: 13px 14px;
+  border: 2px solid #718a7a;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+.lp-auth-card .input-field::placeholder { color: transparent; }
+.lp-auth-card .input-field:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(20, 102, 58, 0.25);
+}
+
+.lp-auth-card button[type='submit'] {
+  width: 100%;
+  margin-top: 4px;
+  padding: 15px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bib);
+  color: var(--ink);
+  font: 700 17px/1.2 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.lp-auth-card button[type='submit']:hover { background: #ffa255; }
+.lp-auth-card button[type='submit']:disabled { opacity: 0.6; cursor: default; }
+.lp-auth .lp-auth-card a:focus-visible,
+.lp-auth .lp-auth-card button:focus-visible { outline-color: var(--ink); }
+
+.lp-auth-card a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lp-auth-card a.btn { background: none; border: 2px solid var(--accent); color: var(--accent); text-decoration: none; }
+.lp-auth-card .error-message { background: #fde8e6; border-color: #d9776e; color: #8c1d13; }
+
+.lp-auth-footer { margin-top: 22px; padding: 8px 14px; background: var(--turf); font-size: 16px; text-align: center; }
+.lp-auth-footer a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.lp-auth-footer a:hover { color: var(--bib); }
+
+@media (max-width: 560px) {
+  .lp-auth > .lp-auth-main { padding-top: 28px; }
+  .lp-auth-card { padding: 26px 22px 24px; }
+}
