@@ -23,6 +23,7 @@ import MatchDetails from './components/MatchDetails';
 import DivisionGenerator from './components/DivisionGenerator';
 import Landing from './components/Landing';
 import LandingPage from './components/LandingPage';
+import DirectoryPage from './components/DirectoryPage';
 import GeneratorTimova from './components/GeneratorTimova';
 import RasporedTurnira from './components/RasporedTurnira';
 import SemaforOnline from './components/SemaforOnline';
@@ -415,11 +416,7 @@ const AnonApp = ({ setUser }) => {
     {/* Javni pregled timova - bez prijave */}
     <Route
       path="/directory"
-      render={() => (
-        <PublicShell>
-          <Landing />
-        </PublicShell>
-      )}
+      component={DirectoryPage}
     />
     <Route
       path="/t/:slug/match/:id"

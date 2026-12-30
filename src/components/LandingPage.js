@@ -1,20 +1,14 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './LandingPitch.css';
 import { useSeo } from '../hooks/useSeo';
 import { useTranslation } from '../contexts/LanguageContext';
-import LanguageSwitcher from './LanguageSwitcher';
-import NavDropdown from './NavDropdown';
+import LandingNav, { getToolsMenu, getGamesMenu } from './LandingNav';
 import FaqItem from './FaqItem';
 import LineupDemo from './LineupDemo';
 import Snowfall from './Snowfall';
-
-const TOOL_ROUTES = ['/generator-timova', '/raspored-turnira', '/semafor-online'];
-const TOOL_ICONS = ['🎲', '📅', '⏱️'];
-const GAME_ROUTES = ['/penalty-shootout', '/koji-si-igrac', '/nogomandala'];
-const GAME_ICONS = ['11', '⚽', '🎯'];
 
 const BIB_SCORERS = [['Luka', 3], ['Ivan', 2], ['Dino', 1], ['Ante', 1]];
 const NO_BIB_SCORERS = [['Marko', 2], ['Josip', 2], ['Filip', 1]];
@@ -30,19 +24,15 @@ const Scorers = ({ list }) => (
 const LandingPage = () => {
   const { t } = useTranslation();
 
-  const toolsMenu = t('landing.toolsMenu').map(([label, description], index) => ({
-    to: TOOL_ROUTES[index],
-    icon: TOOL_ICONS[index],
-    label,
-    description,
-  }));
+  const toolsMenu = getToolsMenu(t);
+  const gamesMenu = getGamesMenu(t);
+  const { hash } = useLocation();
 
-  const gamesMenu = t('landing.gamesMenu').map(([label, description], index) => ({
-    to: GAME_ROUTES[index],
-    icon: GAME_ICONS[index],
-    label,
-    description,
-  }));
+  // Linkovi iz izbornika vode na odjeljke i s drugih stranica (npr. /#kako-radi).
+  useEffect(() => {
+    const section = hash && document.getElementById(hash.slice(1));
+    if (section) section.scrollIntoView();
+  }, [hash]);
 
   useSeo({
     title: t('landing.seoTitle'),
@@ -56,23 +46,7 @@ const LandingPage = () => {
     <div className="lp">
       <Snowfall />
 
-      <header className="lp-nav">
-        <div className="lp-wrap">
-          <div className="lp-brand">
-            <span role="img" aria-label={t('common.brandBall')}>⚽</span>
-            StatArena
-          </div>
-          <nav>
-            <a href="#mogucnosti">{t('nav.features')}</a>
-            <a href="#kako-radi">{t('nav.howItWorks')}</a>
-            <NavDropdown label={t('nav.tools')} items={toolsMenu} />
-            <NavDropdown label={t('nav.games')} items={gamesMenu} />
-            <LanguageSwitcher />
-            <Link to="/login">{t('nav.login')}</Link>
-            <Link to="/register" className="lp-btn">{t('nav.registerCta')}</Link>
-          </nav>
-        </div>
-      </header>
+      <LandingNav />
 
       <section className="lp-wrap lp-hero">
         <div className="lp-hero-text">
