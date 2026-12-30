@@ -76,6 +76,13 @@
 .lp-team .team-result-card,
 .lp-team .settings-form,
 .lp-team .empty-state,
+.lp-team .schedule-card,
+.lp-team .schedule-quick-add-form,
+.lp-team .admin-section,
+.lp-team .create-team-form,
+.lp-team .settings-section,
+.lp-team .danger-zone,
+.lp-team .not-found-hero,
 .lp-team .meme-container {
   --text: var(--ink);
   --text-1: var(--ink);
@@ -93,6 +100,7 @@
   --accent: #ad4300;
   --info: #14663a;
   --win: #14663a;
+  --loss: #b3261e;
   --gold: #8a5a00;
   --silver: #4d6556;
   --bronze: #8f3d0a;

@@ -84,7 +84,7 @@ const Leaderboard = () => {
   }, [openModal]);
 
   if (teamLoading) {
-    return <div className="loading-screen">Ucitavanje tima...</div>;
+    return <div className="loading-screen">Učitavanje tima...</div>;
   }
 
   const modalRows =
@@ -98,7 +98,7 @@ const Leaderboard = () => {
     openModal === 'scorers' ? 'Najbolji strijelci' :
     openModal === 'assists' ? 'Najbolji asistenti' :
     openModal === 'mvpCount' ? 'Igrač utakmice' :
-    'Top MVP igraci';
+    'Top MVP igrači';
   const modalValueLabel =
     openModal === 'scorers' ? 'Golovi' :
     openModal === 'assists' ? 'Asistencije' :
@@ -114,7 +114,7 @@ const Leaderboard = () => {
     <div className="leaderboard-container">
       <div className="section-header">
         <h2>
-          Rang-lista igraca
+          Rang-lista igrača
           {teamData?.name && (
             <span
               style={{
@@ -154,7 +154,7 @@ const Leaderboard = () => {
           onClick={() => setOpenModal('mvp')}
           disabled={sortedPlayers.length === 0}
         >
-          Top MVP igraci
+          Top MVP igrači
         </button>
         <button
           type="button"
@@ -171,7 +171,7 @@ const Leaderboard = () => {
           <thead>
             <tr>
               <th>#</th>
-              <th>Igrac</th>
+              <th>Igrač</th>
               {[
                 { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi' },
                 { key: 'goals',        label: 'G',   title: 'Golovi' },
@@ -258,7 +258,7 @@ const Leaderboard = () => {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Igrac</th>
+                    <th>Igrač</th>
                     <th>{modalValueLabel}</th>
                   </tr>
                 </thead>

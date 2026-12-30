@@ -1,0 +1,202 @@
+/* Aplikacija za prijavljene u temi terena. Dopunjuje TeamPage.css (.lp-team). */
+
+.lp-app > .navbar {
+  position: sticky;
+  z-index: 200;
+  height: 64px;
+  gap: 20px;
+  background: var(--turf-dark);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}
+.lp-app .navbar-links { gap: 20px; }
+.lp-app .navbar-links > a { padding: 8px 0; border-radius: 0; color: var(--text-2); font-size: 15px; white-space: nowrap; }
+.lp-app .navbar-links > a:hover { background: none; color: #fff; }
+.lp-app .navbar-links > a.active { background: none; color: #fff; box-shadow: inset 0 -3px 0 var(--bib); }
+.lp-app .navbar-links .language-switcher { margin: 0; }
+.lp-app .navbar-links > button {
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.lp-app .navbar-links > button:hover { background: none; color: var(--bib); }
+.lp-app .navbar-links > .navbar-user { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.lp-app .hamburger { width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: #fff; font-size: 24px; }
+
+/* Stavki je puno, pa se izbornik skuplja ranije nego prije. */
+@media (max-width: 1240px) {
+  .lp-app .hamburger { display: flex; }
+  .lp-app .navbar-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    max-height: calc(100vh - 64px);
+    padding: 8px 32px 28px;
+    overflow-y: auto;
+    background: var(--turf-dark);
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .lp-app .navbar-links.open { display: flex; }
+  .lp-app .navbar-links > a, .lp-app .navbar-links > button { width: auto; padding: 12px 0; border: 0; font-size: 18px; font-weight: 600; }
+  .lp-app .navbar-links > .navbar-user { max-width: 100%; }
+  .lp-app .navbar-links .language-switcher { align-self: flex-start; margin: 12px 0; }
+}
+@media (max-width: 820px) {
+  .lp-app > .navbar { padding: 0 20px; }
+  .lp-app .navbar-links { padding-left: 20px; padding-right: 20px; }
+}
+
+.lp-app .container { max-width: none; padding: 0; }
+
+/* Moji timovi */
+.lp-dashboard .hero { padding-top: 16px; margin-bottom: 44px; }
+.lp-dashboard .hero-title { display: block; margin-bottom: 14px; font-size: clamp(46px, 6.4vw, 80px); line-height: 0.95; letter-spacing: 0; }
+.lp-dashboard .hero-subtitle { display: block; font-size: 18px; line-height: 1.55; }
+.lp-dashboard .hero-actions { margin: 28px 0 0; }
+.lp-directory .landing-section + .landing-section { margin-top: 48px; }
+/* Timovi koje korisnik uređuje imaju tamni dres */
+.lp-app .team-card-avatar[style] { background: var(--ink) !important; color: #fff !important; }
+.lp-app .team-card-badge[style] { background: none !important; color: #ad4300 !important; }
+.lp-app .lp-directory .landing-hero { padding-top: 16px; }
+
+/* Obrasci na bijelim karticama */
+.lp-app .schedule-container, .lp-app .admin-container { max-width: none; }
+.lp-app .settings-page { max-width: 760px; }
+.lp-app .create-team-page { max-width: 640px; margin: 0; padding: 0; }
+.lp-app .create-team-hero { padding: 16px 0 28px; text-align: left; }
+.lp .create-team-hero h1 { margin-bottom: 14px; font-size: clamp(46px, 6.4vw, 72px); line-height: 0.95; }
+.lp-app .create-team-hero p { margin: 0; color: var(--text-2); font-size: 17px; }
+
+.lp-app .lp-team-body input:not([type='checkbox']):not([type='radio']),
+.lp-app .lp-team-body textarea,
+.lp-app .lp-team-body select {
+  border: 2px solid #718a7a;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--ink);
+  color-scheme: light;
+  font-size: 16px;
+}
+.lp-app .lp-team-body input:not([type='checkbox']):not([type='radio']):focus,
+.lp-app .lp-team-body textarea:focus,
+.lp-app .lp-team-body select:focus {
+  border-color: #14663a;
+  box-shadow: 0 0 0 3px rgba(20, 102, 58, 0.25);
+}
+.lp-app .input-field { margin: 0; }
+.lp-app .input-field::placeholder, .lp-app .lp-team-body input::placeholder { color: #5d7365; }
+.lp-app input[type='checkbox'], .lp-app input[type='radio'] { accent-color: #14663a !important; }
+.lp-app .slug-input-wrapper { border: 2px solid #718a7a; border-radius: 6px; background: #fff; }
+.lp-app .lp-team-body .slug-input-wrapper input { background: none; }
+.lp-app .lp-team-body .slug-input-wrapper input:focus { box-shadow: none; }
+.lp-app .form-field label, .lp-app .settings-field > label, .lp-app .schedule-quick-add-grid label, .lp-app .stat-entry-grid label, .lp-app .dual-select > div > label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lp-app .form-hint-below, .lp-app .visibility-desc, .lp-app .lp-team-body small { font-size: 14px !important; }
+.lp-app .visibility-option { border: 2px solid var(--border); border-radius: 6px; background: #fff; }
+.lp-app .visibility-option:hover { border-color: #718a7a; }
+.lp-app .visibility-option.selected { border-color: var(--bib); background: #fff3e8; }
+
+.lp-app .settings-section, .lp-app .danger-zone { margin-bottom: 28px; padding: 22px; }
+.lp-app .settings-section h3, .lp-app .danger-zone h3, .lp-app .admin-section h3, .lp-app .create-team-form h3, .lp-app .schedule-quick-add-form h3 {
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lp-app .danger-zone { box-shadow: inset 5px 0 0 #b3261e; }
+.lp-app .form-success { background: #dff1e4; border-color: #7fae8e; color: #14532d; }
+.lp-app .error-message { background: #fde8e6; border-color: #d9776e; color: #8c1d13; }
+
+/* Upravljanje timom */
+.lp-app .manage-tabs { gap: 28px; margin: 8px 0 28px; padding: 0; border: 0; border-bottom: 3px solid var(--line); border-radius: 0; background: none; }
+.lp-app .manage-tab { flex: 0 0 auto; padding: 10px 0 12px; border: 0; border-radius: 0; color: var(--text-2); font-size: 17px; }
+.lp-app .manage-tab:hover { background: none; color: #fff; }
+.lp-app .manage-tab.is-active { background: none; color: #fff; box-shadow: inset 0 -5px 0 var(--bib); }
+.lp-app .manage-tab:focus-visible { outline-offset: -3px; }
+.lp-app .manage-tab .manage-tab-count { padding: 0; min-width: 0; background: none; color: inherit; font-size: 15px; }
+.lp-app .manage-tab-pill { background: var(--bib); color: var(--ink); font-size: 13px; }
+.lp-app .schedule-container p { font-size: 16px !important; }
+.lp-app .schedule-container > p, .lp-app .manage-section > p { color: var(--text-2) !important; }
+.lp-app .schedule-quick-add-trigger { width: auto; }
+.lp-app .schedule-quick-add-form, .lp-app .settings-form { box-shadow: none; }
+.lp-app .schedule-card:hover { border-color: transparent; }
+.lp-app .player-item { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; padding: 12px 0; font-size: 16px; }
+.lp-app .player-item:hover { background: none; }
+.lp-app .player-stat-pills { font-size: 15px; }
+.lp-app .archive-button { border-color: currentColor; border-radius: 6px; font-size: 16px; }
+.lp-app .team-result-card, .lp-app .match-section { overflow: visible; }
+
+.lp-app .btn-sm { padding: 9px 13px; font-size: 15px; }
+.lp-app .btn-info, .lp-app .btn-danger { border-color: currentColor; }
+.lp-app .btn:disabled { opacity: 0.6; cursor: default; }
+.lp-app .schedule-actions .btn, .lp-app .admin-actions-row .btn { white-space: normal; }
+
+/* Stranica ne postoji */
+.lp-app .not-found-code { border-radius: 0; border: 0; background: none; font: 700 48px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0; }
+.lp-app .not-found-hero { box-shadow: none; }
+.lp-app .not-found-hero h1 { color: var(--ink); }
+
+@media (max-width: 600px) {
+  .lp-app .manage-tabs { gap: 20px; }
+  .lp-app .admin-section > div:first-of-type { flex-wrap: wrap; }
+  .lp-app .admin-section > div:first-of-type .input-field { flex: 1 1 100% !important; }
+  .lp-app .schedule-actions, .lp-app .schedule-actions .btn { width: 100%; }
+}
+
+/* Prva prijava: obvezna promjena lozinke, unutar AuthPage */
+.lp-auth-card .auth-container { display: block; min-height: 0; padding: 0; background: none; }
+.lp-auth-card .auth-container p { margin-top: 0; text-align: left; color: #41594a !important; }
+.lp-auth-card .form-field { margin-bottom: 18px; gap: 6px; }
+.lp-auth-card .form-field label { color: var(--ink); font-size: 15px; }
+.lp-auth-card .form-field input { padding: 13px 14px; border: 2px solid #718a7a; border-radius: 6px; background: #fff; color: var(--ink); font-size: 16px; }
+.lp-auth-card .auth-container button[type='submit'] { text-transform: none; }
+.lp-auth-card .form-error { background: #fde8e6; border-color: #d9776e; color: #8c1d13; }
+
+/* "Uredi profil" se crta izvan .lp, pa boje dobiva ovdje */
+.lp-user-modal {
+  --ink: #0c2416;
+  --text: var(--ink);
+  --text-1: var(--ink);
+  --text-2: #344c3d;
+  --text-3: #4d6556;
+  --surface: #f7faf6;
+  --surface-2: #ebf2ec;
+  --border: #cbd8ce;
+  --accent: #14663a;
+  --danger: #b3261e;
+  padding: 16px;
+  color: var(--ink);
+}
+.lp-user-modal label { font-size: 15px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ink) !important; }
+.lp-user-modal .form-input { width: 100%; padding: 12px 14px; border: 2px solid #718a7a; border-radius: 6px; background: #fff; color: var(--ink); font-size: 16px; }
+.lp-user-modal .btn { border-radius: 6px; font-family: 'Inter', sans-serif; }
+.lp-user-modal .btn-primary { background: #ff8a2b; color: var(--ink); }
+
+/* Uska polja i skočni prozori na mobitelu */
+.lp-app .schedule-quick-add-grid label { min-width: 0; }
+.lp-app .schedule-quick-add-grid input { width: 100%; min-width: 0; }
+.lp-app .schedule-info input { min-width: 0; padding: 10px 12px; }
+.lp-app .visibility-option input[type='checkbox'] { align-self: flex-start; width: 18px; height: 18px; }
+.lp-app .admin-section > div[style*='fixed'] { padding: 16px; }
+.lp-user-modal form .btn { min-width: 0; padding: 13px 16px; font-size: 16px; }

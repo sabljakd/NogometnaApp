@@ -5,6 +5,7 @@ import {
   Route,
   Switch,
   Link,
+  NavLink,
   Redirect,
   useHistory,
 } from 'react-router-dom';
@@ -32,7 +33,8 @@ import KojiSiTipIgraca from './components/KojiSiTipIgraca';
 import Nogomandala from './components/Nogomandala';
 import CreateTeam from './components/CreateTeam';
 import TeamSettings from './components/TeamSettings';
-import TeamPage from './components/TeamPage';
+import TeamPage, { TeamHead } from './components/TeamPage';
+import Snowfall from './components/Snowfall';
 import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
 import Home from './components/Home';
@@ -52,6 +54,7 @@ import { APP_VERSION, APP_COMMIT } from './version';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 import './App.css';
+import './components/AppShell.css';
 
 const PasswordInput = ({ value, onChange, placeholder }) => {
   const [show, setShow] = useState(false);
@@ -124,7 +127,7 @@ const UserEditModal = ({ user, onClose }) => {
   const hintStyle = { fontSize: '0.73rem', color: 'var(--text-3)', marginTop: 2 };
 
   return ReactDOM.createPortal(
-    <div style={{
+    <div className="lp-user-modal" style={{
       position: 'fixed', inset: 0, zIndex: 9999,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       animation: 'lb-modal-fade 0.2s ease-out',
@@ -199,48 +202,58 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
 
   return (
     <nav className="navbar">
-      <h1>StatArena</h1>
-      <div className="hamburger" onClick={toggleMenu}>☰</div>
+      <Link to="/" className="lp-brand" onClick={closeMenu}>
+        <span role="img" aria-label={t('common.brandBall')}>⚽</span>
+        StatArena
+      </Link>
+      <button
+        type="button"
+        className="hamburger"
+        onClick={toggleMenu}
+        aria-expanded={menuOpen}
+        aria-label={t('nav.menu')}
+      >
+        <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+      </button>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        <Link to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</Link>
-        {hasScopedTeam && <Link to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</Link>}
+        <NavLink exact to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</NavLink>
+        {hasScopedTeam && <NavLink to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</NavLink>}
         {hasScopedTeam && canEditTeam && (
-          <Link to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</Link>
+          <NavLink to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</NavLink>
         )}
-        {hasScopedTeam && <Link to={tp('/division')} onClick={closeMenu}>{t('nav.division')}</Link>}
+        {hasScopedTeam && <NavLink to={tp('/division')} onClick={closeMenu}>{t('nav.division')}</NavLink>}
         {hasScopedTeam && isTeamOwner && (
-          <Link to={tp('/settings')} onClick={closeMenu}>{t('nav.settings')}</Link>
+          <NavLink to={tp('/settings')} onClick={closeMenu}>{t('nav.settings')}</NavLink>
         )}
-        <Link to="/directory" onClick={closeMenu}>{t('nav.teams')}</Link>
-        {user.isAdmin && <Link to="/admin-stats" onClick={closeMenu}>Admin</Link>}
+        <NavLink to="/directory" onClick={closeMenu}>{t('nav.teams')}</NavLink>
+        {user.isAdmin && <NavLink to="/admin-stats" onClick={closeMenu}>Admin</NavLink>}
         <LanguageSwitcher />
         {(user.displayName || user.email) && (
-          <span
+          <button
+            type="button"
+            className="navbar-user"
             onClick={() => setShowUserEdit(true)}
-            style={{
-              fontSize: '0.82rem',
-              color: 'var(--text-2, #94a3b8)',
-              padding: '4px 8px',
-              borderRadius: 6,
-              background: 'rgba(255,255,255,0.05)',
-              whiteSpace: 'nowrap',
-              cursor: 'pointer',
-            }}
             title="Uredi profil"
           >
             {user.displayName || user.email}
-          </span>
+          </button>
         )}
         {showUserEdit && <UserEditModal user={user} onClose={() => setShowUserEdit(false)} />}
-        <Link to="/pravila-privatnosti" onClick={closeMenu} style={{ fontSize: '0.8rem', color: 'var(--text-3)' }}>{t('nav.privacy')}</Link>
-        <button onClick={() => { onLogout(); closeMenu(); }}>{t('nav.logout')}</button>
+        <Link to="/pravila-privatnosti" onClick={closeMenu}>{t('nav.privacy')}</Link>
+        <button type="button" onClick={() => { onLogout(); closeMenu(); }}>{t('nav.logout')}</button>
       </div>
     </nav>
   );
 };
 
+const MemberTeamHead = () => {
+  const { t } = useTranslation();
+  return <TeamHead backTo="/" backLabel={t('nav.myTeams')} />;
+};
+
 const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
-  <>
+  <div className="lp lp-team lp-app">
+    <Snowfall />
     <NavBar
       user={user}
       menuOpen={menuOpen}
@@ -249,9 +262,11 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
       onLogout={onLogout}
     />
 
-    <div className="container">
+    <main className="lp-wrap">
+      <Route path="/t/:slug" component={MemberTeamHead} />
+      <div className="lp-team-body">
       <Switch>
-        <Route path="/directory" component={() => <Landing user={user} />} />
+        <Route path="/directory" component={() => <div className="lp-directory"><Landing user={user} /></div>} />
         <Route path="/create-team" component={() => <CreateTeam user={user} />} />
 
         <Route
@@ -314,15 +329,16 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
 
         <Route path="/login" render={() => <Redirect to="/" />} />
         <Route path="/register" render={() => <Redirect to="/" />} />
-        <Route path="/" exact component={() => <MyDashboard user={user} />} />
+        <Route path="/" exact component={() => <div className="lp-directory lp-dashboard"><MyDashboard user={user} /></div>} />
         {user.isAdmin && (
           <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
         )}
 
         <Route component={() => <NotFoundPage loggedIn />} />
       </Switch>
-    </div>
-  </>
+      </div>
+    </main>
+  </div>
 );
 
 const PublicNav = () => {
@@ -572,10 +588,12 @@ const AppBody = () => {
         <Route>
           {user ? (
             user.needsPasswordChange ? (
-              <ChangePasswordPrompt
-                user={user}
-                onDone={() => setUser({ ...user, needsPasswordChange: false })}
-              />
+              <AuthPage>
+                <ChangePasswordPrompt
+                  user={user}
+                  onDone={() => setUser({ ...user, needsPasswordChange: false })}
+                />
+              </AuthPage>
             ) : (
               <AuthedApp
                 user={user}

@@ -484,7 +484,7 @@ const TeamSettings = () => {
                 onChange={() => setVisibility('private')}
               />
               <span className="visibility-title">🔒 Privatno</span>
-              <span className="visibility-desc">Bez lozinke je skriven. Ako ukljucis lozinku, ostaje vidljiv kao zakljucan.</span>
+              <span className="visibility-desc">Bez lozinke je skriven. Ako uključiš lozinku, ostaje vidljiv kao zaključan.</span>
             </label>
           </div>
         </div>
