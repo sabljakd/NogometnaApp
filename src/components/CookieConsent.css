@@ -1,0 +1,47 @@
+/* Obavijest o kolačićima. Oba gumba namjerno izgledaju jednako: odbiti mora
+   biti jednako lako kao i pristati. */
+.cookie-consent {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  max-width: 1112px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  border-radius: 4px;
+  background: #f7faf6;
+  box-shadow: 0 10px 36px rgba(4, 16, 9, 0.45);
+  color: #0c2416;
+}
+.cookie-consent h2 { display: block; margin: 0 0 6px; color: #0c2416; font: 700 24px/1.1 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+.cookie-consent p { max-width: 44em; color: #344c3d; font-size: 15px; line-height: 1.5; }
+.cookie-consent a { color: #14663a; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cookie-consent-actions { display: flex; flex-shrink: 0; gap: 10px; }
+.cookie-consent button {
+  min-width: 124px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff8a2b;
+  color: #0c2416;
+  font: 700 16px/1.2 'Inter', sans-serif;
+  cursor: pointer;
+}
+.cookie-consent button:hover { background: #ffa255; }
+.cookie-consent button:focus-visible, .cookie-consent a:focus-visible { outline: 3px solid #0c2416; outline-offset: 2px; }
+
+.cookie-settings-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.landing-footer-links .cookie-settings-btn { color: var(--text-2); font-size: 14px; line-height: 1.4; }
+.landing-footer-links .cookie-settings-btn:hover { color: var(--accent); }
+.legal-links .cookie-settings-btn { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .cookie-consent { right: 8px; bottom: 8px; left: 8px; flex-direction: column; align-items: stretch; padding: 16px; }
+  .cookie-consent-actions button { flex: 1; min-width: 0; }
+}
+@media print { .cookie-consent { display: none; } }

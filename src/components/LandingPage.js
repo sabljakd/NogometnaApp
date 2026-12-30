@@ -7,6 +7,7 @@ import { useSeo } from '../hooks/useSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import LandingNav, { getToolsMenu, getGamesMenu } from './LandingNav';
 import FaqItem from './FaqItem';
+import { CookieSettingsButton } from './CookieConsent';
 import LineupDemo from './LineupDemo';
 import Snowfall from './Snowfall';
 
@@ -181,6 +182,7 @@ const LandingPage = () => {
             <Link to="/pravila-privatnosti">{t('landing.privacyRules')}</Link>
             <Link to="/uvjeti-koristenja">{t('landing.terms')}</Link>
             <Link to="/brisanje-racuna">{t('landing.deleteAccount')}</Link>
+            <CookieSettingsButton />
           </div>
 
           <div className="landing-footer-bottom">

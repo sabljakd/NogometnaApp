@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSeo } from '../hooks/useSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import PublicPageNav from './PublicPageNav';
+import { CookieSettingsButton } from './CookieConsent';
 import '../App.css';
 
 const CONTACT_EMAIL = 'statarena@proton.me';
@@ -31,6 +32,7 @@ const LegalShell = ({ title, description, children }) => {
         <Link to="/pravila-privatnosti">{t('legal.privacyTitle')}</Link>
         <Link to="/uvjeti-koristenja">{t('legal.termsTitle')}</Link>
         <Link to="/brisanje-racuna">{t('legal.deletionTitle')}</Link>
+        <CookieSettingsButton />
       </nav>
     </main>
     </div>

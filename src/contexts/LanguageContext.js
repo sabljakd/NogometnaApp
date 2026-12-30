@@ -157,6 +157,13 @@ const translations = {
       tournamentSchedule: 'Raspored turnira',
       scoreboard: 'Online semafor',
     },
+    cookies: {
+      title: 'Kolačići',
+      text: 'Uz tvoj pristanak koristimo Google Analytics, da vidimo koliko ljudi posjećuje stranicu i što koriste. Ako odbiješ, sve radi jednako.',
+      accept: 'Prihvaćam',
+      reject: 'Odbijam',
+      settings: 'Postavke kolačića',
+    },
     legal: {
       badge: 'Pravno',
       privacyTitle: 'Pravila privatnosti',
@@ -165,12 +172,13 @@ const translations = {
       termsDescription: 'Osnovna pravila za korištenje StatArene i podataka u timovima.',
       deletionTitle: 'Brisanje računa i podataka',
       deletionDescription: 'Kako korisnik može zatražiti brisanje računa, profila i povezanih podataka.',
-      updated: 'Zadnje ažuriranje: 25. travnja 2026.',
+      updated: 'Zadnje ažuriranje: 31. prosinca 2026.',
       privacySections: [
         ['Podaci koje spremamo', 'Kada otvoriš račun, spremamo osnovne podatke potrebne za rad aplikacije: email adresu, korisnički identifikator, ime ili prikazno ime i vrijeme kreiranja ili ažuriranja profila. Kada kreiraš ili koristiš tim, spremamo podatke o timu, igračima, članovima, rasporedu, utakmicama i statistikama.'],
         ['Zašto ih koristimo', 'Podatke koristimo za prijavu, verifikaciju računa, prikaz tvojih timova, povezivanje pozvanih igrača s njihovim računom, vođenje statistike i osnovnu administraciju aplikacije. Ne prodajemo korisničke podatke.'],
         ['Tko može vidjeti podatke', 'Javni timovi i njihove statistike mogu biti vidljivi posjetiteljima koji imaju link ili pregledavaju direktorij. Podaci privatnih i zaključanih timova trebaju se koristiti samo u skladu s postavkama pristupa tima. Vlasnik tima vidi i upravlja podacima članova svojeg tima.'],
-        ['Servisi koje koristimo', 'StatArena koristi Firebase za autentikaciju, bazu podataka i hosting aplikacijskih podataka. Ako se u budućnosti uključi analitika ili drugi servis, ova pravila će se ažurirati prije ili u trenutku uključivanja.'],
+        ['Servisi koje koristimo', 'StatArena koristi Firebase (Google) za prijavu i bazu podataka te Vercel za objavu stranice. Fontovi se učitavaju s Googleovih poslužitelja, a GIF-ovi na stranici tima s Giphyja. Ti servisi pritom primaju tehničke podatke poput IP adrese. Ako pristaneš, koristimo i Google Analytics.'],
+        ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove i napredak u igri Nogomandala.'],
         ['Brisanje i kontakt', 'Možeš zatražiti izvoz, ispravak ili brisanje svojih podataka. Za zahtjev pošalji email s email adrese povezane s računom.'],
       ],
       termsSections: [
@@ -341,6 +349,13 @@ const translations = {
       tournamentSchedule: 'Tournament schedule',
       scoreboard: 'Online scoreboard',
     },
+    cookies: {
+      title: 'Cookies',
+      text: 'With your consent we use Google Analytics to see how many people visit the site and what they use. If you decline, everything works the same.',
+      accept: 'Accept',
+      reject: 'Decline',
+      settings: 'Cookie settings',
+    },
     legal: {
       badge: 'Legal',
       privacyTitle: 'Privacy Policy',
@@ -349,12 +364,13 @@ const translations = {
       termsDescription: 'Basic rules for using StatArena and team data.',
       deletionTitle: 'Account and data deletion',
       deletionDescription: 'How a user can request deletion of an account, profile and related data.',
-      updated: 'Last updated: April 25, 2026.',
+      updated: 'Last updated: December 31, 2026.',
       privacySections: [
         ['Data we store', 'When you create an account, we store the basic data required for the app to work: email address, user identifier, name or display name, and profile creation or update time. When you create or use a team, we store team, player, member, schedule, match and statistics data.'],
         ['Why we use it', 'We use data for login, account verification, showing your teams, connecting invited players with their accounts, keeping statistics and basic app administration. We do not sell user data.'],
         ['Who can see the data', 'Public teams and their statistics may be visible to visitors who have a link or browse the directory. Data from private and locked teams should only be used according to the team access settings. The team owner can view and manage data for members of that team.'],
-        ['Services we use', 'StatArena uses Firebase for authentication, database services and hosting application data. If analytics or another service is added in the future, this policy will be updated before or when that service is enabled.'],
+        ['Services we use', 'StatArena uses Firebase (Google) for login and the database, and Vercel to host the site. Fonts are loaded from Google servers and GIFs on the team page from Giphy. These services receive technical data such as your IP address. If you agree, we also use Google Analytics.'],
+        ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams and Nogomandala progress.'],
         ['Deletion and contact', 'You can request export, correction or deletion of your data. Send the request from the email address connected to your account.'],
       ],
       termsSections: [
