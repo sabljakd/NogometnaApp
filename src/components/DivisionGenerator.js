@@ -1,10 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, getDocs } from '../firebase';
+import { Link, useHistory } from 'react-router-dom';
 import { useTeam } from '../contexts/TeamContext';
+import { useTranslation } from '../contexts/LanguageContext';
+import { useCanEditTeam } from '../hooks/useIsTeamOwner';
+import { useTeamPath } from '../hooks/useTeamPath';
+import { formatDay, toDateString } from '../utils/schedule';
 import { buildRoster, calculateRosterStats } from '../utils/roster';
 import '../App.css';
 
-const DivisionGenerator = () => {
+const DivisionGenerator = ({ user }) => {
+  const history = useHistory();
+  const tp = useTeamPath();
+  const { language } = useTranslation();
+  const canEdit = useCanEditTeam(user);
+  const [upcoming, setUpcoming] = useState([]);
+  const [copied, setCopied] = useState(false);
   const { teamId, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [selectedPlayers, setSelectedPlayers] = useState([]);
@@ -32,6 +43,15 @@ const DivisionGenerator = () => {
         );
 
         setPlayers(rankedPlayers);
+
+        const today = toDateString(new Date());
+        setUpcoming(
+          matchesSnapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((m) => m.date && m.date >= today)
+            .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+            .slice(0, 3)
+        );
       } catch (error) {
         console.error('Error fetching players:', error);
       }
@@ -69,6 +89,27 @@ const DivisionGenerator = () => {
     setTeamB(teamBList);
   };
 
+  const names = (list) => list.map((player) => player.name);
+
+  // Ekipe se samo upisuju u utakmicu; sprema ih "Spremi utakmicu", koja
+  // usput točno preračuna broj odigranih utakmica.
+  const putInMatch = (matchId) => {
+    history.push(tp(`/match/${matchId}`), {
+      teams: { teamA: names(teamA), teamB: names(teamB) },
+    });
+  };
+
+  const copyTeams = async () => {
+    const text = `Tim A:\n${names(teamA).join('\n')}\n\nTim B:\n${names(teamB).join('\n')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error('Kopiranje nije uspjelo:', error);
+    }
+  };
+
   const initials = (name) => {
     if (!name) return '?';
     return name
@@ -98,8 +139,7 @@ const DivisionGenerator = () => {
       </div>
 
       <p style={{ marginBottom: 20, color: 'var(--text-2)' }}>
-        Klikni na igrače koje želiš uključiti u novu utakmicu. Generator raspodjeljuje
-        timove prema MVP bodovima za balansirane timove.
+        Klikni tko igra. Ekipe se slažu prema MVP bodovima, da budu podjednako jake.
       </p>
 
       <div className="player-grid">
@@ -146,6 +186,19 @@ const DivisionGenerator = () => {
                 <li key={player.key}>{player.name}</li>
               ))}
             </ul>
+          </div>
+          <div className="division-next">
+            {canEdit && upcoming.map((match) => (
+              <button key={match.id} type="button" className="btn btn-primary btn-lg" onClick={() => putInMatch(match.id)}>
+                Upiši u utakmicu: {formatDay(match.date, language)}{match.time ? ` u ${match.time}` : ''}
+              </button>
+            ))}
+            {canEdit && upcoming.length === 0 && (
+              <Link to={tp('/schedule')} className="btn btn-primary btn-lg">Dodaj termin za ove ekipe</Link>
+            )}
+            <button type="button" className="btn btn-secondary btn-lg" onClick={copyTeams}>
+              {copied ? 'Kopirano' : 'Kopiraj za chat'}
+            </button>
           </div>
         </div>
       )}

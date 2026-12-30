@@ -200,3 +200,19 @@
 .lp-app .visibility-option input[type='checkbox'] { align-self: flex-start; width: 18px; height: 18px; }
 .lp-app .admin-section > div[style*='fixed'] { padding: 16px; }
 .lp-user-modal form .btn { min-width: 0; padding: 13px 16px; font-size: 16px; }
+
+/* Jednostavniji unos: igrači, termini, ekipe */
+.lp-app .more-options { border-top: 1px solid var(--border); padding-top: 14px; }
+.lp-app .more-options summary { color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.lp-app .more-options[open] summary { margin-bottom: 16px; }
+.lp-app .add-names { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.lp-app .add-names label { font-size: 16px; font-weight: 600; }
+.lp-app .add-names textarea { max-width: 460px; resize: vertical; line-height: 1.5; font-family: inherit; }
+.lp-app .add-names .form-success, .lp-app .add-names .error-message { margin: 0; }
+.lp-app .schedule-add-row, .lp-team .division-next { display: flex; flex-wrap: wrap; gap: 10px; }
+.lp-app .schedule-add-row p { flex-basis: 100%; margin: 4px 0 0; color: #fff !important; font-weight: 600; }
+.lp-team .division-next { grid-column: 1 / -1; }
+.lp-team .division-next .btn, .lp-app .schedule-add-row .btn { white-space: normal; }
+.lp-app .match-unsaved { margin: 0 0 16px; padding: 12px 14px; border-radius: 4px; background: #ffe3c9; color: var(--ink); font-size: 15px; font-weight: 600; }
+.lp-app .player-actions { flex-wrap: wrap; }
+@media (max-width: 520px) { .lp-app .player-actions { justify-content: flex-start; } }

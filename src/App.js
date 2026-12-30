@@ -268,42 +268,42 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
       <Route path="/t/:slug" component={MemberTeamHead} />
       <div className="lp-team-body">
       <Switch>
-        <Route path="/directory" component={() => <div className="lp-directory"><Landing user={user} /></div>} />
-        <Route path="/create-team" component={() => <CreateTeam user={user} />} />
+        <Route path="/directory" render={() => <div className="lp-directory"><Landing user={user} /></div>} />
+        <Route path="/create-team" render={() => <CreateTeam user={user} />} />
 
         <Route
           path="/t/:slug/match/:id"
-          component={() => (
+          render={() => (
             <TeamScope><MatchDetails user={user} /></TeamScope>
           )}
         />
         <Route
           path="/t/:slug/profile/:email"
-          component={() => (
+          render={() => (
             <TeamScope><Profile user={user} /></TeamScope>
           )}
         />
         <Route
           path="/t/:slug/profile"
-          component={() => (
+          render={() => (
             <TeamScope><Profile user={user} /></TeamScope>
           )}
         />
         <Route
           path="/t/:slug/leaderboard"
-          component={() => (
+          render={() => (
             <TeamScope><Leaderboard /></TeamScope>
           )}
         />
         <Route
           path="/t/:slug/division"
-          component={() => (
-            <TeamScope><DivisionGenerator /></TeamScope>
+          render={() => (
+            <TeamScope><DivisionGenerator user={user} /></TeamScope>
           )}
         />
         <Route
           path="/t/:slug/schedule"
-          component={() => (
+          render={() => (
             <TeamScope>
               <OwnerOnly user={user}>
                 <Schedule user={user} />
@@ -313,7 +313,7 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
         />
         <Route
           path="/t/:slug/settings"
-          component={() => (
+          render={() => (
             <TeamScope>
               <OwnerOnly user={user} strict>
                 <TeamSettings />
@@ -324,19 +324,19 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
         <Route
           path="/t/:slug"
           exact
-          component={() => (
+          render={() => (
             <TeamScope><Home /></TeamScope>
           )}
         />
 
         <Route path="/login" render={() => <Redirect to="/" />} />
         <Route path="/register" render={() => <Redirect to="/" />} />
-        <Route path="/" exact component={() => <div className="lp-directory lp-dashboard"><MyDashboard user={user} /></div>} />
+        <Route path="/" exact render={() => <div className="lp-directory lp-dashboard"><MyDashboard user={user} /></div>} />
         {user.isAdmin && (
-          <Route path="/admin-stats" component={() => <AdminStats user={user} />} />
+          <Route path="/admin-stats" render={() => <AdminStats user={user} />} />
         )}
 
-        <Route component={() => <NotFoundPage loggedIn />} />
+        <Route render={() => <NotFoundPage loggedIn />} />
       </Switch>
       </div>
     </main>
