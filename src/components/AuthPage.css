@@ -1,7 +1,6 @@
 /* Prijava, registracija i zaboravljena lozinka: obrazac na centru terena. */
 
 .lp-auth { display: flex; flex-direction: column; }
-.lp-auth a.lp-brand { color: #fff; }
 
 .lp-auth > .lp-auth-main {
   flex: 1;
