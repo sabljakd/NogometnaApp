@@ -216,3 +216,4 @@
 .lp-app .match-unsaved { margin: 0 0 16px; padding: 12px 14px; border-radius: 4px; background: #ffe3c9; color: var(--ink); font-size: 15px; font-weight: 600; }
 .lp-app .player-actions { flex-wrap: wrap; }
 @media (max-width: 520px) { .lp-app .player-actions { justify-content: flex-start; } }
+@media (max-width: 520px) { .lp-app .player-actions { gap: 6px; } .lp-app .player-actions .btn { padding: 9px 8px; font-size: 14px; gap: 4px; } }
