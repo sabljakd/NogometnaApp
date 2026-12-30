@@ -47,6 +47,7 @@ const CreateTeam = ({ user }) => {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [showUrl, setShowUrl] = useState(false);
 
   const handleNameChange = (e) => {
     const val = e.target.value;
@@ -66,10 +67,10 @@ const CreateTeam = ({ user }) => {
     if (!name.trim()) return 'Naziv tima je obavezan.';
     if (name.trim().length < 2) return 'Naziv tima mora imati bar 2 znaka.';
     if (name.trim().length > 40) return 'Naziv tima može imati najviše 40 znakova.';
-    if (!slug) return 'Slug je obavezan.';
-    if (slug.length < 2) return 'Slug mora imati bar 2 znaka.';
+    if (!slug) return 'URL tima je obavezan.';
+    if (slug.length < 2) return 'URL tima mora imati bar 2 znaka.';
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(slug))
-      return 'Slug smije sadržavati samo mala slova, brojke i crtice.';
+      return 'URL tima smije sadržavati samo mala slova, brojke i crtice.';
     if (visibility === 'private') {
       if (!password) return 'Lozinka je obavezna za privatni tim.';
       if (password.length < 6) return 'Lozinka mora imati najmanje 6 znakova.';
@@ -84,6 +85,7 @@ const CreateTeam = ({ user }) => {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
+      if (validationError.startsWith('URL tima')) setShowUrl(true);
       return;
     }
 
@@ -136,11 +138,12 @@ const CreateTeam = ({ user }) => {
         createdBy: user.uid,
       });
 
-      history.push('/directory');
+      history.push(`/t/${slug}/schedule`, { tab: 'players', isNew: true });
     } catch (err) {
       console.error('❌ Greška pri kreiranju tima:', err);
       if (err.message && err.message.startsWith('SLUG_TAKEN:')) {
-        setError(`Slug "${slug}" je već zauzet. Odaberi drugi.`);
+        setError(`Adresa /t/${slug} je već zauzeta. Upiši drugu pod "Adresa tima".`);
+        setShowUrl(true);
       } else {
         setError(err.message || 'Greška pri kreiranju tima.');
       }
@@ -161,8 +164,7 @@ const CreateTeam = ({ user }) => {
       <section className="create-team-hero">
         <h1>Kreiraj svoj tim</h1>
         <p>
-          Postavi ime, URL i vidljivost tima. Nakon kreiranja ti postaješ
-          vlasnik i možeš dodavati igrače.
+          Upiši ime tima. Nakon toga dodaješ igrače i prvi termin.
         </p>
       </section>
 
@@ -180,10 +182,14 @@ const CreateTeam = ({ user }) => {
           />
         </div>
 
+        <details
+          className="more-options"
+          open={showUrl}
+          onToggle={(e) => setShowUrl(e.currentTarget.open)}
+        >
+          <summary>Adresa tima: statarena.app/t/{slug || '…'}</summary>
         <div className="form-field">
-          <label htmlFor="team-slug">
-            URL tima <span className="form-hint">(slug)</span>
-          </label>
+          <label htmlFor="team-slug">Promijeni adresu</label>
           <div className="slug-input-wrapper">
             <span className="slug-prefix">/t/</span>
             <input
@@ -196,9 +202,10 @@ const CreateTeam = ({ user }) => {
             />
           </div>
           <span className="form-hint-below">
-            Samo mala slova, brojke i crtice. Ovo će biti u adresi tima.
+            Samo mala slova, brojke i crtice.
           </span>
         </div>
+        </details>
 
         <div className="form-field">
           <label>Vidljivost</label>
@@ -264,7 +271,7 @@ const CreateTeam = ({ user }) => {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => history.push('/directory')}
+            onClick={() => history.push('/')}
             disabled={submitting}
           >
             Odustani

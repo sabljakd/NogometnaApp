@@ -3,6 +3,7 @@ import { db, collection, getDocs, updateDoc, doc, setDoc, addDoc, deleteDoc, onS
 import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
+import { parsePlayerNames } from '../utils/schedule';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -44,11 +45,11 @@ const AdminPanel = ({ user, view = 'all' }) => {
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState('');
 
-  // Add player by name only (no email) — legacy players doc
-  const [showAddNameModal, setShowAddNameModal] = useState(false);
-  const [newPlayerNameOnly, setNewPlayerNameOnly] = useState('');
-  const [addingNameOnly, setAddingNameOnly] = useState(false);
-  const [addNameOnlyError, setAddNameOnlyError] = useState('');
+  // Dodavanje igrača po imenu, jedan ili cijeli popis odjednom (legacy players doc)
+  const [namesText, setNamesText] = useState('');
+  const [addingNames, setAddingNames] = useState(false);
+  const [namesMessage, setNamesMessage] = useState('');
+  const [namesError, setNamesError] = useState('');
 
   // Add email naknadno na legacy igrača (bez emaila)
   const [addEmailForEntryId, setAddEmailForEntryId] = useState(null);
@@ -371,33 +372,39 @@ const AdminPanel = ({ user, view = 'all' }) => {
     }
   };
 
-  const handleAddNameOnlyPlayer = async (e) => {
+  const handleAddNames = async (e) => {
     e.preventDefault();
-    setAddNameOnlyError('');
-    const name = newPlayerNameOnly.trim();
-    if (!name) { setAddNameOnlyError('Unesi ime igrača.'); return; }
-
-    const lower = name.toLowerCase();
-    if (roster.some(r => r.name.trim().toLowerCase() === lower)) {
-      setAddNameOnlyError('Igrač s tim imenom već postoji u timu.');
+    setNamesMessage('');
+    setNamesError('');
+    const { names, skipped } = parsePlayerNames(namesText, roster.map((r) => r.name));
+    if (names.length === 0) {
+      setNamesError(skipped.length > 0
+        ? 'Ti igrači su već u timu. Email adrese dodaj pod "Više mogućnosti".'
+        : 'Upiši barem jedno ime.');
       return;
     }
 
-    setAddingNameOnly(true);
+    setAddingNames(true);
+    let added = 0;
     try {
-      await addDoc(collection(db, 'teams', teamId, 'players'), {
-        name,
-        goals: 0,
-        assists: 0,
-        matchesPlayed: 0,
-        createdAt: serverTimestamp(),
-      });
-      setShowAddNameModal(false);
-      setNewPlayerNameOnly('');
+      for (const name of names) {
+        await addDoc(collection(db, 'teams', teamId, 'players'), {
+          name,
+          goals: 0,
+          assists: 0,
+          matchesPlayed: 0,
+          createdAt: serverTimestamp(),
+        });
+        added += 1;
+      }
+      setNamesText('');
+      setNamesMessage(`Dodano igrača: ${added}.${skipped.length > 0 ? ` Preskočeno: ${skipped.join(', ')}.` : ''}`);
     } catch (err) {
-      setAddNameOnlyError(err?.message || 'Greška pri dodavanju igrača.');
+      // Dodani se ne gube; u polju ostaju samo oni koji nisu prošli.
+      setNamesText(names.slice(added).join('\n'));
+      setNamesError(err?.message || 'Greška pri dodavanju igrača.');
     } finally {
-      setAddingNameOnly(false);
+      setAddingNames(false);
     }
   };
 
@@ -710,33 +717,42 @@ const AdminPanel = ({ user, view = 'all' }) => {
       {showPlayers && (
       <div className="admin-section">
         <h3>👥 Igrači tima</h3>
-        <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
-          Pretraži registrirane korisnike po imenu ili emailu, ili pozovi novog igrača koji se još nije registrirao.
-        </p>
+        <form onSubmit={handleAddNames} className="add-names">
+          <label htmlFor="add-names">Dodaj igrače</label>
+          <textarea
+            id="add-names"
+            className="input-field"
+            rows={5}
+            value={namesText}
+            onChange={(e) => setNamesText(e.target.value)}
+            placeholder={'Luka\nIvan\nDino'}
+          />
+          <p>Svako ime u novi red ili odvojeno zarezom. Možeš zalijepiti cijeli popis.</p>
+          {namesError && <p className="error-message" role="alert">{namesError}</p>}
+          {namesMessage && <p className="form-success" role="status">{namesMessage}</p>}
+          <button type="submit" className="btn btn-primary" disabled={addingNames || !namesText.trim()}>
+            {addingNames ? 'Dodajem…' : 'Dodaj u tim'}
+          </button>
+        </form>
 
+        <details className="more-options">
+          <summary>Više mogućnosti: registrirani igrači i dodavanje po emailu</summary>
         {/* Search + invite row */}
         <div style={{ display: 'flex', gap: 10, marginBottom: 8, alignItems: 'center' }}>
           <input
             type="text"
             className="input-field"
-            placeholder="Pretraži po imenu ili emailu…"
+            placeholder="Pretraži registrirane igrače…"
             value={searchTerm}
             onChange={(e) => handleSearch(e.target.value)}
             style={{ flex: 1 }}
           />
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => { setShowAddNameModal(true); setAddNameOnlyError(''); }}
-          >
-            + Dodaj igrača (samo ime)
-          </button>
-          <button
-            type="button"
             className="btn btn-primary btn-sm"
             onClick={() => { setShowInviteModal(true); setInviteError(''); }}
           >
-            + Pozovi novog igrača
+            Dodaj po emailu
           </button>
         </div>
         <div style={{ marginBottom: 12 }}>
@@ -798,9 +814,9 @@ const AdminPanel = ({ user, view = 'all' }) => {
         {showInviteModal && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
             <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 28, width: '100%', maxWidth: 420, boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
-              <h3 style={{ margin: '0 0 4px' }}>Pozovi novog igrača</h3>
+              <h3 style={{ margin: '0 0 4px' }}>Dodaj igrača po emailu</h3>
               <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 16 }}>
-                Igrač će se pojaviti u timu. Kad se registrira s ovim emailom, automatski se poveže s timom.
+                Igraču ne šaljemo poruku. Javi mu da se registrira s ovom adresom i automatski će se povezati s timom.
               </p>
               {inviteError && <p className="error-message" style={{ marginBottom: 12 }}>⚠ {inviteError}</p>}
               <form onSubmit={handleInvitePlayer}>
@@ -828,39 +844,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
           </div>
         )}
 
-        {/* Add name-only modal */}
-        {showAddNameModal && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-            <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 28, width: '100%', maxWidth: 420, boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
-              <h3 style={{ margin: '0 0 4px' }}>Dodaj igrača (samo ime)</h3>
-              <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 16 }}>
-                Igrač se dodaje bez emaila i ne može se prijaviti u aplikaciju. Email mu možeš naknadno dodati klikom na "+ Dodaj email" pored njegovog imena.
-              </p>
-              {addNameOnlyError && <p className="error-message" style={{ marginBottom: 12 }}>⚠ {addNameOnlyError}</p>}
-              <form onSubmit={handleAddNameOnlyPlayer}>
-                <div className="form-field">
-                  <label>Ime i prezime</label>
-                  <input
-                    type="text"
-                    className="input-field"
-                    value={newPlayerNameOnly}
-                    onChange={e => setNewPlayerNameOnly(e.target.value)}
-                    placeholder="Marko Marić"
-                    autoFocus
-                  />
-                </div>
-                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-                  <button type="submit" className="btn btn-primary" disabled={addingNameOnly} style={{ flex: 1 }}>
-                    {addingNameOnly ? 'Dodajem…' : 'Dodaj igrača'}
-                  </button>
-                  <button type="button" className="btn btn-secondary" onClick={() => { setShowAddNameModal(false); setAddNameOnlyError(''); }} disabled={addingNameOnly}>
-                    Odustani
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+        </details>
 
         {isTeamOwner && ownerNotYetPlayer && (
           <div style={{ marginBottom: 14 }}>

@@ -5,7 +5,8 @@ import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useTranslation } from '../contexts/LanguageContext';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { formatDay, nextWeeklyDate, toDateString } from '../utils/schedule';
 import '../App.css';
 
 const TimeInput24h = ({ value, onChange, required }) => {
@@ -55,7 +56,11 @@ const Schedule = ({ user }) => {
 
   // Aktivni tab: 'matches' (utakmice), 'players' (igrači) ili 'season' (arhiva/reset).
   // Default je 'matches' jer je to najčešća radnja.
-  const [activeTab, setActiveTab] = useState('matches');
+  // Novi tim otvara se na igračima (vidi CreateTeam).
+  const location = useLocation();
+  const isNewTeam = Boolean(location.state?.isNew);
+  const [activeTab, setActiveTab] = useState(location.state?.tab || 'matches');
+  const [repeatMessage, setRepeatMessage] = useState('');
 
   // Quick-add forma state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -143,6 +148,42 @@ const Schedule = ({ user }) => {
 
   const sortedMatches = [...matches].sort((a, b) => new Date(b.date) - new Date(a.date));
 
+  // "Ponovi": isti dan, sat i lokacija kao zadnji termin.
+  const lastMatch = sortedMatches.find((m) => m.date && m.time && m.location) || null;
+  const repeatDate = lastMatch ? nextWeeklyDate(lastMatch.date) : null;
+
+  const openAddForm = () => {
+    if (lastMatch) {
+      setNewDate(repeatDate || '');
+      setNewTime(lastMatch.time);
+      setNewLocation(lastMatch.location);
+    }
+    setRepeatMessage('');
+    setShowAddForm(true);
+  };
+
+  const handleRepeatMatch = async () => {
+    if (!teamId || !lastMatch || !repeatDate || submittingMatch) return;
+    setSubmittingMatch(true);
+    setRepeatMessage('');
+    try {
+      await addDoc(collection(db, "teams", teamId, "matches"), {
+        date: repeatDate,
+        time: lastMatch.time,
+        location: lastMatch.location,
+        players: [],
+      });
+      setRepeatMessage(`Dodano: ${formatDay(repeatDate, language)} u ${lastMatch.time}, ${lastMatch.location}.`);
+    } catch (error) {
+      console.error("Greška pri ponavljanju termina:", error);
+      alert("❌ Greška pri dodavanju termina.");
+    } finally {
+      setSubmittingMatch(false);
+    }
+  };
+
+  const today = toDateString(new Date());
+
   // "Čeka unos statistike" — utakmice u prošlosti gdje stats objekt nije popunjen.
   // Heuristika: utakmica je odigrana ako je datum < danas, a stats prazan ili ne postoji.
   const pendingStatsCount = useMemo(() => {
@@ -169,7 +210,9 @@ const Schedule = ({ user }) => {
         <span className="section-badge">Utakmice i igrači</span>
       </div>
       <p style={{ color: 'var(--text-3)', fontSize: '0.92rem', marginTop: -8, marginBottom: 16 }}>
-        Ovdje dodaješ nove utakmice i unosiš statistiku nakon odigrane utakmice, te upravljaš igračima tima.
+        {isNewTeam && matches.length === 0
+          ? 'Tim je otvoren. Upiši igrače, pa pod "Utakmice" dodaj prvi termin.'
+          : 'Dodaj termin, složi ekipe i nakon utakmice upiši rezultat.'}
       </p>
 
       {/* Tab navigacija — 3 logičke cjeline da se ne mora skrolati */}
@@ -220,18 +263,32 @@ const Schedule = ({ user }) => {
           <span className="section-badge">{matches.length} termina</span>
         </div>
         <p style={{ color: 'var(--text-3)', fontSize: '0.88rem', marginBottom: 14 }}>
-          Dodaj novu utakmicu (datum, vrijeme, lokacija). Za unos statistike nakon odigrane utakmice klikni <strong>Uredi</strong> pored termina.
+          Nakon utakmice klikni <strong>Upiši rezultat</strong> pored termina.
         </p>
 
         {isTeamOwner && (
           <div className="schedule-quick-add">
             {!showAddForm ? (
-              <button
-                onClick={() => setShowAddForm(true)}
-                className="btn btn-primary btn-lg schedule-quick-add-trigger"
-              >
-                ➕ Dodaj utakmicu
-              </button>
+              <div className="schedule-add-row">
+                {lastMatch && repeatDate && (
+                  <button
+                    type="button"
+                    onClick={handleRepeatMatch}
+                    className="btn btn-primary btn-lg"
+                    disabled={submittingMatch}
+                  >
+                    Ponovi termin: {formatDay(repeatDate, language)} u {lastMatch.time}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={openAddForm}
+                  className={`btn btn-lg ${lastMatch ? 'btn-secondary' : 'btn-primary'}`}
+                >
+                  {lastMatch ? 'Drugi datum' : 'Dodaj utakmicu'}
+                </button>
+                {repeatMessage && <p role="status">{repeatMessage}</p>}
+              </div>
             ) : (
               <form onSubmit={handleAddMatch} className="schedule-quick-add-form">
                 <div className="schedule-quick-add-header">
@@ -353,11 +410,11 @@ const Schedule = ({ user }) => {
                     <>
                       {editingMatchId !== match.id && (
                         <button onClick={() => startEdit(match)} className="btn btn-secondary btn-sm">
-                          ✏️ Uredi termin
+                          Promijeni termin
                         </button>
                       )}
                       <Link to={tp(`/match/${match.id}`)} className="btn btn-info btn-sm">
-                        ✏️ Uredi statistiku nakon odigrane utakmice
+                        {match.date && match.date > today ? 'Složi ekipe' : 'Upiši rezultat'}
                       </Link>
                       <button onClick={() => deleteMatch(match.id)} className="btn btn-danger btn-sm">
                         🗑️ Obriši

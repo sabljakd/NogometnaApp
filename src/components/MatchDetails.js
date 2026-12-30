@@ -3,7 +3,7 @@ import { db, collection, doc, getDoc, getDocs, updateDoc } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { useCanEditTeam } from '../hooks/useIsTeamOwner';
-import { useParams, useHistory } from 'react-router-dom';
+import { useParams, useHistory, useLocation } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { buildRoster } from '../utils/roster';
 import '../App.css';
@@ -274,6 +274,9 @@ const MatchDetails = ({ user }) => {
   const isTeamOwner = useCanEditTeam(user);
   const { id } = useParams();
   const history = useHistory();
+  // Ekipe složene na stranici "Podjela timova", još nespremljene.
+  const location = useLocation();
+  const proposedTeams = isTeamOwner ? location.state?.teams : undefined;
   const [match, setMatch] = useState(null);
   const [roster, setRoster] = useState([]);
   const [teamA, setTeamA] = useState([]);
@@ -296,8 +299,8 @@ const MatchDetails = ({ user }) => {
 
         const matchData = matchSnap.data();
         setMatch({ id: matchSnap.id, ...matchData });
-        setTeamA(matchData.teamA || []);
-        setTeamB(matchData.teamB || []);
+        setTeamA(proposedTeams?.teamA || matchData.teamA || []);
+        setTeamB(proposedTeams?.teamB || matchData.teamB || []);
         setScoreA(matchData.scoreA || 0);
         setScoreB(matchData.scoreB || 0);
         setStats(matchData.stats || {});
@@ -326,7 +329,7 @@ const MatchDetails = ({ user }) => {
 
     fetchMatch();
     fetchRoster();
-  }, [history, id, teamId, tp]);
+  }, [history, id, proposedTeams, teamId, tp]);
 
   const statsData = useMemo(
     () =>
@@ -479,7 +482,8 @@ const MatchDetails = ({ user }) => {
         })
       );
 
-      alert('Utakmica i statistika igrača su ažurirani.');
+      if (location.state?.teams) history.replace(location.pathname);
+      alert('Utakmica je spremljena.');
     } catch (error) {
       console.error('Greska pri spremanju utakmice:', error);
     }
@@ -521,7 +525,12 @@ const MatchDetails = ({ user }) => {
       {isTeamOwner && (
         <>
           <section className="match-section">
-            <h3>Dodaj igrače u timove</h3>
+            <h3>Ekipe</h3>
+            {proposedTeams && (
+              <p className="match-unsaved" role="status">
+                Ekipe su upisane, ali još nisu spremljene. Klikni "Spremi utakmicu" na dnu.
+              </p>
+            )}
             <TeamMultiSelect
               roster={roster}
               teamA={teamA}
