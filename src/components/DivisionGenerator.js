@@ -7,6 +7,7 @@ import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useTeamPath } from '../hooks/useTeamPath';
 import { formatDay, toDateString } from '../utils/schedule';
 import { buildRoster, calculateRosterStats } from '../utils/roster';
+import { averageElo, splitByElo } from '../utils/elo';
 import '../App.css';
 
 const DivisionGenerator = ({ user }) => {
@@ -39,7 +40,7 @@ const DivisionGenerator = ({ user }) => {
         );
         const matches = matchesSnapshot.docs.map((d) => d.data());
         const rankedPlayers = calculateRosterStats(roster, matches).sort(
-          (a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0)
+          (a, b) => b.elo - a.elo || (a.name || '').localeCompare(b.name || '')
         );
 
         setPlayers(rankedPlayers);
@@ -68,25 +69,10 @@ const DivisionGenerator = ({ user }) => {
     setSelectedPlayers([...selectedPlayers, player]);
   };
 
-  const generateTeams = async () => {
-    const sortedSelected = [...selectedPlayers].sort(
-      (a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0)
-    );
-
-    let teamAList = [];
-    let teamBList = [];
-    const pattern = 'abbaabbaabbaabba';
-
-    sortedSelected.forEach((player, index) => {
-      if (pattern[index % pattern.length] === 'a') {
-        teamAList.push(player);
-      } else {
-        teamBList.push(player);
-      }
-    });
-
-    setTeamA(teamAList);
-    setTeamB(teamBList);
+  const generateTeams = () => {
+    const teams = splitByElo(selectedPlayers);
+    setTeamA(teams.teamA);
+    setTeamB(teams.teamB);
   };
 
   const names = (list) => list.map((player) => player.name);
@@ -139,7 +125,7 @@ const DivisionGenerator = ({ user }) => {
       </div>
 
       <p style={{ marginBottom: 20, color: 'var(--text-2)' }}>
-        Klikni tko igra. Ekipe se slažu prema MVP bodovima, da budu podjednako jake.
+        Klikni tko igra. Ekipe se slažu prema ELO rejtingu, da budu podjednako jake. Klikni ponovno za drugu podjelu.
       </p>
 
       <div className="player-grid">
@@ -172,7 +158,7 @@ const DivisionGenerator = ({ user }) => {
       {teamA.length > 0 && teamB.length > 0 && (
         <div className="teams-result">
           <div className="team-result-card team-a">
-            <h3>Tim A</h3>
+            <h3>Tim A <span>prosjek ELO {averageElo(teamA)}</span></h3>
             <ul>
               {teamA.map((player) => (
                 <li key={player.key}>{player.name}</li>
@@ -180,7 +166,7 @@ const DivisionGenerator = ({ user }) => {
             </ul>
           </div>
           <div className="team-result-card team-b">
-            <h3>Tim B</h3>
+            <h3>Tim B <span>prosjek ELO {averageElo(teamB)}</span></h3>
             <ul>
               {teamB.map((player) => (
                 <li key={player.key}>{player.name}</li>

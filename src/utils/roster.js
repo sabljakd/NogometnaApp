@@ -1,3 +1,5 @@
+import { START_ELO, calculateElo, isPlayed } from './elo';
+
 export const normalizePlayerName = (name) =>
   (name || '').trim().toLowerCase();
 
@@ -145,7 +147,9 @@ const getMvpFromMatch = (match) => {
   })[0].name;
 };
 
-export const calculateRosterStats = (roster = [], matches = []) => {
+export const calculateRosterStats = (roster = [], allMatches = []) => {
+  const matches = allMatches.filter((match) => isPlayed(match));
+  const ratings = calculateElo(matches, roster.map((player) => player.name));
   const mvpCounts = new Map();
   matches.forEach((match) => {
     const mvp = getMvpFromMatch(match);
@@ -155,5 +159,6 @@ export const calculateRosterStats = (roster = [], matches = []) => {
   return roster.map((player) => ({
     ...calculatePlayerStatsFromMatches(player, matches),
     mvpCount: mvpCounts.get(player.name) || 0,
+    ...(ratings.get(player.name) || { elo: START_ELO, change: 0, move: 0 }),
   }));
 };
