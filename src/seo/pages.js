@@ -45,12 +45,12 @@ export const PAGES = {
     hr: {
       title: 'Online semafor za nogomet - sat i rezultat | StatArena',
       description:
-        'Besplatni online semafor za nogomet: sat, rezultat, kartoni i poluvrijeme preko cijelog zaslona na mobitelu, tabletu ili TV-u uz teren.',
+        'Besplatni online semafor za nogomet i futsal: rezultat, mjerač vremena i kartoni preko cijelog zaslona na mobitelu, laptopu ili TV-u. Bez registracije.',
     },
     en: {
       title: 'Online football scoreboard with timer | StatArena',
       description:
-        'Free online football scoreboard: clock, score, cards and halves in full screen on a phone, tablet or TV next to the pitch.',
+        'Free online football scoreboard: score, match timer and cards in full screen on a phone, laptop or TV next to the pitch. No sign-up.',
     },
   },
   '/penalty-shootout': {
