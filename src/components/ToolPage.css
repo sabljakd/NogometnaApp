@@ -15,10 +15,7 @@
 .lp .landing-logo-mark { filter: none; }
 
 /* Bijela ploha: obrasci, rezultati, pravni tekst */
-.lp-tool .gt-tool, .lp-tool .gt-team-card, .lp-tool .rt-round-card,
-.lp-tool .scoreboard-control-group, .lp-tool .scoreboard-control-actions,
-.lp-tool .tipigraca-intro, .lp-tool .tipigraca-quiz, .lp-tool .tipigraca-result-card, .lp-tool .tipigraca-ranked,
-.lp-tool .penalty-overlay-card, .lp-tool .nogomandala-board, .lp-tool .legal-content {
+.lp-tool .gt-tool, .lp-tool .gt-team-card, .lp-tool .rt-round-card, .lp-tool .tipigraca-intro, .lp-tool .tipigraca-quiz, .lp-tool .tipigraca-result-card, .lp-tool .tipigraca-ranked, .lp-tool .penalty-overlay-card, .lp-tool .nogomandala-board, .lp-tool .legal-content {
   --text: var(--ink);
   --text-2: #344c3d;
   --text-3: #4d6556;
@@ -37,9 +34,7 @@
   -webkit-backdrop-filter: none;
   color: var(--ink);
 }
-.lp-tool .gt-tool h3, .lp-tool .gt-team-card h3, .lp-tool .rt-round-card h3,
-.lp-tool .scoreboard-control-group h2, .lp-tool .tipigraca-intro h1, .lp-tool .tipigraca-quiz h2,
-.lp-tool .tipigraca-result-card h3, .lp-tool .penalty-overlay-card h2, .lp-tool .nogomandala-board h2, .lp-tool .legal-content h2 { color: var(--ink) !important; }
+.lp-tool .gt-tool h3, .lp-tool .gt-team-card h3, .lp-tool .rt-round-card h3, .lp-tool .tipigraca-intro h1, .lp-tool .tipigraca-quiz h2, .lp-tool .tipigraca-result-card h3, .lp-tool .penalty-overlay-card h2, .lp-tool .nogomandala-board h2, .lp-tool .legal-content h2 { color: var(--ink) !important; }
 
 /* Gumbi */
 .lp-tool .btn { border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; }
@@ -50,8 +45,7 @@
 .lp-tool .btn-danger { border-color: currentColor; }
 
 /* Polja */
-.lp-tool .gt-textarea, .lp-tool .rt-field input, .lp-tool .nogomandala-input,
-.lp-tool .scoreboard-control-grid input:not([type='checkbox']), .lp-tool .scoreboard-control-grid select {
+.lp-tool .gt-textarea, .lp-tool .rt-field input, .lp-tool .nogomandala-input {
   border: 2px solid #718a7a;
   border-radius: 6px;
   background-color: #fff;
@@ -60,14 +54,12 @@
   font-size: 16px;
 }
 .lp-tool .gt-textarea::placeholder, .lp-tool .nogomandala-input::placeholder { color: #5d7365; }
-.lp-tool .gt-textarea:focus, .lp-tool .rt-field input:focus, .lp-tool .nogomandala-input:focus,
-.lp-tool .scoreboard-control-grid input:focus, .lp-tool .scoreboard-control-grid select:focus {
+.lp-tool .gt-textarea:focus, .lp-tool .rt-field input:focus, .lp-tool .nogomandala-input:focus {
   outline: none;
   border-color: #14663a;
   box-shadow: 0 0 0 3px rgba(20, 102, 58, 0.25);
 }
-.lp-tool .gt-tool button:focus-visible, .lp-tool .tipigraca-quiz button:focus-visible, .lp-tool .tipigraca-intro button:focus-visible,
-.lp-tool .nogomandala-board button:focus-visible, .lp-tool .penalty-overlay-card button:focus-visible, .lp-tool .scoreboard-controls button:focus-visible { outline-color: var(--ink); }
+.lp-tool .gt-tool button:focus-visible, .lp-tool .tipigraca-quiz button:focus-visible, .lp-tool .tipigraca-intro button:focus-visible, .lp-tool .nogomandala-board button:focus-visible, .lp-tool .penalty-overlay-card button:focus-visible { outline-color: var(--ink); }
 
 /* Uvod i zajednički odjeljci s tekstom */
 .lp-tool .landing-hero { display: block; max-width: 1160px; min-height: 0; padding: 48px 24px 32px; text-align: left; }
@@ -123,28 +115,6 @@
 .lp-tool .rt-vs-bye { color: #ad4300; }
 
 /* Semafor: tamna ploča, čitljiva i s druge strane terena */
-.lp-tool .scoreboard-shell { max-width: 1208px; }
-.lp-tool .scoreboard-stage { border: 0; border-radius: 4px; background: #081a10; box-shadow: none; }
-.lp-tool .scoreboard-stage:fullscreen { border-radius: 0; }
-.lp-tool .scoreboard-eyebrow { display: none; }
-.lp-tool .scoreboard-topbar h1 { margin: 0; font-size: 28px; }
-.lp-tool .scoreboard-icon-btn, .lp-tool .scoreboard-score-controls button, .lp-tool .scoreboard-card-controls button { border-color: rgba(255, 255, 255, 0.3); border-radius: 6px; background: none; }
-.lp-tool .scoreboard-icon-btn:hover, .lp-tool .scoreboard-score-controls button:hover, .lp-tool .scoreboard-card-controls button:hover { background: rgba(255, 255, 255, 0.1); }
-.lp-tool .scoreboard-team, .lp-tool .scoreboard-clock-panel, .lp-tool .scoreboard-card-controls { border-radius: 4px; background: #0f2a1a; }
-.lp-tool .scoreboard-team { border: 0; border-top: 8px solid var(--team-a); }
-.lp-tool .scoreboard-team-b { border-top-color: var(--team-b); }
-.lp-tool .scoreboard-clock-panel, .lp-tool .scoreboard-card-controls { border: 0; }
-.lp-tool .scoreboard-team input, .lp-tool .scoreboard-score, .lp-tool .scoreboard-clock { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; text-shadow: none; font-variant-numeric: tabular-nums; }
-.lp-tool .scoreboard-score { font-size: clamp(7rem, 17vw, 14rem); line-height: 0.85; }
-.lp-tool .scoreboard-clock { font-size: clamp(5rem, 8.4vw, 9rem); }
-.lp-tool .scoreboard-period { font-size: 18px; letter-spacing: 0; text-transform: none; }
-.lp-tool .scoreboard-progress { border-radius: 0; }
-.lp-tool .scoreboard-progress span { background: var(--bib); }
-.lp-tool .scoreboard-control-group h2 { margin-bottom: 18px; font-size: 26px; }
-.lp-tool .scoreboard-control-grid label, .lp-tool .scoreboard-swatches > div { color: var(--ink); font-size: 15px; font-weight: 600; }
-.lp-tool .scoreboard-swatch-row button { border: 2px solid #a9bcae; border-radius: 6px; }
-.lp-tool .scoreboard-swatch-row button.active { outline: 3px solid var(--ink); outline-offset: 2px; }
-.lp-tool .scoreboard-shell .landing-section { padding-left: 0; padding-right: 0; }
 
 /* Jedanaesterci */
 .lp-tool .penalty-header, .lp-tool .nogomandala-header { text-align: left; }
@@ -262,8 +232,6 @@
   .lp-tool .landing-section { padding: 48px 20px; }
   .lp-tool .gt-tool-section { padding: 0 20px 16px; }
   .lp-tool .landing-cta { margin: 16px 20px 56px; }
-  .lp-tool .scoreboard-team { padding: 14px; }
-  .lp-tool .scoreboard-score { font-size: 7rem; }
   .lp-tool .tipigraca-intro { padding: 28px 20px; }
   .lp-tool .penalty-scoreboard { grid-template-columns: 1fr auto 1fr; }
   .lp-tool .penalty-scorerow { flex-wrap: wrap; gap: 6px; }

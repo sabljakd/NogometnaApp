@@ -1,62 +1,27 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './SemaforOnline.css';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
+import { useTranslation } from '../contexts/LanguageContext';
+import {
+  COLORS, MAX_MINUTES, PERIODS, clockText, elapsedAt, initialState, isOver, limitOf, reducer, restore,
+} from '../utils/scoreboard';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
+import TEXT from './semaforText';
 
-
-const TEAM_COLORS = [
-  '#ff8a2b',
-  '#ffffff',
-  '#38bdf8',
-  '#4ade80',
-  '#facc15',
-  '#fb7185',
-  '#a78bfa',
-];
-
-const FAQ_ITEMS = [
-  {
-    question: 'Je li online semafor besplatan?',
-    answer:
-      'Da. Semafor je besplatan i radi direktno u pregledniku. Ne trebaš instalirati aplikaciju, otvarati račun ni spremati podatke.',
-  },
-  {
-    question: 'Mogu li koristiti semafor na TV-u?',
-    answer:
-      'Možeš. Otvori stranicu na laptopu, tabletu ili mobitelu, spoji uređaj na TV i uključi full-screen prikaz. Semafor je napravljen tako da rezultat i vrijeme budu veliki i čitljivi.',
-  },
-  {
-    question: 'Radi li brojač vremena za poluvremena?',
-    answer:
-      'Da. Možeš postaviti trajanje poluvremena, prebaciti broj poluvremena i resetirati timer između dijelova utakmice. Timer može odbrojavati prema nuli ili brojati prema gore.',
-  },
-  {
-    question: 'Ima li semafor zvuk na kraju vremena?',
-    answer:
-      'Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer dođe do kraja. Preglednik može tražiti korisničku interakciju prije reprodukcije zvuka, što je standardna sigurnosna postavka.',
-  },
-  {
-    question: 'Sprema li StatArena rezultat iz ovog semafora?',
-    answer:
-      'Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat. Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu, koristi glavni StatArena timski sustav.',
-  },
-];
-
-const FAQ_JSONLD = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ_ITEMS.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.answer,
-    },
-  })),
+const STORAGE_KEY = 'statarena-semafor';
+const COLOR_VALUES = {
+  orange: '#ff8a2b',
+  white: '#ffffff',
+  blue: '#4db5f5',
+  green: '#4ade80',
+  yellow: '#facc15',
+  red: '#ff6b6b',
+  purple: '#b39bfa',
 };
 
 const SOFTWARE_JSONLD = {
@@ -64,460 +29,398 @@ const SOFTWARE_JSONLD = {
   '@type': 'WebApplication',
   name: 'Online semafor za nogomet',
   url: 'https://statarena.app/semafor-online',
-  description:
-    'Besplatni digitalni semafor s brojačem vremena, rezultatom i kartonima. Radi u pregledniku na mobitelu, tabletu, laptopu i TV-u.',
+  description: 'Besplatni online semafor s rezultatom, mjeračem vremena i kartonima preko cijelog zaslona.',
   applicationCategory: 'SportsApplication',
   operatingSystem: 'Web',
-  browserRequirements: 'Requires JavaScript. Requires HTML5.',
   inLanguage: 'hr',
-  isAccessibleForFree: true,
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'EUR',
-  },
-  featureList: [
-    'Brojač vremena s odbrojavanjem i brojanjem prema gore',
-    'Rezultat za dvije ekipe',
-    'Žuti i crveni kartoni',
-    'Praćenje poluvremena',
-    'Full-screen prikaz za TV',
-    'Zvuk na kraju vremena',
-    'Prilagodljive boje ekipa',
-  ],
-  publisher: {
-    '@type': 'Organization',
-    name: 'StatArena',
-    url: 'https://statarena.app',
-    logo: 'https://statarena.app/icon-512.png',
-  },
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 };
 
 const BREADCRUMB_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: 'Početna',
-      item: 'https://statarena.app/',
-    },
-    {
-      '@type': 'ListItem',
-      position: 2,
-      name: 'Online semafor',
-      item: 'https://statarena.app/semafor-online',
-    },
+    { '@type': 'ListItem', position: 1, name: 'StatArena', item: 'https://statarena.app/' },
+    { '@type': 'ListItem', position: 2, name: 'Online semafor', item: 'https://statarena.app/semafor-online' },
   ],
 };
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-const formatTime = (seconds) => {
-  const safeSeconds = Math.max(0, seconds);
-  const mins = Math.floor(safeSeconds / 60);
-  const secs = safeSeconds % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
-
-const playHorn = () => {
+const loadSaved = () => {
   try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.32, ctx.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
-    gain.connect(ctx.destination);
-
-    [220, 185].forEach((freq, index) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + index * 0.18);
-      osc.connect(gain);
-      osc.start(ctx.currentTime + index * 0.18);
-      osc.stop(ctx.currentTime + 0.9);
-    });
-
-    setTimeout(() => ctx.close(), 1200);
-  } catch (error) {
-    console.warn('Zvuk semafora nije dostupan:', error);
+    const state = restore(window.localStorage.getItem(STORAGE_KEY));
+    // Vrijeme je isteklo dok je stranica bila zatvorena: pokaži kraj, bez sirene.
+    return state.startedAt !== null && isOver(state, Date.now()) ? reducer(state, { type: 'finish' }) : state;
+  } catch (e) {
+    return initialState;
   }
 };
 
-const SemaforOnline = () => {
-  usePageSeo('/semafor-online');
+// Preglednici puštaju zvuk samo ako je pokrenut dodirom, pa se zvuk pripremi
+// na "Pokreni", a sirena se oglasi kad vrijeme istekne.
+const useHorn = () => {
+  const context = useRef(null);
+  const prepare = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!context.current) context.current = new AudioContext();
+      if (context.current.state === 'suspended') context.current.resume();
+    } catch (e) {
+      // Bez zvuka semafor radi dalje.
+    }
+  }, []);
+  const play = useCallback(() => {
+    const ctx = context.current;
+    if (!ctx) return;
+    const start = ctx.currentTime;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.4, start + 0.03);
+    gain.gain.setValueAtTime(0.4, start + 1.3);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.7);
+    gain.connect(ctx.destination);
+    [220, 277].forEach((frequency) => {
+      const oscillator = ctx.createOscillator();
+      oscillator.type = 'square';
+      oscillator.frequency.value = frequency;
+      oscillator.connect(gain);
+      oscillator.start(start);
+      oscillator.stop(start + 1.7);
+    });
+  }, []);
+  useEffect(() => () => {
+    if (context.current) context.current.close();
+  }, []);
+  return { prepare, play };
+};
 
+// Dok sat radi ili je semafor preko cijelog zaslona, uređaj se ne gasi.
+const useWakeLock = (active) => {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock) return undefined;
+    let lock = null;
+    let ended = false;
+    const request = () => {
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen')
+        .then((value) => {
+          if (ended) value.release();
+          else lock = value;
+        })
+        .catch(() => {});
+    };
+    request();
+    document.addEventListener('visibilitychange', request);
+    return () => {
+      ended = true;
+      document.removeEventListener('visibilitychange', request);
+      if (lock) lock.release().catch(() => {});
+    };
+  }, [active]);
+};
+
+// iPhone ne podržava pravi cijeli zaslon za dio stranice, pa se ondje semafor
+// samo raširi preko cijele stranice.
+const useFullscreen = (ref) => {
+  const [full, setFull] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setFull(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!full) return undefined;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [full]);
+
+  const toggle = async () => {
+    const element = ref.current;
+    if (full) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if ((document.fullscreenElement || document.webkitFullscreenElement) && exit) exit.call(document);
+      setFull(false);
+      return;
+    }
+    const enter = element.requestFullscreen || element.webkitRequestFullscreen;
+    try {
+      if (enter) await enter.call(element);
+    } catch (e) {
+      // Nastavi s raširenim prikazom.
+    }
+    setFull(true);
+  };
+  return [full, toggle, setFull];
+};
+
+const SemaforOnline = () => {
+  const { language } = useTranslation();
+  const text = TEXT[language];
+  usePageSeo('/semafor-online');
   useJsonLd('semafor-software', SOFTWARE_JSONLD);
-  useJsonLd('semafor-faq', FAQ_JSONLD);
   useJsonLd('semafor-breadcrumb', BREADCRUMB_JSONLD);
 
-  const boardRef = useRef(null);
-  const [teamAName, setTeamAName] = useState('Domaći');
-  const [teamBName, setTeamBName] = useState('Gosti');
-  const [teamAColor, setTeamAColor] = useState(TEAM_COLORS[0]);
-  const [teamBColor, setTeamBColor] = useState(TEAM_COLORS[1]);
-  const [scoreA, setScoreA] = useState(0);
-  const [scoreB, setScoreB] = useState(0);
-  const [yellowA, setYellowA] = useState(0);
-  const [yellowB, setYellowB] = useState(0);
-  const [redA, setRedA] = useState(0);
-  const [redB, setRedB] = useState(0);
-  const [period, setPeriod] = useState(1);
-  const [minutes, setMinutes] = useState(20);
-  const [secondsLeft, setSecondsLeft] = useState(20 * 60);
-  const [running, setRunning] = useState(false);
-  const [countDirection, setCountDirection] = useState('down');
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [state, dispatch] = useReducer(reducer, undefined, loadSaved);
+  const [now, setNow] = useState(() => Date.now());
+  const [minutesDraft, setMinutesDraft] = useState(null);
+  const stageRef = useRef(null);
+  const [full, toggleFull, setFull] = useFullscreen(stageRef);
+  const horn = useHorn();
+  const running = state.startedAt !== null;
+  const over = isOver(state, now);
+  useWakeLock(running || full);
 
-  const maxSeconds = useMemo(() => clamp(Number(minutes) || 1, 1, 120) * 60, [minutes]);
-  const isFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenElement);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, history: [] }));
+    } catch (e) {
+      // Bez pohrane semafor radi, samo ne preživi osvježavanje.
+    }
+  }, [state]);
 
   useEffect(() => {
     if (!running) return undefined;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((current) => {
-        if (countDirection === 'up') {
-          const next = current + 1;
-          if (next >= maxSeconds) {
-            window.clearInterval(timer);
-            setRunning(false);
-            if (soundEnabled) playHorn();
-            return maxSeconds;
-          }
-          return next;
-        }
-
-        const next = current - 1;
-        if (next <= 0) {
-          window.clearInterval(timer);
-          setRunning(false);
-          if (soundEnabled) playHorn();
-          return 0;
-        }
-        return next;
-      });
-    }, 1000);
-
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = window.setInterval(tick, 200);
     return () => window.clearInterval(timer);
-  }, [countDirection, maxSeconds, running, soundEnabled]);
+  }, [running]);
 
   useEffect(() => {
-    setSecondsLeft(countDirection === 'up' ? 0 : maxSeconds);
-    setRunning(false);
-  }, [countDirection, maxSeconds]);
+    if (!running || !over) return;
+    dispatch({ type: 'finish' });
+    if (state.sound) horn.play();
+  }, [running, over, state.sound, horn]);
 
-  const adjustScore = (team, delta) => {
-    if (team === 'a') setScoreA((value) => Math.max(0, value + delta));
-    else setScoreB((value) => Math.max(0, value + delta));
+  const send = (action) => {
+    const time = Date.now();
+    setNow(time);
+    dispatch({ ...action, now: time });
+  };
+  const toggleClock = () => {
+    horn.prepare();
+    send({ type: 'toggle' });
   };
 
-  const resetMatch = () => {
-    setRunning(false);
-    setScoreA(0);
-    setScoreB(0);
-    setYellowA(0);
-    setYellowB(0);
-    setRedA(0);
-    setRedB(0);
-    setPeriod(1);
-    setSecondsLeft(countDirection === 'up' ? 0 : maxSeconds);
-  };
-
-  const resetTimer = () => {
-    setRunning(false);
-    setSecondsLeft(countDirection === 'up' ? 0 : maxSeconds);
-  };
-
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else if (boardRef.current?.requestFullscreen) {
-        await boardRef.current.requestFullscreen();
-      }
-    } catch (error) {
-      console.warn('Fullscreen nije dostupan:', error);
+  // Tipke za laptop spojen na TV. Ne diraju polja u koja se piše.
+  const keys = useRef(null);
+  keys.current = (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+    const actions = {
+      ' ': toggleClock,
+      ArrowLeft: () => send({ type: 'add', key: 'scoreA', by: 1 }),
+      ArrowRight: () => send({ type: 'add', key: 'scoreB', by: 1 }),
+      Backspace: () => send({ type: 'undo' }),
+      Escape: full ? () => setFull(false) : null,
+    };
+    const action = actions[event.key];
+    if (!action || event.repeat) return;
+    // Razmak na odabranom gumbu bi inače pritisnuo i taj gumb.
+    if (event.key === ' ' && event.target.closest && event.target.closest('a, button:not([data-clock])')) {
+      if (!full) return;
+      event.target.blur();
     }
+    event.preventDefault();
+    action();
+  };
+  useEffect(() => {
+    const listener = (event) => keys.current(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
+  const commitMinutes = () => {
+    if (minutesDraft !== null && Number(minutesDraft) > 0) send({ type: 'minutes', value: minutesDraft });
+    setMinutesDraft(null);
   };
 
-  const timerProgress = maxSeconds > 0
-    ? (countDirection === 'up'
-      ? (secondsLeft / maxSeconds) * 100
-      : ((maxSeconds - secondsLeft) / maxSeconds) * 100)
-    : 0;
+  const nameOf = (side) => {
+    const value = state[`name${side}`];
+    return value === null ? text.names[side] : value;
+  };
+  const labelOf = (side) => nameOf(side).trim() || text.names[side];
+  const started = elapsedAt(state, now) > 0;
+  const lastMinute = state.direction === 'down' && limitOf(state) - elapsedAt(state, now) <= 60000;
+
+  const team = (side) => (
+    <div className={`sb-team sb-team-${side.toLowerCase()}`} style={{ '--team': COLOR_VALUES[state[`color${side}`]] }}>
+      <input
+        value={nameOf(side)}
+        onChange={(e) => send({ type: 'set', key: `name${side}`, value: e.target.value })}
+        onFocus={(e) => e.target.select()}
+        maxLength={24}
+        aria-label={text.nameLabel[side]}
+      />
+      <div className="sb-score" role="status" aria-label={`${labelOf(side)}: ${state[`score${side}`]}`}>{state[`score${side}`]}</div>
+      <div className="sb-score-buttons">
+        <button type="button" onClick={() => send({ type: 'add', key: `score${side}`, by: -1 })} aria-label={text.minusGoal(labelOf(side))}>−</button>
+        <button type="button" onClick={() => send({ type: 'add', key: `score${side}`, by: 1 })} aria-label={text.plusGoal(labelOf(side))}>+</button>
+      </div>
+      <div className="sb-cards">
+        {['yellow', 'red'].map((card) => {
+          const key = `${card}${side}`;
+          return (
+            <button key={card} type="button" className={`is-${card}`} onClick={() => send({ type: 'add', key, by: 1 })} aria-label={text.addCard[card](labelOf(side), state[key])}>
+              <i aria-hidden="true" />{state[key]}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="landing lp lp-tool scoreboard-page">
+    <div className="landing lp lp-tool" data-i18n-ready="">
       <PublicPageNav />
-
-      <main className="scoreboard-shell">
-        <section
-          className="scoreboard-stage"
-          ref={boardRef}
-          style={{
-            '--team-a': teamAColor,
-            '--team-b': teamBColor,
-            '--timer-progress': `${timerProgress}%`,
-          }}
-        >
-          <div className="scoreboard-topbar">
+      <main className={`sb-shell ${full ? 'is-full' : ''}`}>
+        <section className={`sb-stage ${full ? 'is-full' : ''}`} ref={stageRef} aria-label={text.title}>
+          <div className="sb-top">
+            <h1>{text.title}</h1>
             <div>
-              <span className="scoreboard-eyebrow">Online semafor</span>
-              <h1>Digitalni semafor za nogomet</h1>
-            </div>
-            <button type="button" className="scoreboard-icon-btn" onClick={toggleFullscreen}>
-              {isFullscreen ? 'Izađi iz full screena' : 'Full screen'}
-            </button>
-          </div>
-
-          <div className="scoreboard-display">
-            <div className="scoreboard-team scoreboard-team-a">
-              <input
-                value={teamAName}
-                onChange={(e) => setTeamAName(e.target.value.slice(0, 24))}
-                aria-label="Naziv domaće ekipe"
-              />
-              <div className="scoreboard-score">{scoreA}</div>
-              <div className="scoreboard-score-controls">
-                <button type="button" onClick={() => adjustScore('a', -1)}>-</button>
-                <button type="button" onClick={() => adjustScore('a', 1)}>+</button>
-              </div>
-            </div>
-
-            <div className="scoreboard-clock-panel">
-              <div className="scoreboard-period">Poluvrijeme {period}</div>
-              <div className={`scoreboard-clock ${secondsLeft <= 60 && countDirection === 'down' ? 'is-warning' : ''}`}>
-                {formatTime(secondsLeft)}
-              </div>
-              <div className="scoreboard-progress">
-                <span />
-              </div>
-              <div className="scoreboard-clock-actions">
-                <button type="button" className="btn btn-primary" onClick={() => setRunning((value) => !value)}>
-                  {running ? 'Pauza' : 'Start'}
-                </button>
-                <button type="button" className="btn btn-secondary" onClick={resetTimer}>
-                  Reset timer
-                </button>
-              </div>
-            </div>
-
-            <div className="scoreboard-team scoreboard-team-b">
-              <input
-                value={teamBName}
-                onChange={(e) => setTeamBName(e.target.value.slice(0, 24))}
-                aria-label="Naziv gostujuće ekipe"
-              />
-              <div className="scoreboard-score">{scoreB}</div>
-              <div className="scoreboard-score-controls">
-                <button type="button" onClick={() => adjustScore('b', -1)}>-</button>
-                <button type="button" onClick={() => adjustScore('b', 1)}>+</button>
-              </div>
+              <button type="button" onClick={() => send({ type: 'undo' })} disabled={state.history.length === 0}>{text.undo}</button>
+              <button type="button" onClick={(e) => { e.currentTarget.blur(); toggleFull(); }}>{full ? text.exitFull : text.full}</button>
             </div>
           </div>
-
-          <div className="scoreboard-cards-row">
-            <div className="scoreboard-card-controls">
-              <span>{teamAName}</span>
-              <button type="button" className="yellow-card" onClick={() => setYellowA((v) => v + 1)}>Žuti {yellowA}</button>
-              <button type="button" className="red-card" onClick={() => setRedA((v) => v + 1)}>Crveni {redA}</button>
+          <div className="sb-board">
+            {team('A')}
+            <div className="sb-clock">
+              <div className="sb-period">{text.periods[state.periodType]} {state.period}</div>
+              <div className={`sb-time ${lastMinute ? 'is-last' : ''}`} style={{ '--fit': clockText(state, now).length > 5 ? 0.8 : 1 }} role="timer">{clockText(state, now)}</div>
+              <div className="sb-clock-buttons">
+                <button type="button" className="sb-start" data-clock="" onClick={toggleClock}>
+                  {running ? text.pause : over ? text.again : started ? text.resume : text.start}
+                </button>
+                <button type="button" onClick={() => send({ type: 'period', by: 1 })} disabled={state.period >= 9}>{text.next[state.periodType]}</button>
+              </div>
+              <div className="sb-shift">
+                <button type="button" onClick={() => send({ type: 'shift', by: -60000 })} aria-label={text.minusMinute}>−1 min</button>
+                <button type="button" onClick={() => send({ type: 'shift', by: 60000 })} aria-label={text.plusMinute}>+1 min</button>
+                <button type="button" onClick={() => send({ type: 'resetClock' })}>{text.resetClock}</button>
+              </div>
             </div>
-            <div className="scoreboard-card-controls">
-              <span>{teamBName}</span>
-              <button type="button" className="yellow-card" onClick={() => setYellowB((v) => v + 1)}>Žuti {yellowB}</button>
-              <button type="button" className="red-card" onClick={() => setRedB((v) => v + 1)}>Crveni {redB}</button>
-            </div>
+            {team('B')}
           </div>
         </section>
 
-        <section className="scoreboard-controls">
-          <div className="scoreboard-control-group">
-            <h2>Postavke utakmice</h2>
-            <div className="scoreboard-control-grid">
-              <label>
-                <span>Trajanje poluvremena</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="120"
-                  value={minutes}
-                  onChange={(e) => setMinutes(clamp(Number(e.target.value) || 1, 1, 120))}
-                />
-              </label>
-              <label>
-                <span>Poluvrijeme</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="9"
-                  value={period}
-                  onChange={(e) => setPeriod(clamp(Number(e.target.value) || 1, 1, 9))}
-                />
-              </label>
-              <label>
-                <span>Smjer brojenja</span>
-                <select value={countDirection} onChange={(e) => setCountDirection(e.target.value)}>
-                  <option value="down">Odbrojavanje</option>
-                  <option value="up">Broji prema gore</option>
-                </select>
-              </label>
-              <label className="scoreboard-toggle">
-                <input
-                  type="checkbox"
-                  checked={soundEnabled}
-                  onChange={(e) => setSoundEnabled(e.target.checked)}
-                />
-                <span>Zvuk na kraj vremena</span>
-              </label>
-            </div>
+        <section className="sb-settings" aria-label={text.settings}>
+          <h2>{text.settings}</h2>
+          <div className="sb-fields">
+            <label>
+              <span>{text.minutes}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max={MAX_MINUTES}
+                value={minutesDraft === null ? state.minutes : minutesDraft}
+                onChange={(e) => setMinutesDraft(e.target.value)}
+                onBlur={commitMinutes}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </label>
+            <label>
+              <span>{text.periodType}</span>
+              <select value={state.periodType} onChange={(e) => send({ type: 'set', key: 'periodType', value: e.target.value })}>
+                {PERIODS.map((type) => <option key={type} value={type}>{text.periods[type]}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>{text.direction}</span>
+              <select value={state.direction} onChange={(e) => send({ type: 'set', key: 'direction', value: e.target.value })}>
+                <option value="down">{text.down}</option>
+                <option value="up">{text.up}</option>
+              </select>
+            </label>
+            <label className="sb-check">
+              <input type="checkbox" checked={state.sound} onChange={(e) => send({ type: 'set', key: 'sound', value: e.target.checked })} />
+              <span>{text.sound}</span>
+            </label>
           </div>
-
-          <div className="scoreboard-control-group">
-            <h2>Boje ekipa</h2>
-            <div className="scoreboard-swatches">
-              <div>
-                <span>{teamAName}</span>
-                <div className="scoreboard-swatch-row">
-                  {TEAM_COLORS.map((color) => (
-                    <button
-                      key={`a-${color}`}
-                      type="button"
-                      className={teamAColor === color ? 'active' : ''}
-                      style={{ background: color }}
-                      onClick={() => setTeamAColor(color)}
-                      aria-label={`Boja domaće ekipe ${color}`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <span>{teamBName}</span>
-                <div className="scoreboard-swatch-row">
-                  {TEAM_COLORS.map((color) => (
-                    <button
-                      key={`b-${color}`}
-                      type="button"
-                      className={teamBColor === color ? 'active' : ''}
-                      style={{ background: color }}
-                      onClick={() => setTeamBColor(color)}
-                      aria-label={`Boja gostujuće ekipe ${color}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+          <div className="sb-colors">
+            {['A', 'B'].map((side) => (
+              <fieldset key={side}>
+                <legend>{text.colorOf(labelOf(side))}</legend>
+                {COLORS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    style={{ background: COLOR_VALUES[color] }}
+                    aria-label={text.colors[color]}
+                    aria-pressed={state[`color${side}`] === color}
+                    onClick={() => send({ type: 'set', key: `color${side}`, value: color })}
+                  />
+                ))}
+              </fieldset>
+            ))}
           </div>
-
-          <div className="scoreboard-control-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setPeriod((value) => clamp(value + 1, 1, 9))}>
-              Sljedeće poluvrijeme
-            </button>
-            <button type="button" className="btn btn-danger" onClick={resetMatch}>
-              Reset utakmice
-            </button>
+          <div className="sb-reset">
+            <button type="button" className="btn btn-secondary" onClick={() => send({ type: 'resetMatch' })}>{text.resetMatch}</button>
+            <span>{text.resetHint}</span>
           </div>
+          <p className="sb-keys">{text.keys}</p>
         </section>
 
-        <section className="landing-section scoreboard-seo-section">
-          <div className="section-header landing-section-header">
-            <h2>Online semafor za nogomet, futsal i rekreativne termine</h2>
-            <p className="landing-section-sub">
-              Ovaj digitalni semafor možeš otvoriti na mobitelu, tabletu, laptopu
-              ili TV-u pored terena. Prati rezultat, vrijeme, poluvrijeme i kartone
-              bez instalacije aplikacije i bez registracije.
-            </p>
-          </div>
-
+        <section className="landing-section">
+          <div className="section-header landing-section-header"><h2>{text.howTitle}</h2></div>
           <div className="landing-features">
-            <article className="landing-feature">
-              <div className="landing-feature-icon"><span role="img" aria-label="TV">📺</span></div>
-              <h3>Semafor na TV-u ili tabletu</h3>
-              <p>
-                Uključi full-screen prikaz i postavi uređaj pokraj terena. Rezultat
-                i brojač vremena ostaju dovoljno veliki za ekipu, gledatelje i
-                organizatora utakmice.
-              </p>
-            </article>
-
-            <article className="landing-feature">
-              <div className="landing-feature-icon"><span role="img" aria-label="Sat">⏱️</span></div>
-              <h3>Brojač vremena za poluvrijeme</h3>
-              <p>
-                Postavi trajanje poluvremena, pokreni timer i zaustavi ga kada
-                treba pauza. Možeš koristiti odbrojavanje ili brojanje prema gore,
-                ovisno o načinu igre.
-              </p>
-            </article>
-
-            <article className="landing-feature">
-              <div className="landing-feature-icon"><span role="img" aria-label="Karton">🟨</span></div>
-              <h3>Rezultat i kartoni na jednom mjestu</h3>
-              <p>
-                Dodaj golove jednim klikom, smanji rezultat ako se pogriješi i prati
-                žute i crvene kartone za obje ekipe. Sve je vidljivo na jednom
-                čistom ekranu.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section className="landing-section landing-section-alt scoreboard-seo-section">
-          <div className="section-header landing-section-header">
-            <h2>Za koje utakmice možeš koristiti digitalni semafor</h2>
-            <p className="landing-section-sub">
-              Alat je napravljen za rekreativni nogomet, ali radi za svaki sport
-              gdje trebaš jednostavan rezultat i timer.
-            </p>
-          </div>
-
-          <div className="landing-steps">
-            <div className="landing-step">
-              <div className="landing-step-num">1</div>
-              <h3>Mali nogomet i futsal</h3>
-              <p>Idealno za termine u dvorani, balonu ili na umjetnoj travi.</p>
-            </div>
-            <div className="landing-step">
-              <div className="landing-step-num">2</div>
-              <h3>Turniri i mini lige</h3>
-              <p>Koristi isti semafor kroz više utakmica i brzo resetiraj rezultat.</p>
-            </div>
-            <div className="landing-step">
-              <div className="landing-step-num">3</div>
-              <h3>Školska natjecanja</h3>
-              <p>Jednostavan prikaz za razredne turnire, sportske dane i treninge.</p>
-            </div>
-            <div className="landing-step">
-              <div className="landing-step-num">4</div>
-              <h3>Trening utakmice</h3>
-              <p>Trener ili organizator može pratiti vrijeme, rezultat i kartone.</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="landing-section scoreboard-seo-section">
-          <div className="section-header landing-section-header">
-            <h2>Često postavljena pitanja o online semaforu</h2>
-            <p className="landing-section-sub">
-              Kratki odgovori za sve koji traže semafor online, brojač vremena za
-              nogomet ili digitalni rezultat za utakmicu.
-            </p>
-          </div>
-
-          <div className="faq-list">
-            {FAQ_ITEMS.map((item) => (
-              <FaqItem key={item.question} question={item.question}>
-                <p>{item.answer}</p>
-              </FaqItem>
+            {text.how.map(([title, body]) => (
+              <article key={title} className="landing-feature"><h3>{title}</h3><p>{body}</p></article>
             ))}
           </div>
         </section>
+
+        <section className="landing-section">
+          <div className="section-header landing-section-header">
+            <h2>{text.usesTitle}</h2>
+            <p className="landing-section-sub">
+              {text.uses[0]}<Link to="/raspored-turnira">{text.uses[1]}</Link>{text.uses[2]}<Link to="/generator-timova">{text.uses[3]}</Link>{text.uses[4]}
+            </p>
+          </div>
+        </section>
+
+        <section id="faq" className="landing-section">
+          <div className="section-header landing-section-header"><h2>{text.faqTitle}</h2></div>
+          <div className="faq-list">
+            {text.faqs.map(([question, answer]) => (
+              <FaqItem key={question} question={question}><p>{answer}</p></FaqItem>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing-cta">
+          <h2>{text.ctaTitle}</h2>
+          <p>{text.ctaText}</p>
+          <div className="landing-cta-actions">
+            <Link to="/register" className="btn btn-primary btn-lg">{text.cta}</Link>
+            <Link to="/" className="btn btn-secondary btn-lg">{text.more}</Link>
+          </div>
+        </section>
       </main>
+
+      <footer className="landing-footer">
+        <div className="landing-footer-inner">
+          <div className="landing-footer-brand">
+            <span className="landing-logo-mark" role="img" aria-label={text.ball}>⚽</span>
+            <span className="landing-logo-text">StatArena</span>
+            <span className="landing-footer-tag">{text.footerTag}</span>
+          </div>
+          <div className="landing-footer-links">
+            {text.footer.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
+          </div>
+          <div className="landing-footer-copy">© {new Date().getFullYear()} StatArena · statarena.app</div>
+        </div>
+      </footer>
     </div>
   );
 };
 
 export default SemaforOnline;
-
