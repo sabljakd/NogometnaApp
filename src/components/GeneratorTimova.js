@@ -441,8 +441,8 @@ const GeneratorTimova = () => {
             <p>
               Ovaj javni generator radi čisto nasumičnu podjelu, bez obzira
               na vještinu igrača. Ako organiziraš rekreativni nogomet i želiš
-              da algoritam balansira timove prema statistici pojedinih igrača
-              (golovi, asistencije, pobjede, MVP ocjene), to radi naša glavna
+              da algoritam balansira timove prema snazi igrača
+              (ELO rejting), to radi naša glavna
               StatArena aplikacija - automatski uzima stvarne podatke iz
               prošlih termina i slaže balansirane ekipe.
             </p>

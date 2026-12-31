@@ -225,3 +225,15 @@
 .lp-team .stat-card--accent .stat-card-icon { border-color: var(--border); background: var(--surface-3); }
 .lp-team .stat-bar-fill { background: var(--bib); box-shadow: none; }
 .lp-team .stat-bar-fill--info { background: var(--info); }
+
+/* ELO u rang-listi */
+.lp-team .leaderboard-table td.elo-cell { color: var(--ink); white-space: nowrap; }
+.lp-team .elo-cell strong { display: inline-block; min-width: 2.6em; font-size: 16px; font-weight: 700; text-align: right; }
+.lp-team .elo-move { display: inline-block; width: 1.3em; color: #6b8073; font-size: 13px; text-align: center; }
+.lp-team .elo-move.is-up { color: #14763f; }
+.lp-team .elo-move.is-down { color: #b3261e; }
+.lp-team .elo-note { max-width: 46em; margin-top: 12px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+.lp-team .team-result-card h3 { justify-content: space-between; }
+.lp-team .team-result-card h3 span { color: #4d6556; font-size: 15px; font-weight: 500; }
+@media (max-width: 600px) { .lp-team .leaderboard-table.compact { min-width: 560px; } }
+.lp-team .team-result-elo { margin-left: auto; color: #4d6556; font-variant-numeric: tabular-nums; }

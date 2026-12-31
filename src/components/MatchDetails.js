@@ -6,18 +6,13 @@ import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useParams, useHistory, useLocation } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { buildRoster } from '../utils/roster';
+import { START_ELO, calculateElo, splitByElo } from '../utils/elo';
+import { toDateString } from '../utils/schedule';
 import '../App.css';
 
 const balanceTeams = (players) => {
-  const sorted = [...players].sort((a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0));
-  const pattern = 'abbaabbaabbaabba';
-  const teamA = [];
-  const teamB = [];
-  sorted.forEach((player, i) => {
-    if (pattern[i % pattern.length] === 'a') teamA.push(player.name);
-    else teamB.push(player.name);
-  });
-  return { teamA, teamB };
+  const { teamA, teamB } = splitByElo(players);
+  return { teamA: teamA.map((p) => p.name), teamB: teamB.map((p) => p.name) };
 };
 
 const AutoAssign = ({ roster, setTeamA, setTeamB, setStats }) => {
@@ -146,7 +141,7 @@ const AutoAssign = ({ roster, setTeamA, setTeamB, setStats }) => {
       </div>
       {selected.length > 0 && (
         <p style={{ fontSize: '0.78rem', color: 'var(--text-3)', marginTop: 6 }}>
-          Raspoređuje prema MVP bodovima (snake draft) · {selected.length} igrača
+          Raspoređuje prema ELO rejtingu · {selected.length} igrača
         </p>
       )}
     </div>
@@ -311,16 +306,21 @@ const MatchDetails = ({ user }) => {
 
     const fetchRoster = async () => {
       try {
-        const [playersSnapshot, membersSnapshot] = await Promise.all([
+        const [playersSnapshot, membersSnapshot, matchesSnapshot] = await Promise.all([
           getDocs(collection(db, 'teams', teamId, 'players')),
           getDocs(collection(db, 'teams', teamId, 'members')),
+          getDocs(collection(db, 'teams', teamId, 'matches')),
         ]);
 
+        // ELO bez ove utakmice, da ponovno slaganje ne ovisi o njezinu rezultatu.
+        const ratings = calculateElo(
+          matchesSnapshot.docs.filter((d) => d.id !== id).map((d) => d.data())
+        );
         setRoster(
           buildRoster(
             playersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })),
             membersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-          )
+          ).map((entry) => ({ ...entry, elo: ratings.get(entry.name)?.elo ?? START_ELO }))
         );
       } catch (error) {
         console.error('Greska pri dohvacanju igraca:', error);
@@ -419,13 +419,18 @@ const MatchDetails = ({ user }) => {
       const nextStats = stats || {};
       const matchRef = doc(db, 'teams', teamId, 'matches', id);
 
-      await updateDoc(matchRef, {
-        teamA,
-        teamB,
-        scoreA: Number(scoreA) || 0,
-        scoreB: Number(scoreB) || 0,
-        stats: nextStats,
-      });
+      // Kad se ekipe slože prije utakmice, rezultat još ne postoji: ne spremaj 0:0.
+      const hadScore = match.scoreA !== undefined || match.scoreB !== undefined;
+      const notPlayedYet =
+        !hadScore &&
+        match.date >= toDateString(new Date()) &&
+        !Number(scoreA) &&
+        !Number(scoreB);
+      const score = notPlayedYet
+        ? {}
+        : { scoreA: Number(scoreA) || 0, scoreB: Number(scoreB) || 0 };
+
+      await updateDoc(matchRef, { teamA, teamB, ...score, stats: nextStats });
 
       const rosterByName = new Map(roster.map((entry) => [entry.name, entry]));
       const affectedNames = new Set([
@@ -457,8 +462,7 @@ const MatchDetails = ({ user }) => {
         ...match,
         teamA,
         teamB,
-        scoreA: Number(scoreA) || 0,
-        scoreB: Number(scoreB) || 0,
+        ...score,
         stats: nextStats,
       });
 

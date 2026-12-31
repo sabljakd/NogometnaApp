@@ -4,11 +4,36 @@ import { useTeam } from '../contexts/TeamContext';
 import { buildRoster, calculateRosterStats } from '../utils/roster';
 import '../App.css';
 
+const COLUMNS = [
+  { key: 'elo', label: 'ELO', title: 'ELO: snaga igrača prema učinku i rezultatima' },
+  { key: 'matchesPlayed', label: 'Ut.', title: 'Odigrane utakmice' },
+  { key: 'wins', label: 'Pob.', title: 'Pobjede' },
+  { key: 'draws', label: 'Rem.', title: 'Remiji' },
+  { key: 'losses', label: 'Por.', title: 'Izgubljene utakmice' },
+  { key: 'goals', label: 'Gol.', title: 'Golovi' },
+  { key: 'assists', label: 'As.', title: 'Asistencije' },
+  { key: 'goalDifference', label: '+/-', title: 'Gol-razlika' },
+  { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi sezone' },
+];
+
+const EloMove = ({ move }) => {
+  const label =
+    move > 0 ? `Gore za ${move} od zadnjeg termina` :
+    move < 0 ? `Dolje za ${-move} od zadnjeg termina` :
+    'Isto mjesto kao i prije zadnjeg termina';
+  return (
+    <span className={`elo-move ${move > 0 ? 'is-up' : move < 0 ? 'is-down' : ''}`} title={label}>
+      <span aria-hidden="true">{move > 0 ? '▲' : move < 0 ? '▼' : '–'}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+};
+
 const Leaderboard = () => {
   const { teamId, teamData, loading: teamLoading } = useTeam();
   const [players, setPlayers] = useState([]);
   const [sortedPlayers, setSortedPlayers] = useState([]);
-  const [sortType, setSortType] = useState('mvpPoints');
+  const [sortType, setSortType] = useState('elo');
   const [sortDir, setSortDir] = useState('desc');
   const [openModal, setOpenModal] = useState(null);
 
@@ -52,9 +77,12 @@ const Leaderboard = () => {
 
   const sortLeaderboard = useCallback((list, type, dir) => {
     const sorted = [...list].sort((a, b) => {
-      const aVal = type === 'successRate' ? parseFloat(a[type] || 0) : Number(a[type] || 0);
-      const bVal = type === 'successRate' ? parseFloat(b[type] || 0) : Number(b[type] || 0);
-      return dir === 'asc' ? aVal - bVal : bVal - aVal;
+      // Tko još nije igrao ima početni ELO, pa ide na dno, a ne u sredinu.
+      const aPlayed = a.matchesPlayed > 0;
+      const bPlayed = b.matchesPlayed > 0;
+      if (aPlayed !== bPlayed) return aPlayed ? -1 : 1;
+      const diff = Number(a[type] || 0) - Number(b[type] || 0);
+      return dir === 'asc' ? diff : -diff;
     });
     setSortedPlayers(sorted);
   }, []);
@@ -172,22 +200,7 @@ const Leaderboard = () => {
             <tr>
               <th>#</th>
               <th>Igrač</th>
-              {[
-                { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi' },
-                { key: 'goals',        label: 'G',   title: 'Golovi' },
-                { key: 'assists',      label: 'A',   title: 'Asistencije' },
-                { key: 'mvpCount',  label: 'IU',  title: 'Igrač utakmice - broj puta' },
-                { key: 'successPoints',label: 'UxB', title: 'Uspjeh x Bodovi' },
-                { key: 'successRate',  label: 'U%',  title: 'Stopa uspjeha' },
-                { key: 'points',       label: 'B',   title: 'Bodovi' },
-                { key: 'goalDifference',label:'+/-', title: 'Gol razlika' },
-                { key: 'goalsFor',     label: 'GF',  title: 'Dani golovi' },
-                { key: 'goalsAgainst', label: 'GA',  title: 'Primljeni golovi' },
-                { key: 'wins',         label: 'W',   title: 'Pobjede' },
-                { key: 'draws',        label: 'D',   title: 'Remiji' },
-                { key: 'losses',       label: 'L',   title: 'Porazi' },
-                { key: 'matchesPlayed',label: 'P',   title: 'Odigrane utakmice' },
-              ].map(({ key, label, title }) => (
+              {COLUMNS.map(({ key, label, title }) => (
                 <th
                   key={key}
                   title={title}
@@ -206,30 +219,29 @@ const Leaderboard = () => {
                 <tr key={player.key || player.id}>
                   <td>{index + 1}</td>
                   <td>{player.name}</td>
-                  <td>{player.mvpPoints || 0}</td>
-                  <td>{player.goals || 0}</td>
-                  <td>{player.assists || 0}</td>
-                  <td>{player.mvpCount || 0}</td>
-                  <td>{player.successPoints || 0}</td>
-                  <td>{player.successRate || '0%'}</td>
-                  <td>{player.points || 0}</td>
-                  <td>{player.goalDifference || 0}</td>
-                  <td>{player.goalsFor || 0}</td>
-                  <td>{player.goalsAgainst || 0}</td>
-                  <td>{player.wins || 0}</td>
-                  <td>{player.draws || 0}</td>
-                  <td>{player.losses || 0}</td>
-                  <td>{player.matchesPlayed || 0}</td>
+                  <td className="elo-cell">
+                    {player.matchesPlayed > 0 ? (
+                      <><strong>{player.elo}</strong> <EloMove move={player.move} /></>
+                    ) : '–'}
+                  </td>
+                  {COLUMNS.slice(1).map(({ key }) => (
+                    <td key={key}>{player[key] || 0}</td>
+                  ))}
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="16">Nema dostupnih podataka</td>
+                <td colSpan={COLUMNS.length + 2}>Nema dostupnih podataka</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      <p className="elo-note">
+        ELO: 1000 je prosjek. Najviše nosi koliki dio golova ekipe igrač zabije ili namjesti,
+        a manje rezultat i jačina protivnika.
+        Strelica pokazuje tko se od zadnjeg termina popeo, a tko pao.
+      </p>
 
       {openModal && (
         <div

@@ -422,24 +422,20 @@ const Home = () => {
                   <tr>
                     <th>#</th>
                     <th>Igrač</th>
-                    <th>Golovi</th>
-                    <th>Asist.</th>
-                    <th>U × B</th>
-                    <th>Uspješ.</th>
-                    <th>Bodovi</th>
-                    <th>GR</th>
-                    <th>Post.</th>
-                    <th>Prim.</th>
-                    <th>W</th>
-                    <th>D</th>
-                    <th>L</th>
-                    <th>P</th>
+                    <th title="Bodovi">Bod.</th>
+                    <th title="Odigrane utakmice">Ut.</th>
+                    <th title="Pobjede">Pob.</th>
+                    <th title="Remiji">Rem.</th>
+                    <th title="Izgubljene utakmice">Por.</th>
+                    <th title="Golovi">Gol.</th>
+                    <th title="Asistencije">As.</th>
+                    <th title="Gol-razlika">+/-</th>
                   </tr>
                 </thead>
                 <tbody>
                   {archiveLoading ? (
                     <tr>
-                      <td colSpan="14">Učitavanje arhive…</td>
+                      <td colSpan="10">Učitavanje arhive…</td>
                     </tr>
                   ) : archivePlayers.length > 0 ? (
                     archivePlayers
@@ -449,23 +445,19 @@ const Home = () => {
                         <tr key={player.id}>
                           <td>{index + 1}</td>
                           <td>{player.name}</td>
-                          <td>{player.goals || 0}</td>
-                          <td>{player.assists || 0}</td>
-                          <td>{player.successPoints || 0}</td>
-                          <td>{player.successRate || "0%"}</td>
                           <td>{player.points || 0}</td>
-                          <td>{player.goalDifference || 0}</td>
-                          <td>{player.goalsFor || 0}</td>
-                          <td>{player.goalsAgainst || 0}</td>
+                          <td>{player.matchesPlayed || 0}</td>
                           <td>{player.wins || 0}</td>
                           <td>{player.draws || 0}</td>
                           <td>{player.losses || 0}</td>
-                          <td>{player.matchesPlayed || 0}</td>
+                          <td>{player.goals || 0}</td>
+                          <td>{player.assists || 0}</td>
+                          <td>{player.goalDifference || 0}</td>
                         </tr>
                       ))
                   ) : (
                     <tr>
-                      <td colSpan="14">Nema arhiviranih podataka.</td>
+                      <td colSpan="10">Nema arhiviranih podataka.</td>
                     </tr>
                   )}
                 </tbody>
