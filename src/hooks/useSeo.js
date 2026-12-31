@@ -2,6 +2,22 @@ import { useEffect } from 'react';
 
 const DEFAULT_OG_IMAGE = 'https://statarena.app/og-image.png';
 
+// Pri izradi gotovog HTML-a (scripts/prerender.js) nema preglednika, pa se
+// podaci stranice pokupe ovdje umjesto da se upišu u <head>.
+let collector = null;
+export const collectSeo = (render) => {
+  const seo = { jsonLd: [] };
+  collector = seo;
+  try {
+    return { html: render(), seo };
+  } finally {
+    collector = null;
+  }
+};
+export const collectJsonLd = (data) => {
+  if (collector && data) collector.jsonLd.push(data);
+};
+
 const upsertMeta = (selector, create) => {
   let el = document.head.querySelector(selector);
   if (!el) {
@@ -25,7 +41,14 @@ export const useSeo = ({
   twitterImage = DEFAULT_OG_IMAGE,
   twitterCard = 'summary_large_image',
   structuredData,
+  alternates,
 }) => {
+  if (collector) {
+    Object.assign(collector, { title, description, canonical, robots, alternates });
+    collectJsonLd(structuredData);
+  }
+  const alternatesKey = alternates ? JSON.stringify(alternates) : '';
+
   useEffect(() => {
     if (title) {
       document.title = title;
@@ -54,6 +77,20 @@ export const useSeo = ({
         return link;
       }).setAttribute('href', canonical);
     }
+
+    // Nova stranica bez svoje adrese (npr. 404) ne smije naslijediti tuđu.
+    if (canonical === null) {
+      document.head.querySelectorAll('link[rel="canonical"], meta[property="og:url"]').forEach((el) => el.remove());
+    }
+
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+    Object.entries(alternatesKey ? JSON.parse(alternatesKey) : {}).forEach(([hreflang, href]) => {
+      const link = document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', hreflang);
+      link.setAttribute('href', href);
+      document.head.appendChild(link);
+    });
 
     const ogPairs = [
       ['og:title', ogTitle || title],
@@ -101,6 +138,7 @@ export const useSeo = ({
       existingStructuredData.remove();
     }
   }, [
+    alternatesKey,
     canonical,
     description,
     ogDescription,

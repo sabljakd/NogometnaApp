@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './PenaltyShootout.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
@@ -244,17 +244,7 @@ const Ball = () => (
 );
 
 const PenaltyShootout = () => {
-  useSeo({
-    title: 'Penalty shootout - Simulator jedanaesteraca | StatArena',
-    description:
-      'Besplatna online igra jedanaesteraca. Pucaj i brani protiv kompjutera, klikom u gol uputi udarac i odaberi stranu za obranu. Radi u pregledniku bez instalacije.',
-    canonical: 'https://statarena.app/penalty-shootout',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/penalty-shootout',
-    ogTitle: 'Penalty Shootout - Simulator jedanaesteraca',
-    ogDescription:
-      'Klik za udarac, odaberi stranu za obranu. Klasičnih 5 udaraca + produžeci. Radi odmah u pregledniku.',
-  });
+  usePageSeo('/penalty-shootout');
 
   useJsonLd('penalty-software', SOFTWARE_JSONLD);
   useJsonLd('penalty-faq', FAQ_JSONLD);

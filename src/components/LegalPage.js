@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import PublicPageNav from './PublicPageNav';
 import { CookieSettingsButton } from './CookieConsent';
@@ -8,16 +8,10 @@ import '../App.css';
 
 const CONTACT_EMAIL = 'statarena@proton.me';
 
-const LegalShell = ({ title, description, children }) => {
+const LegalShell = ({ path, title, description, children }) => {
   const { t } = useTranslation();
 
-  useSeo({
-    title: `${title} | StatArena`,
-    description,
-    canonical: `https://statarena.app${window.location.pathname}`,
-    robots: 'index, follow',
-    ogUrl: `https://statarena.app${window.location.pathname}`,
-  });
+  usePageSeo(path);
 
   return (
     <div className="lp lp-tool">
@@ -63,6 +57,7 @@ export const PrivacyPolicy = () => {
 
   return (
     <LegalShell
+      path="/pravila-privatnosti"
       title={t('legal.privacyTitle')}
       description={t('legal.privacyDescription')}
     >
@@ -77,6 +72,7 @@ export const TermsOfUse = () => {
 
   return (
     <LegalShell
+      path="/uvjeti-koristenja"
       title={t('legal.termsTitle')}
       description={t('legal.termsDescription')}
     >
@@ -91,6 +87,7 @@ export const AccountDeletion = () => {
 
   return (
     <LegalShell
+      path="/brisanje-racuna"
       title={t('legal.deletionTitle')}
       description={t('legal.deletionDescription')}
     >

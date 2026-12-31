@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './GeneratorTimova.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
 
@@ -42,17 +42,7 @@ const splitIntoTeams = (names, teamCount) => {
 };
 
 const GeneratorTimova = () => {
-  useSeo({
-    title: 'Generator timova online - nasumična podjela igrača | StatArena',
-    description:
-      'Besplatni generator timova online. Unesi imena igrača i aplikacija nasumično podijeli sudionike u 2, 3, 4 ili više balansiranih timova. Idealno za nogomet, školu, team building, radionice i zabavu.',
-    canonical: 'https://statarena.app/generator-timova',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/generator-timova',
-    ogTitle: 'Generator timova - nasumična podjela igrača u timove',
-    ogDescription:
-      'Besplatni online alat za random podjelu igrača u timove. Bez registracije, bez reklama, radi na mobitelu.',
-  });
+  usePageSeo('/generator-timova');
 
   const [namesText, setNamesText] = useState('');
   const [teamCount, setTeamCount] = useState(2);

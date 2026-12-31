@@ -4,7 +4,7 @@ import '../App.css';
 import './LandingPage.css';
 import './GeneratorTimova.css';
 import './RasporedTurnira.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
 
@@ -155,17 +155,7 @@ const getRoundName = (index, totalRounds, format) => {
 };
 
 const RasporedTurnira = () => {
-  useSeo({
-    title: 'Raspored turnira - generator rasporeda svi protiv svih i kup | StatArena',
-    description:
-      'Besplatni generator rasporeda turnira. Unesi ekipe i aplikacija napravi raspored svi protiv svih (round-robin) ili kup sustav s eliminacijom. Idealno za mali nogomet, futsal, mini ligu i firmaške turnire. Bez registracije.',
-    canonical: 'https://statarena.app/raspored-turnira',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/raspored-turnira',
-    ogTitle: 'Generator rasporeda turnira - svi protiv svih i kup sustav',
-    ogDescription:
-      'Besplatni online alat za raspored nogometnog turnira. Round-robin ili kup, par klikova i raspored je gotov.',
-  });
+  usePageSeo('/raspored-turnira');
 
   const [teamsText, setTeamsText] = useState('');
   const [format, setFormat] = useState('round-robin');

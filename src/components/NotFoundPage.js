@@ -11,9 +11,8 @@ const NotFoundPage = ({ loggedIn = false }) => {
   useSeo({
     title: t('notFound.seoTitle'),
     description: t('notFound.seoDescription'),
-    canonical: 'https://statarena.app/404',
+    canonical: null,
     robots: 'noindex, follow',
-    ogUrl: 'https://statarena.app/404',
   });
 
   return (

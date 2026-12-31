@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './KojiSiTipIgraca.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
@@ -592,17 +592,7 @@ const generateShareImage = async (player) => {
 };
 
 const KojiSiTipIgraca = () => {
-  useSeo({
-    title: 'Koji si tip igrača? - Nogometni quiz | StatArena',
-    description:
-      'Quiz u 10 pitanja koji ti otkriva kojeg poznatog nogometaša najviše podsjećaš. Modrić, Ronaldo, Mbappé, Haaland... Rezultat za 60 sekundi, slika spremna za Instagram story i TikTok.',
-    canonical: 'https://statarena.app/koji-si-igrac',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/koji-si-igrac',
-    ogTitle: 'Koji si tip igrača? - Nogometni quiz',
-    ogDescription:
-      '10 pitanja, jedan rezultat. Koji od 16 svjetskih zvijezda si ti? Sliku za Instagram i TikTok dobiješ odmah.',
-  });
+  usePageSeo('/koji-si-igrac');
 
   useJsonLd('koji-si-igrac-software', SOFTWARE_JSONLD);
   useJsonLd('koji-si-igrac-faq', FAQ_JSONLD);

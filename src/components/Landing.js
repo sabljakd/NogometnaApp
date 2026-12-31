@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, collection, doc, getDoc, getDocs } from '../firebase';
 import { getAccessibleMemberships, normalizeEmail } from '../utils/membership';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import '../App.css';
 
 const Landing = ({ user }) => {
@@ -12,14 +12,7 @@ const Landing = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useSeo({
-    title: 'StatArena | Javni direktorij nogometnih timova',
-    description:
-      'Pregledaj javne nogometne timove na StatAreni, njihove rezultate, raspored i statistike igrača.',
-    canonical: 'https://statarena.app/directory',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/directory',
-  });
+  usePageSeo('/directory');
 
   useEffect(() => {
     const fetchTeams = async () => {
@@ -159,7 +152,7 @@ const Landing = ({ user }) => {
     <div className="landing-page">
       <section className="landing-hero">
         <span className="hero-eyebrow">StatArena direktorij</span>
-        <h1 className="landing-title">Svi javni timovi na jednom mjestu</h1>
+        <h1 className="landing-title">Javni nogometni timovi na jednom mjestu</h1>
         <p className="landing-subtitle">
           Pregledaj rezultate, raspored i statistike javnih timova iz cijele mreže.
         </p>

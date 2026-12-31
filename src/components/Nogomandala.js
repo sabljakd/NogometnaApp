@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './Nogomandala.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
+import { useTranslation } from '../contexts/LanguageContext';
 import PublicPageNav from './PublicPageNav';
 import {
   PLAYERS,
@@ -119,17 +120,9 @@ function buildShareString(history, target, num, won, options = {}) {
 }
 
 const Nogomandala = () => {
-  useSeo({
-    title: 'Nogomandala - HNL nogometni Wordle | Pogodi nogometaša',
-    description: NOGOMANDALA_DESCRIPTION,
-    canonical: NOGOMANDALA_URL,
-    robots: 'index, follow',
-    ogTitle: 'Nogomandala - dnevna igra pogađanja nogometaša',
-    ogDescription: NOGOMANDALA_DESCRIPTION,
-    ogUrl: NOGOMANDALA_URL,
-    twitterTitle: 'Nogomandala - HNL nogometni Wordle',
-    twitterDescription: NOGOMANDALA_DESCRIPTION,
-    structuredData: NOGOMANDALA_STRUCTURED_DATA,
+  const { language } = useTranslation();
+  usePageSeo('/nogomandala', {
+    structuredData: language === 'hr' ? NOGOMANDALA_STRUCTURED_DATA : undefined,
   });
 
   const today = useMemo(() => new Date(), []);

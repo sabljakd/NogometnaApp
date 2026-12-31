@@ -2,7 +2,7 @@
 import '../App.css';
 import './LandingPage.css';
 import './SemaforOnline.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
@@ -148,17 +148,7 @@ const playHorn = () => {
 };
 
 const SemaforOnline = () => {
-  useSeo({
-    title: 'Online semafor za nogomet - brojač vremena i rezultat | StatArena',
-    description:
-      'Besplatni online semafor za nogomet. Pokreni timer, prati rezultat, kartone i poluvrijeme na mobitelu, tabletu ili TV-u pored terena.',
-    canonical: 'https://statarena.app/semafor-online',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/semafor-online',
-    ogTitle: 'Online semafor za nogomet',
-    ogDescription:
-      'Digitalni semafor s timerom, rezultatom i kartonima. Radi full-screen na TV-u, tabletu i mobitelu.',
-  });
+  usePageSeo('/semafor-online');
 
   useJsonLd('semafor-software', SOFTWARE_JSONLD);
   useJsonLd('semafor-faq', FAQ_JSONLD);
@@ -183,7 +173,7 @@ const SemaforOnline = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const maxSeconds = useMemo(() => clamp(Number(minutes) || 1, 1, 120) * 60, [minutes]);
-  const isFullscreen = Boolean(document.fullscreenElement);
+  const isFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenElement);
 
   useEffect(() => {
     if (!running) return undefined;

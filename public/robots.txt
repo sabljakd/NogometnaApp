@@ -12,5 +12,11 @@ Disallow: /t/*/schedule
 Disallow: /t/*/settings
 Disallow: /t/*/profile
 Disallow: /t/*/match/
+Disallow: /en/admin-stats
+Disallow: /en/create-team
+Disallow: /en/login
+Disallow: /en/register
+Disallow: /en/forgot-password
+Disallow: /en/t/
 
 Sitemap: https://statarena.app/sitemap.xml

@@ -1,0 +1,10 @@
+.lp-tool .legal-content section p + p { margin-top: 12px; }
+.elo-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; margin: 16px 0; }
+.elo-team { width: 100%; border-collapse: collapse; font-size: 16px; }
+.elo-team caption { padding-bottom: 6px; text-align: left; font-weight: 700; }
+.elo-team th { padding: 8px 0; text-align: left; font-weight: 400; }
+.elo-team td { padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.elo-team tr { border-top: 1px solid var(--border); }
+.elo-team tfoot th, .elo-team tfoot td { font-weight: 700; }
+.elo-cta { margin-top: 56px; }
+.elo-cta p { margin: 12px 0 24px; font-size: 17px; color: var(--text-2); }

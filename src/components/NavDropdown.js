@@ -37,7 +37,9 @@ const NavDropdown = ({ label, items, align = 'right' }) => {
         aria-haspopup="true"
       >
         {label}
-        <span className="nav-dropdown-chevron" aria-hidden="true">▾</span>
+        <svg className="nav-dropdown-chevron" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
 
       <div
