@@ -69,7 +69,7 @@ const translations = {
     },
     landing: {
       toolsMenu: [
-        ['Generator timova', 'Nasumična podjela igrača u timove - bez registracije.'],
+        ['Generator timova', 'Nasumične ili podjednako jake ekipe, bez registracije.'],
         ['Raspored turnira', 'Generator rasporeda svi protiv svih i kup sustav.'],
         ['Online semafor', 'Digitalni semafor s timerom, rezultatom i kartonima.'],
       ],
@@ -174,7 +174,7 @@ const translations = {
         ['Zašto ih koristimo', 'Podatke koristimo za prijavu, verifikaciju računa, prikaz tvojih timova, povezivanje pozvanih igrača s njihovim računom, vođenje statistike i osnovnu administraciju aplikacije. Ne prodajemo korisničke podatke.'],
         ['Tko može vidjeti podatke', 'Javni timovi i njihove statistike mogu biti vidljivi posjetiteljima koji imaju link ili pregledavaju direktorij. Podaci privatnih i zaključanih timova trebaju se koristiti samo u skladu s postavkama pristupa tima. Vlasnik tima vidi i upravlja podacima članova svojeg tima.'],
         ['Servisi koje koristimo', 'StatArena koristi Firebase (Google) za prijavu i bazu podataka te Vercel za objavu stranice. GIF-ovi na stranici tima učitavaju se s Giphyja. Ti servisi pritom primaju tehničke podatke poput IP adrese. Ako pristaneš, koristimo i Google Analytics.'],
-        ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove i napredak u igri Nogomandala.'],
+        ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove, popis u generatoru timova i napredak u igri Nogomandala.'],
         ['Brisanje i kontakt', 'Možeš zatražiti izvoz, ispravak ili brisanje svojih podataka. Za zahtjev pošalji email s email adrese povezane s računom.'],
       ],
       termsSections: [
@@ -259,7 +259,7 @@ const translations = {
     },
     landing: {
       toolsMenu: [
-        ['Team generator', 'Randomly split players into teams - no registration required.'],
+        ['Team generator', 'Random or evenly matched teams, with no sign-up.'],
         ['Tournament schedule', 'Round-robin and knockout schedule generator.'],
         ['Online scoreboard', 'Digital scoreboard with timer, score and cards.'],
       ],
@@ -364,7 +364,7 @@ const translations = {
         ['Why we use it', 'We use data for login, account verification, showing your teams, connecting invited players with their accounts, keeping statistics and basic app administration. We do not sell user data.'],
         ['Who can see the data', 'Public teams and their statistics may be visible to visitors who have a link or browse the directory. Data from private and locked teams should only be used according to the team access settings. The team owner can view and manage data for members of that team.'],
         ['Services we use', 'StatArena uses Firebase (Google) for login and the database, and Vercel to host the site. GIFs on the team page are loaded from Giphy. These services receive technical data such as your IP address. If you agree, we also use Google Analytics.'],
-        ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams and Nogomandala progress.'],
+        ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams, the list in the team generator and Nogomandala progress.'],
         ['Deletion and contact', 'You can request export, correction or deletion of your data. Send the request from the email address connected to your account.'],
       ],
       termsSections: [
@@ -394,13 +394,6 @@ const staticTextTranslations = {
     'Ima li semafor zvuk na kraju vremena?': 'Does the scoreboard make a sound at the end?',
     'Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer dođe do kraja. Preglednik može tražiti korisničku interakciju prije reprodukcije zvuka, što je standardna sigurnosna postavka.': 'Yes. If sound is on, the scoreboard plays a short signal when the timer runs out. The browser may ask you to interact with the page before it plays sound, which is a standard security setting.',
     'Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat. Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu, koristi glavni StatArena timski sustav.': 'No. This online scoreboard is a quick public tool and does not save the result. If you want to keep track of results, player stats and a leaderboard, create a team on StatArena.',
-    'Praktički neograničeno - alat radi odlično i za 4 osobe i za 100 imena. Možeš unositi po jedno ime u red ili zalijepiti listu odvojenu zarezima i točka-zarezima. Najviše se koristi za podjele od 6 do 30 sudionika, što pokriva prosječnu nogometnu ekipu, razred ili firmaški team building.': 'Practically unlimited - the tool works just as well for 4 people as for 100 names. You can enter one name per line or paste a list separated by commas or semicolons. It is mostly used for 6 to 30 participants, which covers a typical football group, a school class or a company team building.',
-    'Generator podržava podjelu od 2 do 6 timova. Ako trebaš dvije ekipe za mali nogomet, četiri grupe za kviz ili šest timova za školsku štafetu - jedan klik i podjela je gotova. Raspodjela je ravnomjerna, pa su timovi podjednake veličine (razlika nikad veća od jednog igrača).': 'The generator can make 2 to 6 teams. Whether you need two sides for a small-sided match, four groups for a quiz or six teams for a school relay, one click and the split is ready. Players are spread evenly, so team sizes never differ by more than one player.',
-    'Da. Koristimo Fisher-Yates shuffle algoritam koji daje pravu nasumičnu permutaciju sudionika prije raspodjele u timove. Svaki klik na "Promiješaj ponovo" generira novu random kombinaciju, tako da možeš pogurati do one podjele koja svima odgovara ako se baš neka činila neuravnotežena.': 'Yes. We use the Fisher-Yates shuffle, which puts the participants in a truly random order before splitting them into teams. Every click on "Shuffle again" gives a new random combination, so you can keep going until you get a split that suits everyone.',
-    'Ne, ovaj generator je bez registracije i ništa se ne sprema na server - sve radi u tvom pregledniku. Ako organiziraš rekreativni nogomet s istom ekipom iz tjedna u tjedan i želiš pratiti statistiku, rezultate i rang listu, preporučamo da otvoriš besplatan StatArena račun - aplikacija je dizajnirana upravo za to.': 'No, this generator needs no registration and nothing is saved on a server - everything runs in your browser. If you organize football with the same group every week and want to track stats, results and a leaderboard, we recommend opening a free StatArena account, because the app was built for exactly that.',
-    'Da, alat je potpuno responzivan i radi bez problema na Android i iOS pametnim telefonima, tabletima i stolnim računalima u svakom modernom pregledniku. Možeš ga dodati i kao prečac na početni zaslon pa funkcionira kao aplikacija - bez instalacije iz Trgovine Play ili App Storea.': 'Yes, the tool adapts to any screen and works on Android and iOS phones, tablets and desktop computers in every modern browser. You can also add it to your home screen as a shortcut and use it like an app, without installing anything from Google Play or the App Store.',
-    'Ovaj javni generator radi čisto nasumičnu podjelu, bez obzira na vještinu igrača. Ako organiziraš rekreativni nogomet i želiš da algoritam balansira timove prema snazi igrača (ELO rejting), to radi naša glavna StatArena aplikacija - automatski uzima stvarne podatke iz prošlih termina i slaže balansirane ekipe.': 'This public generator splits players purely at random, regardless of skill. If you organize recreational football and want teams balanced by player strength (ELO rating), the main StatArena app does that - it uses real data from past matches to build balanced teams.',
-    'Naravno. Nakon podjele klikni "Kopiraj" i dobit ćeš tekst spreman za lijepljenje u WhatsApp, Viber, Messenger, e-mail ili gdje god komunicirate s ekipom. Svaki tim ima svoju boju i listu igrača pa je rezultat pregledan i bez dodatnog formatiranja.': 'Of course. After the split, click "Copy" to get text ready to paste into WhatsApp, Viber, Messenger, email or wherever your group talks. Every team has its own color and list of players, so the result is easy to read without extra formatting.',
     'Vikend turnir 5x5 ili 6x6, firmaški kup, turnir u dvorani - upiši ekipe, odaberi kup ili svi protiv svih, dobiješ gotov raspored po kolima i terenima.': 'A weekend 5-a-side or 6-a-side tournament, a company cup, an indoor tournament - enter the teams, choose cup or round robin and get a finished schedule by round and pitch.',
     'Organiziraš mini ligu s istom ekipom kroz sezonu? Round-robin raspored svi protiv svih s opcijom dvokružnog sustava (domaća/gostujuća utakmica) - kao u pravoj HNL.': 'Running a mini league with the same teams all season? A round robin schedule with the option of a double round (home and away) - just like in a real league.',
     'Team building s više odjela? Odaberi kup sustav, alat raspoređuje eliminacije s četvrtfinalom, polufinalom i finalom - bez potrebe za ručnim ždrijebom.': 'A team building with several departments? Choose the cup format and the tool arranges the knockout rounds with quarter-finals, semi-finals and a final - no manual draw needed.',
@@ -447,22 +440,13 @@ const staticTextTranslations = {
     'Aplikacija za rekreativni nogomet': 'App for recreational football',
     'Besplatno · Bez registracije · Radi na mobitelu': 'Free · No registration · Works on mobile',
     'Imena igrača': 'Player names',
-    '(svako u novi red ili odvojeno zarezom)': '(one per line or separated by commas)',
     'Broj timova': 'Number of teams',
-    'Igrača po timu:': 'Players per team:',
-    'Ukupno timova:': 'Total teams:',
-    'Promiješaj i podijeli': 'Shuffle and split',
     'Podjela timova': 'Team split',
-    'Promiješaj ponovo': 'Shuffle again',
     'Kopiraj': 'Copy',
     'Kopirano!': 'Copied!',
     'Ubaci primjer': 'Add example',
     'Obriši sve': 'Clear all',
-    'Za što sve možeš koristiti generator timova': 'What you can use the team generator for',
-    'Kako radi generator timova': 'How the team generator works',
-    'Često postavljena pitanja o generatoru timova': 'Team generator FAQ',
     'Unesi imena': 'Enter names',
-    'Odaberi broj timova': 'Choose number of teams',
     'Promiješaj': 'Shuffle',
     'Ekipe / timovi': 'Teams',
     '(svaka u novi red ili odvojeno zarezom)': '(one per line or separated by commas)',
@@ -582,39 +566,7 @@ const staticTextTranslations = {
     'Generator timova - nasumična podjela u par klikova': 'Team generator - random team splitting in a few clicks',
     'nasumična podjela': 'random team splitting',
     'u par klikova': 'in a few clicks',
-    'Unesi imena sudionika, odaberi broj timova i aplikacija će random podijeliti igrače u balansirane grupe. Idealno za rekreativni nogomet, školske sportove, team building radionice, kvizove, rođendane i sve ostale situacije gdje trebaš brzu i pravednu podjelu na timove - bez Excela, bez papirića, bez rasprave tko ide s kim.': 'Enter participant names, choose the number of teams and the app will randomly split players into balanced groups. Ideal for recreational football, school sports, team building workshops, quizzes, birthdays and any situation where you need a fast, fair team split without spreadsheets, paper slips or arguments.',
-    'Nasumična podjela u timove nije samo za sport - koristan je svuda gdje više ljudi treba brzo i pravedno razvrstati u grupe.': 'Random team splitting is not only for sport - it is useful anywhere people need to be quickly and fairly split into groups.',
-    'Rekreativni nogomet i mali sportovi': 'Recreational football and small-sided sports',
-    'Mali nogomet, futsal, košarka na pola terena, odbojka na pijesku - brza random podjela prije utakmice, bez sukoba i beskonačnog biranja kapetana.': 'Small-sided football, futsal, half-court basketball, beach volleyball - quick random splitting before the match, without conflict or endless captain picks.',
-    'Škola i vrtić - podjela razreda u grupe': 'School and kindergarten - split classes into groups',
-    'Učitelji i odgajatelji: podijeli razred u radne grupe za projekt, natjecanje ili igru. Svaki put drugačija kombinacija, bez favoriziranja.': 'Teachers and educators: split a class into work groups for a project, competition or game. A different mix every time, without favoritism.',
-    'Team building i firmaške radionice': 'Team building and company workshops',
-    'Organiziraš team building? Podijeli kolege u timove za escape room, kviz ili radionicu - nitko ne može reći da je slagano namjerno.': 'Organizing team building? Split colleagues into teams for an escape room, quiz or workshop - nobody can say it was arranged on purpose.',
-    'Kvizovi i pub quiz večeri': 'Quizzes and pub quiz nights',
-    'Organizator kviza? Ubaci sve prijavljene, odaberi broj ekipa i rezultat je gotov - savršeno za nepoznate sudionike koji se miješaju u ekipe.': 'Running a quiz? Add all participants, choose the number of teams and the result is ready - perfect for mixing people who do not know each other.',
-    'Rođendani i dječji tulumi': 'Birthdays and kids parties',
-    'Potjere, štafete, potraga za blagom - svaka igra u timovima počinje podjelom. Generator to riješi dok roditelji postavljaju tortu.': 'Chases, relays, treasure hunts - every team game starts with a split. The generator handles it while the parents set up the cake.',
-    'Društvene igre i turniri': 'Board games and tournaments',
-    'Tabu, Activity, Pictionary, pikado turnir - svaka igra u kojoj treba balansirano podijeliti prijatelje u ekipe da bi bilo zanimljivo.': 'Taboo, Activity, Pictionary, darts tournaments - any game where friends need to be split into balanced teams to keep it fun.',
-    'Bez registracije, bez aplikacije za preuzimanje, bez skrivenih troškova. Od unosa do rezultata - manje od 30 sekundi.': 'No registration, no app download, no hidden costs. From input to result in less than 30 seconds.',
-    'Upiši ili zalijepi imena igrača - svako u novi red ili odvojeno zarezom.': 'Type or paste player names - one per line or separated by commas.',
-    'Klikni 2, 3, 4, 5 ili 6 - koliko god timova trebaš za svoju aktivnost.': 'Click 2, 3, 4, 5 or 6 - however many teams your activity needs.',
-    'Algoritam nasumično razvrsta igrače u timove podjednakih veličina.': 'The algorithm randomly sorts players into teams of similar size.',
-    'Kopiraj podjelu jednim klikom i pošalji ekipi u WhatsApp ili Viber.': 'Copy the split with one click and send it to the squad on WhatsApp or Viber.',
-    'Sve što trebaš znati prije nego što prvi put napraviš nasumičnu podjelu sudionika u timove preko ovog alata.': 'Everything you need to know before creating your first random team split with this tool.',
-    'Je li generator timova stvarno besplatan?': 'Is the team generator really free?',
-    'Da, generator timova na StatArena platformi potpuno je besplatan za svakoga. Ne tražimo registraciju, ne prikazujemo reklame i nema nikakvog ograničenja na broj podjela. Koristi koliko god puta trebaš za svoj trening, školski razred, team building, pub kviz ili rođendanski tulum.': 'Yes, the team generator on StatArena is completely free for everyone. We do not require registration, show ads or limit the number of splits. Use it as many times as you need for training, school, team building, pub quizzes or birthday parties.',
-    'Koliko igrača mogu unijeti u generator?': 'How many players can I enter?',
-    'Koliko timova mogu napraviti odjednom?': 'How many teams can I create at once?',
-    'Je li podjela stvarno nasumična?': 'Is the split really random?',
-    'Pamti li alat moje igrače i prošle podjele?': 'Does the tool remember my players and previous splits?',
-    'Radi li generator na mobitelu?': 'Does the generator work on mobile?',
-    'Radi li podjela balansirane timove po jačini?': 'Does it balance teams by skill?',
-    'Mogu li podijeliti rezultat ekipi?': 'Can I share the result with the team?',
-    'Organiziraš rekreativni nogomet s istom ekipom?': 'Do you organize recreational football with the same squad?',
-    'Ako ista ekipa igra svaki tjedan, StatArena ti može napraviti puno više od nasumične podjele - balansirane timove po statistici igrača, raspored termina, MVP rang listu i arhivu cijele sezone. Sve besplatno.': 'If the same squad plays every week, StatArena can do much more than random splitting - balanced teams based on player stats, session scheduling, MVP leaderboard and a full season archive. All free.',
     'Registriraj svoju ekipu besplatno': 'Register your squad for free',
-    'Saznaj više o StatAreni': 'Learn more about StatArena',
     'Raspored turnira - svi protiv svih ili kup u par klikova': 'Tournament schedule - round-robin or cup in a few clicks',
     'svi protiv svih ili kup': 'round-robin or cup',
     'Unesi ekipe, odaberi format turnira i aplikacija će automatski napraviti raspored utakmica - round-robin (svi protiv svih) ili kup sustav s eliminacijom. Idealno za mali nogomet, futsal, firmaške turnire, školska natjecanja i mini ligu među prijateljima. Bez Excela, bez ždrijeba iz šešira, bez rasprave tko igra s kim.': 'Enter teams, choose a tournament format and the app will automatically create the match schedule - round-robin or a knockout cup. Ideal for small-sided football, futsal, company tournaments, school competitions and mini leagues with friends. No spreadsheets, no drawing names from a hat, no arguments about who plays whom.',
@@ -793,7 +745,6 @@ const staticTextTranslations = {
 // Dijelovi rečenica koje React ispisuje odvojeno. Vrijede samo kad se tekst
 // točno poklapa, da se ne umetnu usred neke druge rečenice.
 const exactTranslations = {
-  'igrača': 'players',
   'Odigraj': 'Take',
   'udaraca i': 'shots and',
   'obrana protiv kompjutera. Ako završi izjednačeno - ide sudden death.': 'saves against the computer. If it ends level, it goes to sudden death.',
@@ -839,13 +790,15 @@ export const createStaticTranslator = () => {
   return (text) => translateText(text, dictionary);
 };
 
+// Stranice s vlastitim engleskim tekstom (data-i18n-ready) rječnik preskače,
+// pa ne dira ni imena koja korisnik upiše.
 const translateStaticDom = (root, dictionary) => {
   if (!root || !dictionary) return;
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentElement;
-      if (!parent || ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT'].includes(parent.tagName)) {
+      if (!parent || ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT'].includes(parent.tagName) || parent.closest('[data-i18n-ready]')) {
         return NodeFilter.FILTER_REJECT;
       }
       return NodeFilter.FILTER_ACCEPT;
@@ -857,6 +810,7 @@ const translateStaticDom = (root, dictionary) => {
   textNodes.forEach((node) => translateNodeText(node, dictionary));
 
   root.querySelectorAll('[placeholder], [aria-label], [title]').forEach((el) => {
+    if (el.closest('[data-i18n-ready]')) return;
     ['placeholder', 'aria-label', 'title'].forEach((attr) => {
       const value = el.getAttribute(attr);
       const normalized = value ? normalizeText(value) : '';

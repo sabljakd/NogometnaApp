@@ -1,33 +1,51 @@
+// Upisuje oznaku verzije prije svakog builda. Broj je broj commitova na
+// GitHubu do objavljenog commita, pa raste sam sa svakom promjenom.
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const pkg = require(path.join(__dirname, '..', 'package.json'));
 
-let commit = 'dev';
-try {
-  if (process.env.VERCEL_GIT_COMMIT_SHA) {
-    commit = process.env.VERCEL_GIT_COMMIT_SHA;
-  } else {
-    commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString()
-      .trim();
+const REPO = 'https://github.com/sabljakd/NogometnaApp';
+const API = 'https://api.github.com/repos/sabljakd/NogometnaApp';
+
+const run = (command) =>
+  execSync(command, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 })
+    .toString()
+    .trim();
+const attempt = (action) => {
+  try {
+    return action();
+  } catch (e) {
+    return null;
   }
-} catch (e) {
-  commit = 'dev';
-}
+};
 
-const shortCommit = commit.slice(0, 7);
+const commit = process.env.VERCEL_GIT_COMMIT_SHA || attempt(() => run('git rev-parse HEAD'));
+
+const countFromGit = () => {
+  // Vercel preuzme samo zadnjih nekoliko commitova; dohvati povijest bez datoteka.
+  if (run('git rev-parse --is-shallow-repository') === 'true') {
+    run(`git fetch --quiet --unshallow --filter=tree:0 ${REPO} ${commit}`);
+  }
+  return Number(run(`git rev-list --count ${commit}`));
+};
+
+const countFromApi = () => {
+  const headers = run(`curl -sSfI --max-time 15 "${API}/commits?sha=${commit}&per_page=1"`);
+  return Number(headers.match(/[?&]page=(\d+)>; rel="last"/)[1]);
+};
+
+const count = commit && /^[0-9a-f]{40}$/.test(commit) ? attempt(countFromGit) || attempt(countFromApi) : null;
+const shortCommit = commit ? commit.slice(0, 7) : 'dev';
+// Ako broj nije dostupan, ostaje samo oznaka commita, a ne pogrešan broj.
+const label = count ? `v1.${count} · ${shortCommit}` : shortCommit;
 const buildDate = new Date().toISOString().split('T')[0];
 
 const content = `// AUTO-GENERATED — prepisuje ga scripts/set-version.js prije svakog builda.
 // Ne editiraj ručno.
-export const APP_VERSION = '${pkg.version}';
-export const APP_COMMIT = '${shortCommit}';
+export const APP_VERSION = '${label}';
 export const BUILD_DATE = '${buildDate}';
 `;
 
-const outPath = path.join(__dirname, '..', 'src', 'version.js');
-fs.writeFileSync(outPath, content, 'utf8');
-
-console.log(`📦 v${pkg.version} · ${shortCommit} · ${buildDate}`);
+fs.writeFileSync(path.join(__dirname, '..', 'src', 'version.js'), content, 'utf8');
+console.log(`📦 ${label} · ${buildDate}`);

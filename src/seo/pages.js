@@ -19,14 +19,14 @@ export const PAGES = {
   },
   '/generator-timova': {
     hr: {
-      title: 'Generator timova - nasumična podjela igrača | StatArena',
+      title: 'Generator timova: nasumična ili fer podjela | StatArena',
       description:
-        'Besplatni generator timova: upiši imena i nasumično podijeli igrače u 2, 3 ili više timova. Za nogomet, školu i team building, bez registracije.',
+        'Besplatni generator timova: zalijepi popis igrača i podijeli ih nasumično ili po jačini u 2 do 8 timova. Za nogomet, školu i kviz, bez registracije.',
     },
     en: {
-      title: 'Random team generator - split players fast | StatArena',
+      title: 'Team generator: random or balanced teams | StatArena',
       description:
-        'Free random team generator: enter the names and split players into 2, 3 or more teams. For football, school and team building, no sign-up.',
+        'Free team generator: paste a list of players and split them at random or by skill into 2 to 8 teams. For football, school and quizzes, no sign-up.',
     },
   },
   '/raspored-turnira': {
