@@ -271,7 +271,7 @@
 .lp-tool .tg-strength h2 { margin: 0 0 6px; font-size: 28px; color: var(--ink); }
 .tg-strength ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 0 40px; margin: 14px 0 24px; padding: 0; list-style: none; }
 .tg-strength li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-.tg-strength li > span { min-width: 0; overflow-wrap: break-word; font-size: 16px; font-weight: 600; }
+.tg-strength li > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: 16px; font-weight: 600; }
 .tg-strength li > div { display: flex; flex-shrink: 0; gap: 4px; }
 .tg-strength li button { width: 38px; height: 38px; border: 1px solid #a9bcae; border-radius: 6px; background: #fff; color: var(--ink); font: 600 15px 'Inter', sans-serif; cursor: pointer; }
 .tg-strength li button:hover { border-color: #718a7a; }
@@ -309,8 +309,8 @@
   .tg-results .gt-results-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .tg-results .gt-results-actions .btn { padding: 12px 10px; }
   .tg-results .gt-results-actions .btn:last-child { grid-column: 1 / -1; }
-  .tg-strength ul { grid-template-columns: 1fr; }
-  .tg-strength li button { width: 36px; }
+  .tg-strength ul { grid-template-columns: minmax(0, 1fr); }
+  .tg-strength li button { width: 34px; }
   .tg-strength li > span { font-size: 15px; }
   .tg-strength .gt-generate-btn { max-width: none; }
 }
