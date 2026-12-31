@@ -16,7 +16,6 @@ import Register from './components/Register';
 import ForgotPassword from './components/ForgotPassword';
 import AuthPage from './components/AuthPage';
 import PublicPageNav from './components/PublicPageNav';
-import Leaderboard from './components/Leaderboard';
 import Landing from './components/Landing';
 import LandingPage from './components/LandingPage';
 import DirectoryPage from './components/DirectoryPage';
@@ -24,7 +23,7 @@ import TeamPage, { TeamHead } from './components/TeamPage';
 import Snowfall from './components/Snowfall';
 import TeamScope from './components/TeamScope';
 import OwnerOnly from './components/OwnerOnly';
-import Home from './components/Home';
+import TeamOverview from './components/TeamOverview';
 import MyDashboard from './components/MyDashboard';
 import NotFoundPage from './components/NotFoundPage';
 import { TeamProvider, useTeam } from './contexts/TeamContext';
@@ -39,7 +38,9 @@ import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 
 // Rjeđe ili teže stranice (grafikoni, uređivanje) učitavaju se tek kad se otvore.
 const Schedule = lazyPage(() => import('./components/Schedule'));
-const Profile = lazyPage(() => import('./components/Profile'));
+const Leaderboard = lazyPage(() => import('./components/Leaderboard'));
+const TeamMatches = lazyPage(() => import('./components/TeamMatches'));
+const PlayerPage = lazyPage(() => import('./components/PlayerPage'));
 const AdminStats = lazyPage(() => import('./components/AdminStats'));
 const MatchDetails = lazyPage(() => import('./components/MatchDetails'));
 const DivisionGenerator = lazyPage(() => import('./components/DivisionGenerator'));
@@ -206,12 +207,10 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
         <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
       </button>
       <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-        <NavLink exact to={hasScopedTeam ? tp('/') : '/'} onClick={closeMenu}>{t('nav.home')}</NavLink>
-        {hasScopedTeam && <NavLink to={tp('/profile')} onClick={closeMenu}>{t('nav.profile')}</NavLink>}
+        <NavLink exact to="/" onClick={closeMenu}>{t('nav.myTeams')}</NavLink>
         {hasScopedTeam && canEditTeam && (
           <NavLink to={tp('/schedule')} onClick={closeMenu}>{t('nav.management')}</NavLink>
         )}
-        {hasScopedTeam && <NavLink to={tp('/division')} onClick={closeMenu}>{t('nav.division')}</NavLink>}
         {hasScopedTeam && isTeamOwner && (
           <NavLink to={tp('/settings')} onClick={closeMenu}>{t('nav.settings')}</NavLink>
         )}
@@ -235,6 +234,9 @@ const NavBar = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => {
     </nav>
   );
 };
+
+// Stari profil je zamijenila stranica igrača; stari linkovi vode na tablicu.
+const OldProfile = ({ match }) => <Redirect to={`/t/${match.params.slug}/leaderboard`} />;
 
 const MemberTeamHead = () => {
   const { t } = useTranslation();
@@ -266,17 +268,18 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
           )}
         />
         <Route
-          path="/t/:slug/profile/:email"
+          path="/t/:slug/player/:player"
           render={() => (
-            <TeamScope><Profile user={user} /></TeamScope>
+            <TeamScope><PlayerPage /></TeamScope>
           )}
         />
         <Route
-          path="/t/:slug/profile"
+          path="/t/:slug/matches"
           render={() => (
-            <TeamScope><Profile user={user} /></TeamScope>
+            <TeamScope><TeamMatches /></TeamScope>
           )}
         />
+        <Route path="/t/:slug/profile" component={OldProfile} />
         <Route
           path="/t/:slug/leaderboard"
           render={() => (
@@ -313,7 +316,7 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
           path="/t/:slug"
           exact
           render={() => (
-            <TeamScope><Home /></TeamScope>
+            <TeamScope><TeamOverview /></TeamScope>
           )}
         />
 
@@ -333,8 +336,9 @@ const AuthedApp = ({ user, menuOpen, toggleMenu, closeMenu, onLogout }) => (
 
 const PUBLIC_TEAM_PATHS = [
   '/t/:slug/match/:id',
-  '/t/:slug/profile/:email',
-  '/t/:slug/profile',
+  '/t/:slug/player/:player',
+  '/t/:slug/matches',
+  '/t/:slug/profile/:email?',
   '/t/:slug/leaderboard',
   '/t/:slug/division',
   '/t/:slug',
@@ -387,10 +391,12 @@ const AnonApp = ({ setUser }) => {
           <TeamScope>
             <Switch>
               <Route path="/t/:slug/match/:id" render={() => <MatchDetails user={null} />} />
-              <Route path="/t/:slug/profile/:email?" render={() => <Profile user={null} />} />
+              <Route path="/t/:slug/player/:player" component={PlayerPage} />
+              <Route path="/t/:slug/matches" component={TeamMatches} />
+              <Route path="/t/:slug/profile" component={OldProfile} />
               <Route path="/t/:slug/leaderboard" component={Leaderboard} />
               <Route path="/t/:slug/division" component={DivisionGenerator} />
-              <Route component={Home} />
+              <Route component={TeamOverview} />
             </Switch>
           </TeamScope>
         </TeamPage>

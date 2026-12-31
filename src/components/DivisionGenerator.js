@@ -5,6 +5,7 @@ import { useTeam } from '../contexts/TeamContext';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useTeamPath } from '../hooks/useTeamPath';
+import { useTeamSeo } from '../hooks/useTeamSeo';
 import { formatDay, toDateString } from '../utils/schedule';
 import { buildRoster, calculateRosterStats } from '../utils/roster';
 import { averageElo, splitByElo } from '../utils/elo';
@@ -22,6 +23,8 @@ const DivisionGenerator = ({ user }) => {
   const [selectedPlayers, setSelectedPlayers] = useState([]);
   const [teamA, setTeamA] = useState([]);
   const [teamB, setTeamB] = useState([]);
+
+  useTeamSeo({ path: '/division', title: language === 'en' ? 'Team split' : 'Podjela ekipa', noindex: true });
 
   useEffect(() => {
     if (!teamId) return;

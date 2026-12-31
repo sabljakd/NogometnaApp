@@ -11,8 +11,6 @@ const translations = {
     nav: {
       home: 'Početna',
       management: 'Upravljanje timom',
-      profile: 'Profil igrača',
-      division: 'Podjela Timova',
       teams: 'Popis timova',
       privacy: 'Privatnost',
       settings: 'Postavke tima',
@@ -28,8 +26,10 @@ const translations = {
       allTeams: 'Svi timovi',
       myTeams: 'Moji timovi',
       teamPages: 'Stranice tima',
-      teamHome: 'Utakmice',
-      leaderboard: 'Rang-lista',
+      teamOverview: 'Pregled',
+      teamMatches: 'Utakmice',
+      teamTable: 'Tablica',
+      teamDivision: 'Podjela',
     },
     auth: {
       loginTitle: 'Prijava',
@@ -201,8 +201,6 @@ const translations = {
     nav: {
       home: 'Home',
       management: 'Manage Team',
-      profile: 'Player Profile',
-      division: 'Team Split',
       teams: 'Team List',
       privacy: 'Privacy',
       settings: 'Team Settings',
@@ -218,8 +216,10 @@ const translations = {
       allTeams: 'All teams',
       myTeams: 'My teams',
       teamPages: 'Team pages',
-      teamHome: 'Matches',
-      leaderboard: 'Leaderboard',
+      teamOverview: 'Overview',
+      teamMatches: 'Matches',
+      teamTable: 'Table',
+      teamDivision: 'Team split',
     },
     auth: {
       loginTitle: 'Log in',

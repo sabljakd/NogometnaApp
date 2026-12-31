@@ -89,6 +89,40 @@ const currentRatings = ({ results, players, played, recorded }) => {
   );
 };
 
+// Odigrane utakmice s ekipama, od prve prema zadnjoj.
+export const playedInOrder = (matches = [], today) =>
+  matches
+    .filter((m) => isPlayed(m, today) && m.teamA?.length > 0 && m.teamB?.length > 0)
+    .sort((a, b) =>
+      `${a.date || ''} ${a.time || ''} ${a.location || ''}`.localeCompare(`${b.date || ''} ${b.time || ''} ${b.location || ''}`)
+    );
+
+const addMatch = (tracker, match) => {
+  addResult(tracker, match);
+  tracker.played += 1;
+  [match.teamA, match.teamB].forEach((team) => {
+    if (addPerformance(tracker, match, team)) tracker.recorded += 1;
+  });
+};
+
+/**
+ * Kretanje ELO-a kroz sezonu: za svaku odigranu utakmicu vrijednost svakog
+ * igrača nakon nje, ili null dok još nije igrao.
+ */
+export const eloHistory = (matches = [], today) => {
+  const played = playedInOrder(matches, today);
+  const tracker = createTracker();
+  const values = new Map();
+  played.forEach((match, index) => {
+    addMatch(tracker, match);
+    currentRatings(tracker).forEach((elo, name) => {
+      if (!values.has(name)) values.set(name, Array(index).fill(null));
+      values.get(name).push(Math.round(elo));
+    });
+  });
+  return { matches: played, values };
+};
+
 /**
  * ELO iz odigranih utakmica: učinak igrača (golovi i asistencije u odnosu na
  * golove ekipe) i, manjim dijelom, rezultat ekipe prema jačini protivnika.
@@ -97,22 +131,14 @@ const currentRatings = ({ results, players, played, recorded }) => {
  */
 export const calculateElo = (matches = [], names = null, today) => {
   const known = names ? new Set(names) : null;
-  const played = matches
-    .filter((m) => isPlayed(m, today) && m.teamA?.length > 0 && m.teamB?.length > 0)
-    .sort((a, b) =>
-      `${a.date || ''} ${a.time || ''} ${a.location || ''}`.localeCompare(`${b.date || ''} ${b.time || ''} ${b.location || ''}`)
-    );
+  const played = playedInOrder(matches, today);
   const lastDate = played.length > 0 ? played[played.length - 1].date || '' : null;
 
   const tracker = createTracker();
   let before = null;
   played.forEach((match) => {
     if (before === null && (match.date || '') === lastDate) before = currentRatings(tracker);
-    addResult(tracker, match);
-    tracker.played += 1;
-    [match.teamA, match.teamB].forEach((team) => {
-      if (addPerformance(tracker, match, team)) tracker.recorded += 1;
-    });
+    addMatch(tracker, match);
   });
   const ratings = currentRatings(tracker);
 
