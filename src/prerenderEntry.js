@@ -40,7 +40,7 @@ export const renderPage = async (path, language) => {
       </StaticRouter>
     )
   );
-  return { html: finish(language === 'en' ? translateHtml(html) : html), seo };
+  return { html: finish(language === 'en' && !html.includes('data-i18n-ready') ? translateHtml(html) : html), seo };
 };
 
 export const renderNotFound = async () => {

@@ -1,249 +1,365 @@
-﻿import React, { useState, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './GeneratorTimova.css';
 import { usePageSeo } from '../hooks/usePageSeo';
+import { useJsonLd } from '../hooks/useJsonLd';
+import { useTranslation } from '../contexts/LanguageContext';
+import {
+  DEFAULT_STRENGTH, MAX_TEAMS, averageStrength, findDuplicates, formatTeams, movePlayer, nameKey,
+  parseNames, splitByStrength, splitRandom, swapPlayers, uniqueNames,
+} from '../utils/teamSplit';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
+import TEXT from './generatorTimovaText';
 
+const STORAGE_KEY = 'statarena-generator';
+const EXAMPLE = ['Ivan', 'Marko', 'Luka', 'Petar', 'Tomislav', 'Ante', 'Josip', 'Mate', 'Filip', 'Domagoj'];
+const STRENGTHS = [1, 2, 3, 4, 5];
+const TEAM_COUNTS = Array.from({ length: MAX_TEAMS - 1 }, (_, i) => i + 2);
 
+// Boja zaglavlja ekipe i teksta na njoj.
 const TEAM_COLORS = [
-  { bg: '#f7faf6', border: '#ff8a2b', label: 'Tim 1' },
-  { bg: '#f7faf6', border: '#14663a', label: 'Tim 2' },
-  { bg: '#f7faf6', border: '#2f7fc1', label: 'Tim 3' },
-  { bg: '#f7faf6', border: '#e0a800', label: 'Tim 4' },
-  { bg: '#f7faf6', border: '#c8372d', label: 'Tim 5' },
-  { bg: '#f7faf6', border: '#7c5cc4', label: 'Tim 6' },
+  ['#ff8a2b', '#0c2416'],
+  ['#0c2416', '#ffffff'],
+  ['#1f6aa8', '#ffffff'],
+  ['#ffd23f', '#0c2416'],
+  ['#b3261e', '#ffffff'],
+  ['#6a4bb5', '#ffffff'],
+  ['#7fd6c2', '#0c2416'],
+  ['#8a5a2b', '#ffffff'],
 ];
 
-const parseNames = (text) =>
-  text
-    .split(/\r?\n|,|;/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-
-const shuffle = (arr) => {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+const SOFTWARE_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Generator timova',
+  url: 'https://statarena.app/generator-timova',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'hr',
+  description: 'Besplatni generator timova: nasumična podjela igrača ili podjednako jake ekipe po jačini.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 };
 
-const splitIntoTeams = (names, teamCount) => {
-  const shuffled = shuffle(names);
-  const teams = Array.from({ length: teamCount }, () => []);
-  shuffled.forEach((name, i) => {
-    teams[i % teamCount].push(name);
-  });
-  return teams;
+const BREADCRUMB_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'StatArena', item: 'https://statarena.app/' },
+    { '@type': 'ListItem', position: 2, name: 'Generator timova', item: 'https://statarena.app/generator-timova' },
+  ],
+};
+
+// Popis ostaje u ovom pregledniku, da ga ne treba upisivati svaki tjedan.
+const loadSaved = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY)) || {};
+    return {
+      text: typeof saved.text === 'string' ? saved.text : '',
+      teamCount: TEAM_COUNTS.includes(saved.teamCount) ? saved.teamCount : 2,
+      byStrength: saved.byStrength === true,
+      strengths: saved.strengths && typeof saved.strengths === 'object' ? saved.strengths : {},
+    };
+  } catch (e) {
+    return { text: '', teamCount: 2, byStrength: false, strengths: {} };
+  }
 };
 
 const GeneratorTimova = () => {
+  const { language } = useTranslation();
+  const text = TEXT[language];
   usePageSeo('/generator-timova');
+  useJsonLd('generator-software', SOFTWARE_JSONLD);
+  useJsonLd('generator-breadcrumb', BREADCRUMB_JSONLD);
 
-  const [namesText, setNamesText] = useState('');
-  const [teamCount, setTeamCount] = useState(2);
+  const [saved] = useState(loadSaved);
+  const [namesText, setNamesText] = useState(saved.text);
+  const [teamCount, setTeamCount] = useState(saved.teamCount);
+  const [byStrength, setByStrength] = useState(saved.byStrength);
+  const [strengths, setStrengths] = useState(saved.strengths);
   const [teams, setTeams] = useState([]);
+  const [teamNames, setTeamNames] = useState({});
+  const [showAverage, setShowAverage] = useState(false);
+  const [selected, setSelected] = useState(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [scrollTick, setScrollTick] = useState(0);
   const resultsRef = useRef(null);
+  const inputRef = useRef(null);
 
   const names = useMemo(() => parseNames(namesText), [namesText]);
-
-  const handleGenerate = () => {
-    setCopied(false);
-    if (names.length < 2) {
-      setError('Unesi barem 2 imena (svako u novi red).');
-      setTeams([]);
-      return;
-    }
-    if (teamCount > names.length) {
-      setError(`Imaš ${names.length} igrača, ne mogu napraviti ${teamCount} timova.`);
-      setTeams([]);
-      return;
-    }
-    setError('');
-    const generated = splitIntoTeams(names, teamCount);
-    setTeams(generated);
-    setTimeout(() => {
-      if (resultsRef.current) {
-        resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
+  const duplicates = useMemo(() => findDuplicates(names), [names]);
+  const strengthOf = (name) => {
+    const value = strengths[nameKey(name)];
+    return STRENGTHS.includes(value) ? value : DEFAULT_STRENGTH;
   };
 
-  const handleReroll = () => {
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ text: namesText, teamCount, byStrength, strengths }));
+    } catch (e) {
+      // Bez pohrane alat i dalje radi, samo ne pamti popis.
+    }
+  }, [namesText, teamCount, byStrength, strengths]);
+
+  useEffect(() => {
+    if (scrollTick === 0 || !resultsRef.current) return;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultsRef.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }, [scrollTick]);
+
+  const nameOfTeam = (index) => (teamNames[index] || '').trim() || `${text.team} ${index + 1}`;
+
+  const generate = () => {
     setCopied(false);
-    setTeams(splitIntoTeams(names, teamCount));
+    setSelected(null);
+    if (names.length < 2 || teamCount > names.length) {
+      setError(names.length < 2 ? text.tooFew : text.tooManyTeams(names.length, teamCount));
+      setTeams([]);
+      if (inputRef.current) inputRef.current.focus();
+      return false;
+    }
+    setError('');
+    const players = names.map((name, id) => ({ id, name, strength: strengthOf(name) }));
+    setTeams(byStrength ? splitByStrength(players, teamCount) : splitRandom(players, teamCount));
+    setShowAverage(byStrength);
+    return true;
+  };
+
+  const handleGenerate = () => {
+    if (generate()) setScrollTick((tick) => tick + 1);
   };
 
   const handleClear = () => {
     setNamesText('');
+    setStrengths({});
     setTeams([]);
+    setTeamNames({});
+    setSelected(null);
     setError('');
-    setCopied(false);
   };
 
+  const selectPlayer = (team, index) => {
+    setCopied(false);
+    if (!selected || (selected.team === team && selected.index !== index)) {
+      setSelected({ team, index });
+      return;
+    }
+    if (selected.team !== team) setTeams(swapPlayers(teams, selected, { team, index }));
+    setSelected(null);
+  };
+
+  const moveSelected = (team) => {
+    setCopied(false);
+    setTeams(movePlayer(teams, selected, team));
+    setSelected(null);
+  };
+
+  const shareText = (bold) =>
+    formatTeams(teams, teams.map((_, i) => nameOfTeam(i)), 'statarena.app/generator-timova', bold);
+
   const handleCopy = async () => {
-    if (teams.length === 0) return;
-    const text = teams
-      .map((team, i) => `${TEAM_COLORS[i]?.label || `Tim ${i + 1}`}:\n${team.join('\n')}`)
-      .join('\n\n');
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(shareText(''));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.warn('Kopiranje nije uspjelo:', err);
+      setError(text.copyFailed);
     }
   };
 
-  const handleExample = () => {
-    setNamesText(
-      [
-        'Ivan',
-        'Marko',
-        'Luka',
-        'Petar',
-        'Tomislav',
-        'Ante',
-        'Josip',
-        'Mate',
-        'Filip',
-        'Domagoj',
-        'Nikola',
-        'Stipe',
-      ].join('\n')
-    );
-    setError('');
-  };
+  const selectedName = selected ? teams[selected.team][selected.index].name : '';
 
   return (
-    <div className="landing lp lp-tool">
+    <div className="landing lp lp-tool" data-i18n-ready="">
       <PublicPageNav />
 
       <section className="landing-hero gt-hero">
-        <span className="hero-eyebrow">Besplatno · Bez registracije · Radi na mobitelu</span>
-        <h1 className="landing-hero-title">
-          Generator timova - <span className="accent">nasumična podjela</span> u par klikova
-        </h1>
-        <p className="landing-hero-subtitle">
-          Unesi imena sudionika, odaberi broj timova i aplikacija će random
-          podijeliti igrače u balansirane grupe. Idealno za rekreativni nogomet,
-          školske sportove, team building radionice, kvizove, rođendane i sve
-          ostale situacije gdje trebaš brzu i pravednu podjelu na timove - bez
-          Excela, bez papirića, bez rasprave tko ide s kim.
-        </p>
+        <h1 className="landing-hero-title">{text.title}</h1>
+        <p className="landing-hero-subtitle">{text.lead}</p>
       </section>
 
       <section className="gt-tool-section">
         <div className="gt-tool">
           <div className="gt-tool-grid">
             <div className="gt-input-col">
-              <label htmlFor="gt-names" className="gt-label">
-                Imena igrača <span className="gt-label-hint">(svako u novi red ili odvojeno zarezom)</span>
-              </label>
+              <label htmlFor="gt-names" className="gt-label">{text.names}</label>
               <textarea
                 id="gt-names"
+                ref={inputRef}
                 className="gt-textarea"
-                placeholder={'Ivan\nMarko\nLuka\nPetar\n...'}
+                placeholder={text.placeholder}
                 value={namesText}
-                onChange={(e) => setNamesText(e.target.value)}
-                rows={10}
+                onChange={(e) => { setNamesText(e.target.value); setError(''); }}
+                rows={9}
+                aria-describedby="gt-hint"
               />
               <div className="gt-counter">
-                <span>{names.length} {names.length === 1 ? 'igrač' : 'igrača'}</span>
-                <button type="button" className="gt-link-btn" onClick={handleExample}>
-                  Ubaci primjer
-                </button>
-                {namesText && (
-                  <button type="button" className="gt-link-btn" onClick={handleClear}>
-                    Obriši sve
+                <strong aria-live="polite">{text.players(names.length)}</strong>
+                {namesText ? (
+                  <button type="button" className="gt-link-btn" onClick={handleClear}>{text.clear}</button>
+                ) : (
+                  <button type="button" className="gt-link-btn" onClick={() => { setNamesText(EXAMPLE.join('\n')); setError(''); }}>
+                    {text.example}
                   </button>
                 )}
               </div>
+              <p id="gt-hint" className="tg-hint">{text.hint}</p>
+              {duplicates.length > 0 && (
+                <p className="tg-notice" role="status">
+                  {text.duplicates(duplicates)}{' '}
+                  <button type="button" className="gt-link-btn" onClick={() => setNamesText(uniqueNames(names).join('\n'))}>
+                    {text.removeDuplicates}
+                  </button>
+                </p>
+              )}
             </div>
 
             <div className="gt-controls-col">
-              <label className="gt-label">Broj timova</label>
-              <div className="gt-team-picker">
-                {[2, 3, 4, 5, 6].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`gt-team-btn ${teamCount === n ? 'active' : ''}`}
-                    onClick={() => setTeamCount(n)}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-
-              <div className="gt-summary">
-                <div className="gt-summary-row">
-                  <span>Igrača po timu:</span>
-                  <strong>
-                    {names.length >= teamCount
-                      ? `~${Math.floor(names.length / teamCount)}${
-                          names.length % teamCount === 0 ? '' : `-${Math.ceil(names.length / teamCount)}`
-                        }`
-                      : '—'}
-                  </strong>
+              <fieldset className="tg-field">
+                <legend className="gt-label">{text.mode}</legend>
+                <div className="tg-modes">
+                  {[false, true].map((value) => (
+                    <button
+                      key={String(value)}
+                      type="button"
+                      className={`gt-team-btn ${byStrength === value ? 'active' : ''}`}
+                      onClick={() => setByStrength(value)}
+                      aria-pressed={byStrength === value}
+                    >
+                      {value ? text.byStrength : text.random}
+                    </button>
+                  ))}
                 </div>
-                <div className="gt-summary-row">
-                  <span>Ukupno timova:</span>
-                  <strong>{teamCount}</strong>
+                <p className="tg-hint">{byStrength ? text.byStrengthHint : text.randomHint}</p>
+              </fieldset>
+
+              <fieldset className="tg-field">
+                <legend className="gt-label">{text.teamCount}</legend>
+                <div className="tg-counts">
+                  {TEAM_COUNTS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`gt-team-btn ${teamCount === n ? 'active' : ''}`}
+                      onClick={() => { setTeamCount(n); setError(''); }}
+                      aria-pressed={teamCount === n}
+                    >
+                      {n}
+                    </button>
+                  ))}
                 </div>
-              </div>
+                {names.length >= teamCount && <p className="tg-hint">{text.perTeam(names.length, teamCount)}</p>}
+              </fieldset>
 
-              <button
-                type="button"
-                className="btn btn-primary btn-lg gt-generate-btn"
-                onClick={handleGenerate}
-              >
-                Promiješaj i podijeli
-              </button>
-
-              {error && <div className="gt-error">{error}</div>}
+              {!byStrength && (
+                <button type="button" className="btn btn-primary btn-lg gt-generate-btn" onClick={handleGenerate}>
+                  {text.generate}
+                </button>
+              )}
+              {!byStrength && error && <div className="gt-error" role="alert">{error}</div>}
             </div>
           </div>
+
+          {byStrength && (
+            <div className="tg-strength">
+              <h2>{text.strengthTitle}</h2>
+              <p className="tg-hint">{names.length > 0 ? text.strengthHint : text.strengthEmpty}</p>
+              <ul>
+                {uniqueNames(names).map((name) => (
+                  <li key={nameKey(name)}>
+                    <span>{name}</span>
+                    <div role="group" aria-label={text.strengthOf(name)}>
+                      {STRENGTHS.map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={strengthOf(name) === value ? 'active' : ''}
+                          onClick={() => setStrengths({ ...strengths, [nameKey(name)]: value })}
+                          aria-pressed={strengthOf(name) === value}
+                        >
+                          {value}
+                        </button>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="btn btn-primary btn-lg gt-generate-btn" onClick={handleGenerate}>
+                {text.generate}
+              </button>
+              {error && <div className="gt-error" role="alert">{error}</div>}
+            </div>
+          )}
         </div>
 
         {teams.length > 0 && (
-          <div className="gt-results" ref={resultsRef}>
+          <div className="gt-results tg-results" ref={resultsRef}>
             <div className="gt-results-header">
-              <h2>Podjela timova</h2>
+              <h2>{text.resultTitle}</h2>
               <div className="gt-results-actions">
-                <button type="button" className="btn btn-secondary" onClick={handleReroll}>
-                  <span role="img" aria-label="Ponovi">🔄</span> Promiješaj ponovo
-                </button>
+                <button type="button" className="btn btn-primary" onClick={generate}>{text.again}</button>
                 <button type="button" className="btn btn-secondary" onClick={handleCopy}>
-                  <span role="img" aria-label="Kopiraj">📋</span> {copied ? 'Kopirano!' : 'Kopiraj'}
+                  {copied ? text.copied : text.copy}
                 </button>
+                <a
+                  className="btn btn-secondary"
+                  href={`https://wa.me/?text=${encodeURIComponent(shareText('*'))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {text.whatsapp}
+                </a>
               </div>
             </div>
+            <p className="tg-swap-hint" role="status">
+              {selected ? text.swapSelected(selectedName) : text.swapHint}
+            </p>
 
-            <div className="gt-teams-grid">
-              {teams.map((team, i) => {
-                const color = TEAM_COLORS[i] || TEAM_COLORS[0];
+            <div className="tg-teams">
+              {teams.map((team, t) => {
+                const [background, color] = TEAM_COLORS[t];
                 return (
-                  <div
-                    key={i}
-                    className="gt-team-card"
-                    style={{ background: color.bg, borderColor: color.border }}
-                  >
-                    <h3 style={{ color: color.border }}>
-                      {color.label} <span className="gt-team-count">({team.length})</span>
-                    </h3>
-                    <ol className="gt-team-list">
-                      {team.map((name, j) => (
-                        <li key={j}>{name}</li>
-                      ))}
-                    </ol>
-                  </div>
+                  <section key={t} className="tg-team" aria-label={nameOfTeam(t)}>
+                    <header style={{ background, color }}>
+                      <input
+                        value={teamNames[t] === undefined ? `${text.team} ${t + 1}` : teamNames[t]}
+                        onChange={(e) => { setTeamNames({ ...teamNames, [t]: e.target.value }); setCopied(false); }}
+                        maxLength={24}
+                        aria-label={text.teamName(t + 1)}
+                      />
+                      <span>
+                        {showAverage && team.length > 0
+                          ? text.average(averageStrength(team).toFixed(1).replace('.', language === 'hr' ? ',' : '.'))
+                          : text.players(team.length)}
+                      </span>
+                    </header>
+                    <ul>
+                      {team.map((player, i) => {
+                        const active = Boolean(selected) && selected.team === t && selected.index === i;
+                        return (
+                          <li key={player.id}>
+                            <button
+                              type="button"
+                              className={active ? 'active' : ''}
+                              onClick={() => selectPlayer(t, i)}
+                              aria-pressed={active}
+                            >
+                              <span>{player.name}</span>
+                              {showAverage && <small>{player.strength}</small>}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {selected && selected.team !== t && (
+                      <button type="button" className="tg-move" onClick={() => moveSelected(t)}>
+                        {text.moveHere(selectedName)}
+                      </button>
+                    )}
+                  </section>
                 );
               })}
             </div>
@@ -253,239 +369,74 @@ const GeneratorTimova = () => {
 
       <section className="landing-section">
         <div className="section-header landing-section-header">
-          <h2>Za što sve možeš koristiti generator timova</h2>
-          <p className="landing-section-sub">
-            Nasumična podjela u timove nije samo za sport - koristan je svuda
-            gdje više ljudi treba brzo i pravedno razvrstati u grupe.
-          </p>
+          <h2>{text.howTitle}</h2>
         </div>
-
-        <div className="landing-features">
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Nogomet">⚽</span></div>
-            <h3>Rekreativni nogomet i mali sportovi</h3>
-            <p>
-              Mali nogomet, futsal, košarka na pola terena, odbojka na pijesku -
-              brza random podjela prije utakmice, bez sukoba i beskonačnog
-              biranja kapetana.
-            </p>
-          </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Škola">🎒</span></div>
-            <h3>Škola i vrtić - podjela razreda u grupe</h3>
-            <p>
-              Učitelji i odgajatelji: podijeli razred u radne grupe za projekt,
-              natjecanje ili igru. Svaki put drugačija kombinacija, bez
-              favoriziranja.
-            </p>
-          </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Posao">💼</span></div>
-            <h3>Team building i firmaške radionice</h3>
-            <p>
-              Organiziraš team building? Podijeli kolege u timove za escape
-              room, kviz ili radionicu - nitko ne može reći da je slagano
-              namjerno.
-            </p>
-          </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Kviz">🧠</span></div>
-            <h3>Kvizovi i pub quiz večeri</h3>
-            <p>
-              Organizator kviza? Ubaci sve prijavljene, odaberi broj ekipa i
-              rezultat je gotov - savršeno za nepoznate sudionike koji se
-              miješaju u ekipe.
-            </p>
-          </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Balon">🎈</span></div>
-            <h3>Rođendani i dječji tulumi</h3>
-            <p>
-              Potjere, štafete, potraga za blagom - svaka igra u timovima
-              počinje podjelom. Generator to riješi dok roditelji postavljaju
-              tortu.
-            </p>
-          </article>
-
-          <article className="landing-feature">
-            <div className="landing-feature-icon"><span role="img" aria-label="Kartice">🃏</span></div>
-            <h3>Društvene igre i turniri</h3>
-            <p>
-              Tabu, Activity, Pictionary, pikado turnir - svaka igra u kojoj
-              treba balansirano podijeliti prijatelje u ekipe da bi bilo
-              zanimljivo.
-            </p>
-          </article>
-        </div>
+        <ol className="tg-steps">
+          {text.steps.map(([title, body], i) => (
+            <li key={title} className="landing-step">
+              <div className="landing-step-num" aria-hidden="true">{i + 1}</div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="landing-section landing-section-alt">
-        <div className="section-header landing-section-header">
-          <h2>Kako radi generator timova</h2>
-          <p className="landing-section-sub">
-            Bez registracije, bez aplikacije za preuzimanje, bez skrivenih
-            troškova. Od unosa do rezultata - manje od 30 sekundi.
-          </p>
-        </div>
+      <section className="landing-section tg-text">
+        <h2>{text.fairTitle}</h2>
+        {text.fair.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <p>
+          {text.eloLink[0]}
+          <Link to="/podjela-ekipa-elo">{text.eloLink[1]}</Link>
+          {text.eloLink[2]}
+        </p>
+      </section>
 
-        <div className="landing-steps">
-          <div className="landing-step">
-            <div className="landing-step-num">1</div>
-            <h3>Unesi imena</h3>
-            <p>Upiši ili zalijepi imena igrača - svako u novi red ili odvojeno zarezom.</p>
-          </div>
-          <div className="landing-step">
-            <div className="landing-step-num">2</div>
-            <h3>Odaberi broj timova</h3>
-            <p>Klikni 2, 3, 4, 5 ili 6 - koliko god timova trebaš za svoju aktivnost.</p>
-          </div>
-          <div className="landing-step">
-            <div className="landing-step-num">3</div>
-            <h3>Promiješaj</h3>
-            <p>Algoritam nasumično razvrsta igrače u timove podjednakih veličina.</p>
-          </div>
-          <div className="landing-step">
-            <div className="landing-step-num">4</div>
-            <h3>Podijeli rezultat</h3>
-            <p>Kopiraj podjelu jednim klikom i pošalji ekipi u WhatsApp ili Viber.</p>
-          </div>
+      <section className="landing-section">
+        <div className="section-header landing-section-header">
+          <h2>{text.usesTitle}</h2>
+        </div>
+        <div className="landing-features">
+          {text.uses.map(([title, body]) => (
+            <article key={title} className="landing-feature">
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       <section id="faq" className="landing-section">
         <div className="section-header landing-section-header">
-          <h2>Često postavljena pitanja o generatoru timova</h2>
-          <p className="landing-section-sub">
-            Sve što trebaš znati prije nego što prvi put napraviš nasumičnu
-            podjelu sudionika u timove preko ovog alata.
-          </p>
+          <h2>{text.faqTitle}</h2>
         </div>
-
         <div className="faq-list">
-          <FaqItem question="Je li generator timova stvarno besplatan?">
-            <p>
-              Da, generator timova na StatArena platformi potpuno je besplatan
-              za svakoga. Ne tražimo registraciju, ne prikazujemo reklame i
-              nema nikakvog ograničenja na broj podjela. Koristi koliko god
-              puta trebaš za svoj trening, školski razred, team building,
-              pub kviz ili rođendanski tulum.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Koliko igrača mogu unijeti u generator?">
-            <p>
-              Praktički neograničeno - alat radi odlično i za 4 osobe i za
-              100 imena. Možeš unositi po jedno ime u red ili zalijepiti listu
-              odvojenu zarezima i točka-zarezima. Najviše se koristi za
-              podjele od 6 do 30 sudionika, što pokriva prosječnu nogometnu
-              ekipu, razred ili firmaški team building.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Koliko timova mogu napraviti odjednom?">
-            <p>
-              Generator podržava podjelu od 2 do 6 timova. Ako trebaš dvije
-              ekipe za mali nogomet, četiri grupe za kviz ili šest timova za
-              školsku štafetu - jedan klik i podjela je gotova. Raspodjela je
-              ravnomjerna, pa su timovi podjednake veličine (razlika nikad
-              veća od jednog igrača).
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Je li podjela stvarno nasumična?">
-            <p>
-              Da. Koristimo Fisher-Yates shuffle algoritam koji daje pravu
-              nasumičnu permutaciju sudionika prije raspodjele u timove.
-              Svaki klik na "Promiješaj ponovo" generira novu random kombinaciju,
-              tako da možeš pogurati do one podjele koja svima odgovara ako
-              se baš neka činila neuravnotežena.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Pamti li alat moje igrače i prošle podjele?">
-            <p>
-              Ne, ovaj generator je bez registracije i ništa se ne sprema na
-              server - sve radi u tvom pregledniku. Ako organiziraš
-              rekreativni nogomet s istom ekipom iz tjedna u tjedan i želiš
-              pratiti statistiku, rezultate i rang listu, preporučamo da
-              otvoriš besplatan StatArena račun - aplikacija je dizajnirana
-              upravo za to.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Radi li generator na mobitelu?">
-            <p>
-              Da, alat je potpuno responzivan i radi bez problema na Android
-              i iOS pametnim telefonima, tabletima i stolnim računalima u
-              svakom modernom pregledniku. Možeš ga dodati i kao prečac na
-              početni zaslon pa funkcionira kao aplikacija - bez instalacije
-              iz Trgovine Play ili App Storea.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Radi li podjela balansirane timove po jačini?">
-            <p>
-              Ovaj javni generator radi čisto nasumičnu podjelu, bez obzira
-              na vještinu igrača. Ako organiziraš rekreativni nogomet i želiš
-              da algoritam balansira timove prema snazi igrača
-              (ELO rejting), to radi naša glavna
-              StatArena aplikacija - automatski uzima stvarne podatke iz
-              prošlih termina i slaže balansirane ekipe.
-            </p>
-          </FaqItem>
-
-          <FaqItem question="Mogu li podijeliti rezultat ekipi?">
-            <p>
-              Naravno. Nakon podjele klikni "Kopiraj" i dobit ćeš tekst
-              spreman za lijepljenje u WhatsApp, Viber, Messenger, e-mail ili
-              gdje god komunicirate s ekipom. Svaki tim ima svoju boju i
-              listu igrača pa je rezultat pregledan i bez dodatnog
-              formatiranja.
-            </p>
-          </FaqItem>
+          {text.faqs.map(([question, answer]) => (
+            <FaqItem key={question} question={question}><p>{answer}</p></FaqItem>
+          ))}
         </div>
       </section>
 
       <section className="landing-cta">
-        <h2>Organiziraš rekreativni nogomet s istom ekipom?</h2>
-        <p>
-          Ako ista ekipa igra svaki tjedan, StatArena ti može napraviti puno
-          više od nasumične podjele - balansirane timove po statistici igrača,
-          raspored termina, MVP rang listu i arhivu cijele sezone. Sve
-          besplatno.
-        </p>
+        <h2>{text.ctaTitle}</h2>
+        <p>{text.ctaText}</p>
         <div className="landing-cta-actions">
-          <Link to="/register" className="btn btn-primary btn-lg">
-            Registriraj svoju ekipu besplatno
-          </Link>
-          <Link to="/" className="btn btn-secondary btn-lg">
-            Saznaj više o StatAreni
-          </Link>
+          <Link to="/register" className="btn btn-primary btn-lg">{text.cta}</Link>
+          <Link to="/" className="btn btn-secondary btn-lg">{text.more}</Link>
         </div>
       </section>
 
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <div className="landing-footer-brand">
-            <span className="landing-logo-mark" role="img" aria-label="Nogometna lopta">⚽</span>
+            <span className="landing-logo-mark" role="img" aria-label={text.ball}>⚽</span>
             <span className="landing-logo-text">StatArena</span>
-            <span className="landing-footer-tag">Aplikacija za rekreativni nogomet</span>
+            <span className="landing-footer-tag">{text.footerTag}</span>
           </div>
           <div className="landing-footer-links">
-            <Link to="/">Početna</Link>
-            <Link to="/generator-timova">Generator timova</Link>
-            <Link to="/raspored-turnira">Raspored turnira</Link>
-            <Link to="/semafor-online">Online semafor</Link>
-            <Link to="/login">Prijava</Link>
-            <Link to="/register">Registracija</Link>
+            {text.footer.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
           </div>
-          <div className="landing-footer-copy">
-            © {new Date().getFullYear()} StatArena · statarena.app
-          </div>
+          <div className="landing-footer-copy">© {new Date().getFullYear()} StatArena · statarena.app</div>
         </div>
       </footer>
     </div>
@@ -493,4 +444,3 @@ const GeneratorTimova = () => {
 };
 
 export default GeneratorTimova;
-

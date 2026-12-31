@@ -34,7 +34,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { languageFromPath, pathForLanguage } from './utils/language';
 import { lazyPage } from './utils/lazyPage';
 import { hasSession } from './utils/session';
-import { APP_VERSION, APP_COMMIT } from './version';
+import { APP_VERSION, BUILD_DATE } from './version';
 
 const MainApp = lazyPage(() => import('./MainApp'));
 const DirectoryPage = lazyPage(() => import('./components/DirectoryPage'));
@@ -83,8 +83,8 @@ export const AppContent = ({ language, children }) => (
       ))}
       <Route component={Fallback} />
     </Switch>
-    <div className="version-badge" title={`Build: ${APP_COMMIT}`}>
-      v{APP_VERSION} · {APP_COMMIT}
+    <div className="version-badge" title={BUILD_DATE}>
+      {APP_VERSION}
     </div>
     {children}
   </LanguageProvider>
