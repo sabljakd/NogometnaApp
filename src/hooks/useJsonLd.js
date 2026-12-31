@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
+import { collectJsonLd } from './useSeo';
+import { useTranslation } from '../contexts/LanguageContext';
 
 export const useJsonLd = (id, data) => {
-  const serialized = data ? JSON.stringify(data) : null;
+  // Podaci su na hrvatskom, pa se na engleskim stranicama izostavljaju.
+  const { language } = useTranslation();
+  if (language === 'hr') collectJsonLd(data);
+  const serialized = data && language === 'hr' ? JSON.stringify(data) : null;
 
   useEffect(() => {
     if (!id || !serialized) return undefined;

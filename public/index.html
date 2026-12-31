@@ -20,50 +20,29 @@
               + window.location.search
               + window.location.hash;
             window.location.replace(target);
+            return;
+          }
+          // Tko je sam odabrao engleski, dobiva ga i na linkovima bez /en.
+          var path = window.location.pathname;
+          if (window.localStorage.getItem('statarena-jezik') === 'en' && !/^\/en(\/|$)/.test(path)) {
+            window.location.replace('/en' + (path === '/' ? '' : path)
+              + window.location.search + window.location.hash);
           }
         } catch (e) { /* no-op */ }
       })();
     </script>
 
-    <title>StatArena - Rekreativni nogomet, raspored i statistika</title>
-    <meta
-      name="description"
-      content="StatArena - besplatna aplikacija za rekreativni nogomet. Organiziraj raspored termina, automatski podijeli timove, prati statistiku igraca i MVP rang listu."
-    />
-    <meta
-      name="keywords"
-      content="nogomet, aplikacija za nogomet, raspored nogometnih termina, podjela timova, rang lista igraca, statistika nogomet, mali nogomet, rekreativni nogomet, nogometni termini, StatArena"
-    />
+    <!-- Naslov, opis, adrese i tekst svake stranice upisuje scripts/prerender.js
+         nakon builda, iz src/seo/pages.js. -->
+    <title>StatArena</title>
     <meta name="author" content="StatArena" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://statarena.app/" />
-
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="hr_HR" />
     <meta property="og:site_name" content="StatArena" />
-    <meta property="og:url" content="https://statarena.app/" />
-    <meta
-      property="og:title"
-      content="StatArena - Rekreativni nogomet, raspored i statistika"
-    />
-    <meta
-      property="og:description"
-      content="Besplatna aplikacija za organizaciju nogometnih termina: raspored, automatska podjela timova, statistika igraca i MVP rang lista."
-    />
     <meta property="og:image" content="https://statarena.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="StatArena | Aplikacija za rekreativni nogomet" />
-    <meta
-      name="twitter:description"
-      content="Raspored termina, podjela timova, statistika i rang lista igraca - sve na jednom mjestu."
-    />
     <meta name="twitter:image" content="https://statarena.app/og-image.png" />
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" />
 
     <link rel="icon" type="image/x-icon" href="%PUBLIC_URL%/favicon.ico?v=2" />
     <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/icon-192.png?v=2" />
@@ -71,135 +50,22 @@
     <link rel="apple-touch-icon" sizes="192x192" href="%PUBLIC_URL%/icon-192.png?v=2" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-    <!-- Critical CSS: sprječava bijeli bljesak (FOUC) prije nego React bundle preuzme kontrolu.
-         SEO fallback ispod ostaje u DOM-u radi crawlera, ali nije vidljiv korisnicima. -->
+    <!-- Sprječava bijeli bljesak prije nego se učita CSS. -->
     <style>
       html, body {
-        background: #05070a;
+        background: #154a2c;
         color: #f1f5f9;
         margin: 0;
         padding: 0;
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       }
-      #seo-fallback {
-        position: absolute !important;
-        width: 1px !important;
-        height: 1px !important;
-        max-width: 1px !important;
-        padding: 0 !important;
-        margin: -1px !important;
-        overflow: hidden !important;
-        clip: rect(0, 0, 0, 0) !important;
-        white-space: nowrap !important;
-        border: 0 !important;
-        background: transparent !important;
-      }
     </style>
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "StatArena",
-        "alternateName": "StatArena nogometna aplikacija",
-        "url": "https://statarena.app",
-        "description": "Besplatna web aplikacija za organizaciju rekreativnog nogometa: raspored termina, automatska podjela timova, statistika igraca i rang lista.",
-        "applicationCategory": "SportsApplication",
-        "operatingSystem": "Web",
-        "inLanguage": "hr",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "EUR"
-        },
-        "featureList": [
-          "Raspored nogometnih termina",
-          "Automatska podjela timova",
-          "Statistika igraca",
-          "MVP rang lista",
-          "Arhiva sezona",
-          "Vise timova na jednom racunu"
-        ]
-      }
-    </script>
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "StatArena",
-        "url": "https://statarena.app",
-        "logo": "https://statarena.app/icon-512.png"
-      }
-    </script>
   </head>
   <body>
     <noscript>
-      Za koristenje StatArena aplikacije potrebno je omoguciti JavaScript u vasem pregledniku.
+      Za korištenje aplikacije StatArena uključi JavaScript u pregledniku.
     </noscript>
 
-    <div id="root">
-      <!--
-        SEO fallback sadrzaj - prikazuje se crawlerima i korisnicima dok se React ne montira.
-        React ce ovaj sadrzaj zamijeniti pri prvom renderu.
-      -->
-      <div id="seo-fallback" style="max-width:900px;margin:40px auto;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;background:#fff;line-height:1.6">
-        <header>
-          <h1>StatArena - aplikacija za rekreativni nogomet</h1>
-          <p>
-            <strong>StatArena</strong> je besplatna web aplikacija za organizaciju
-            rekreativnog nogometa. Zakazi termine, pravedno podijeli timove,
-            prati statistiku igraca i MVP rang listu - sve na jednom mjestu.
-          </p>
-        </header>
-
-        <section>
-          <h2>Kljucne mogucnosti aplikacije</h2>
-          <ul>
-            <li><strong>Raspored nogometnih termina</strong> - jedan link na kojem ekipa vidi kada se igra, gdje i tko je s kim.</li>
-            <li><strong>Automatska podjela timova</strong> - pametan algoritam dijeli igrace u balansirane timove prema njihovoj statistici.</li>
-            <li><strong>Statistika igraca</strong> - golovi, asistencije, pobjede i prosjek po utakmici.</li>
-            <li><strong>MVP rang lista</strong> - automatski se azurira nakon svake utakmice.</li>
-            <li><strong>Arhiva sezona</strong> - sve prosle sezone ostaju zapisane i usporedive.</li>
-            <li><strong>Vise timova na jednom racunu</strong> - idealno za organizatore vise ekipa.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Za koga je StatArena namijenjena</h2>
-          <p>
-            Aplikacija je idealna za organizatore rekreativnih nogometnih termina,
-            kapetane malonogometnih ekipa, skolske i firmaske lige te sve koji
-            zele transparentnu statistiku i pravedno podijeljene timove.
-          </p>
-        </section>
-
-        <nav aria-label="Glavna navigacija">
-          <h2>Pocni odmah</h2>
-          <ul>
-            <li><a href="/generator-timova">Generator timova</a></li>
-            <li><a href="/raspored-turnira">Raspored turnira</a></li>
-            <li><a href="/semafor-online">Semafor online</a></li>
-            <li><a href="/koji-si-igrac">Koji si tip igraca</a></li>
-            <li><a href="/penalty-shootout">Penalty shootout</a></li>
-            <li><a href="/nogomandala">Nogomandala</a></li>
-            <li><a href="/directory">Direktorij timova</a></li>
-            <li><a href="/pravila-privatnosti">Pravila privatnosti</a></li>
-            <li><a href="/uvjeti-koristenja">Uvjeti koristenja</a></li>
-          </ul>
-        </nav>
-
-        <footer>
-          <h2>Vise informacija</h2>
-          <p>
-            StatArena je izradjena uz pomoc otvorenih web tehnologija.
-            Vise o standardima koje koristimo:
-            <a href="https://developer.mozilla.org/hr/docs/Web" rel="noopener" target="_blank">MDN Web Docs</a>,
-            <a href="https://schema.org/SoftwareApplication" rel="noopener" target="_blank">Schema.org</a>.
-          </p>
-          <p><small>&copy; StatArena. Sva prava pridrzana.</small></p>
-        </footer>
-      </div>
-    </div>
+    <div id="root"></div>
   </body>
 </html>

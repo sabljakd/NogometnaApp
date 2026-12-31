@@ -1,7 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-
-const STORAGE_KEY = 'statarena-language';
-const SUPPORTED_LANGUAGES = ['hr', 'en'];
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import { switchLanguage } from '../utils/language';
 
 const translations = {
   hr: {
@@ -70,9 +68,6 @@ const translations = {
       remembered: 'Sjetio si se?',
     },
     landing: {
-      seoTitle: 'StatArena - Rekreativni nogomet, raspored i statistika',
-      seoDescription:
-        'Besplatna aplikacija za rekreativni nogomet. Organiziraj raspored termina, podijeli timove automatski, prati statistiku igrača i MVP rang listu.',
       toolsMenu: [
         ['Generator timova', 'Nasumična podjela igrača u timove - bez registracije.'],
         ['Raspored turnira', 'Generator rasporeda svi protiv svih i kup sustav.'],
@@ -113,7 +108,7 @@ const translations = {
         ['Zakaži termin', 'Datum, sat i dvorana. Označi tko igra i dobiješ dvije podjednako jake ekipe.'],
         ['Prati statistiku', 'Unesi rezultat i aplikacija automatski ažurira statistiku i rang listu.'],
       ],
-      audienceTitle: 'Za koga je StatArena?',
+      audienceTitle: 'Aplikacija za rekreativni nogomet: za koga je?',
       audience: [
         ['Firma koja igra nogomet srijedom', 'Umjesto kaosa u grupnom chatu, jedan link s terminom, ekipama i rezultatima.'],
         ['Ekipa prijatelja', 'Cijela sezona zapisana. Tko je MVP? Tko ima najviše golova? Sve piše.'],
@@ -140,6 +135,7 @@ const translations = {
       privacyRules: 'Pravila privatnosti',
       terms: 'Uvjeti korištenja',
       deleteAccount: 'Brisanje računa',
+      eloPage: 'Kako ELO slaže ekipe',
       footballWiki: 'Nogomet (Wikipedia)',
       footballFederation: 'Hrvatski nogometni savez',
     },
@@ -177,7 +173,7 @@ const translations = {
         ['Podaci koje spremamo', 'Kada otvoriš račun, spremamo osnovne podatke potrebne za rad aplikacije: email adresu, korisnički identifikator, ime ili prikazno ime i vrijeme kreiranja ili ažuriranja profila. Kada kreiraš ili koristiš tim, spremamo podatke o timu, igračima, članovima, rasporedu, utakmicama i statistikama.'],
         ['Zašto ih koristimo', 'Podatke koristimo za prijavu, verifikaciju računa, prikaz tvojih timova, povezivanje pozvanih igrača s njihovim računom, vođenje statistike i osnovnu administraciju aplikacije. Ne prodajemo korisničke podatke.'],
         ['Tko može vidjeti podatke', 'Javni timovi i njihove statistike mogu biti vidljivi posjetiteljima koji imaju link ili pregledavaju direktorij. Podaci privatnih i zaključanih timova trebaju se koristiti samo u skladu s postavkama pristupa tima. Vlasnik tima vidi i upravlja podacima članova svojeg tima.'],
-        ['Servisi koje koristimo', 'StatArena koristi Firebase (Google) za prijavu i bazu podataka te Vercel za objavu stranice. Fontovi se učitavaju s Googleovih poslužitelja, a GIF-ovi na stranici tima s Giphyja. Ti servisi pritom primaju tehničke podatke poput IP adrese. Ako pristaneš, koristimo i Google Analytics.'],
+        ['Servisi koje koristimo', 'StatArena koristi Firebase (Google) za prijavu i bazu podataka te Vercel za objavu stranice. GIF-ovi na stranici tima učitavaju se s Giphyja. Ti servisi pritom primaju tehničke podatke poput IP adrese. Ako pristaneš, koristimo i Google Analytics.'],
         ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove i napredak u igri Nogomandala.'],
         ['Brisanje i kontakt', 'Možeš zatražiti izvoz, ispravak ili brisanje svojih podataka. Za zahtjev pošalji email s email adrese povezane s računom.'],
       ],
@@ -262,9 +258,6 @@ const translations = {
       remembered: 'Remembered it?',
     },
     landing: {
-      seoTitle: 'StatArena - Recreational football schedule and stats',
-      seoDescription:
-        'A free app for recreational football. Organize sessions, split teams automatically, track player stats and MVP rankings.',
       toolsMenu: [
         ['Team generator', 'Randomly split players into teams - no registration required.'],
         ['Tournament schedule', 'Round-robin and knockout schedule generator.'],
@@ -305,7 +298,7 @@ const translations = {
         ['Schedule a session', 'Date, time and venue. Mark who is playing and get two evenly matched teams.'],
         ['Track stats', 'Enter the result and the app automatically updates stats and the leaderboard.'],
       ],
-      audienceTitle: 'Who is StatArena for?',
+      audienceTitle: 'A recreational football app: who is it for?',
       audience: [
         ['A company team playing on Wednesdays', 'Instead of group chat chaos, use one link with the session, teams and results.'],
         ['A group of friends', 'The whole season is recorded. Who is MVP? Who scored the most goals? It is all written down.'],
@@ -332,6 +325,7 @@ const translations = {
       privacyRules: 'Privacy policy',
       terms: 'Terms of use',
       deleteAccount: 'Account deletion',
+      eloPage: 'How ELO builds the teams',
       footballWiki: 'Football (Wikipedia)',
       footballFederation: 'Croatian Football Federation',
     },
@@ -369,7 +363,7 @@ const translations = {
         ['Data we store', 'When you create an account, we store the basic data required for the app to work: email address, user identifier, name or display name, and profile creation or update time. When you create or use a team, we store team, player, member, schedule, match and statistics data.'],
         ['Why we use it', 'We use data for login, account verification, showing your teams, connecting invited players with their accounts, keeping statistics and basic app administration. We do not sell user data.'],
         ['Who can see the data', 'Public teams and their statistics may be visible to visitors who have a link or browse the directory. Data from private and locked teams should only be used according to the team access settings. The team owner can view and manage data for members of that team.'],
-        ['Services we use', 'StatArena uses Firebase (Google) for login and the database, and Vercel to host the site. Fonts are loaded from Google servers and GIFs on the team page from Giphy. These services receive technical data such as your IP address. If you agree, we also use Google Analytics.'],
+        ['Services we use', 'StatArena uses Firebase (Google) for login and the database, and Vercel to host the site. GIFs on the team page are loaded from Giphy. These services receive technical data such as your IP address. If you agree, we also use Google Analytics.'],
         ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams and Nogomandala progress.'],
         ['Deletion and contact', 'You can request export, correction or deletion of your data. Send the request from the email address connected to your account.'],
       ],
@@ -392,6 +386,57 @@ const translations = {
 
 const staticTextTranslations = {
   en: {
+    'Da. Semafor je besplatan i radi direktno u pregledniku. Ne trebaš instalirati aplikaciju, otvarati račun ni spremati podatke.': 'Yes. The scoreboard is free and runs directly in the browser. You do not need to install an app, open an account or save any data.',
+    'Mogu li koristiti semafor na TV-u?': 'Can I use the scoreboard on a TV?',
+    'Možeš. Otvori stranicu na laptopu, tabletu ili mobitelu, spoji uređaj na TV i uključi full-screen prikaz. Semafor je napravljen tako da rezultat i vrijeme budu veliki i čitljivi.': 'You can. Open the page on a laptop, tablet or phone, connect the device to a TV and turn on full screen. The scoreboard is designed so that the score and the time are large and easy to read.',
+    'Radi li brojač vremena za poluvremena?': 'Does the timer work for halves?',
+    'Da. Možeš postaviti trajanje poluvremena, prebaciti broj poluvremena i resetirati timer između dijelova utakmice. Timer može odbrojavati prema nuli ili brojati prema gore.': 'Yes. You can set the length of a half, switch the half number and reset the timer between parts of the match. The timer can count down to zero or count up.',
+    'Ima li semafor zvuk na kraju vremena?': 'Does the scoreboard make a sound at the end?',
+    'Da. Ako je zvuk uključen, semafor pusti kratki signal kada timer dođe do kraja. Preglednik može tražiti korisničku interakciju prije reprodukcije zvuka, što je standardna sigurnosna postavka.': 'Yes. If sound is on, the scoreboard plays a short signal when the timer runs out. The browser may ask you to interact with the page before it plays sound, which is a standard security setting.',
+    'Ne. Ovaj online semafor je brz javni alat i ne sprema rezultat. Ako želiš trajno pratiti rezultate, statistiku igrača i rang listu, koristi glavni StatArena timski sustav.': 'No. This online scoreboard is a quick public tool and does not save the result. If you want to keep track of results, player stats and a leaderboard, create a team on StatArena.',
+    'Praktički neograničeno - alat radi odlično i za 4 osobe i za 100 imena. Možeš unositi po jedno ime u red ili zalijepiti listu odvojenu zarezima i točka-zarezima. Najviše se koristi za podjele od 6 do 30 sudionika, što pokriva prosječnu nogometnu ekipu, razred ili firmaški team building.': 'Practically unlimited - the tool works just as well for 4 people as for 100 names. You can enter one name per line or paste a list separated by commas or semicolons. It is mostly used for 6 to 30 participants, which covers a typical football group, a school class or a company team building.',
+    'Generator podržava podjelu od 2 do 6 timova. Ako trebaš dvije ekipe za mali nogomet, četiri grupe za kviz ili šest timova za školsku štafetu - jedan klik i podjela je gotova. Raspodjela je ravnomjerna, pa su timovi podjednake veličine (razlika nikad veća od jednog igrača).': 'The generator can make 2 to 6 teams. Whether you need two sides for a small-sided match, four groups for a quiz or six teams for a school relay, one click and the split is ready. Players are spread evenly, so team sizes never differ by more than one player.',
+    'Da. Koristimo Fisher-Yates shuffle algoritam koji daje pravu nasumičnu permutaciju sudionika prije raspodjele u timove. Svaki klik na "Promiješaj ponovo" generira novu random kombinaciju, tako da možeš pogurati do one podjele koja svima odgovara ako se baš neka činila neuravnotežena.': 'Yes. We use the Fisher-Yates shuffle, which puts the participants in a truly random order before splitting them into teams. Every click on "Shuffle again" gives a new random combination, so you can keep going until you get a split that suits everyone.',
+    'Ne, ovaj generator je bez registracije i ništa se ne sprema na server - sve radi u tvom pregledniku. Ako organiziraš rekreativni nogomet s istom ekipom iz tjedna u tjedan i želiš pratiti statistiku, rezultate i rang listu, preporučamo da otvoriš besplatan StatArena račun - aplikacija je dizajnirana upravo za to.': 'No, this generator needs no registration and nothing is saved on a server - everything runs in your browser. If you organize football with the same group every week and want to track stats, results and a leaderboard, we recommend opening a free StatArena account, because the app was built for exactly that.',
+    'Da, alat je potpuno responzivan i radi bez problema na Android i iOS pametnim telefonima, tabletima i stolnim računalima u svakom modernom pregledniku. Možeš ga dodati i kao prečac na početni zaslon pa funkcionira kao aplikacija - bez instalacije iz Trgovine Play ili App Storea.': 'Yes, the tool adapts to any screen and works on Android and iOS phones, tablets and desktop computers in every modern browser. You can also add it to your home screen as a shortcut and use it like an app, without installing anything from Google Play or the App Store.',
+    'Ovaj javni generator radi čisto nasumičnu podjelu, bez obzira na vještinu igrača. Ako organiziraš rekreativni nogomet i želiš da algoritam balansira timove prema snazi igrača (ELO rejting), to radi naša glavna StatArena aplikacija - automatski uzima stvarne podatke iz prošlih termina i slaže balansirane ekipe.': 'This public generator splits players purely at random, regardless of skill. If you organize recreational football and want teams balanced by player strength (ELO rating), the main StatArena app does that - it uses real data from past matches to build balanced teams.',
+    'Naravno. Nakon podjele klikni "Kopiraj" i dobit ćeš tekst spreman za lijepljenje u WhatsApp, Viber, Messenger, e-mail ili gdje god komunicirate s ekipom. Svaki tim ima svoju boju i listu igrača pa je rezultat pregledan i bez dodatnog formatiranja.': 'Of course. After the split, click "Copy" to get text ready to paste into WhatsApp, Viber, Messenger, email or wherever your group talks. Every team has its own color and list of players, so the result is easy to read without extra formatting.',
+    'Vikend turnir 5x5 ili 6x6, firmaški kup, turnir u dvorani - upiši ekipe, odaberi kup ili svi protiv svih, dobiješ gotov raspored po kolima i terenima.': 'A weekend 5-a-side or 6-a-side tournament, a company cup, an indoor tournament - enter the teams, choose cup or round robin and get a finished schedule by round and pitch.',
+    'Organiziraš mini ligu s istom ekipom kroz sezonu? Round-robin raspored svi protiv svih s opcijom dvokružnog sustava (domaća/gostujuća utakmica) - kao u pravoj HNL.': 'Running a mini league with the same teams all season? A round robin schedule with the option of a double round (home and away) - just like in a real league.',
+    'Team building s više odjela? Odaberi kup sustav, alat raspoređuje eliminacije s četvrtfinalom, polufinalom i finalom - bez potrebe za ručnim ždrijebom.': 'A team building with several departments? Choose the cup format and the tool arranges the knockout rounds with quarter-finals, semi-finals and a final - no manual draw needed.',
+    'Razredni turnir, fakultetska liga, sveučilišno prvenstvo - generator radi za bilo koji broj ekipa od 2 do 32, s vremenskim slotovima po kolu.': 'A class tournament, a faculty league, a university championship - the generator works for any number of teams from 2 to 32, with time slots for each round.',
+    'Raspored utakmica radi identično za sve ekipne sportove. Košarkaški 3x3 turnir, odbojka na pijesku, rukometni kup - isti alat, ista logika.': 'The match schedule works the same way for every team sport. A 3x3 basketball tournament, beach volleyball, a handball cup - same tool, same logic.',
+    'Kafićko natjecanje u pikadu, bilijar turnir između kvartovskih ekipa ili stolnotniski kup - round-robin ili eliminacija, raspored spreman u 20 sekundi.': 'A darts night at the local bar, a pool tournament between neighborhood teams or a table tennis cup - round robin or knockout, with the schedule ready in 20 seconds.',
+    'svi protiv svih': 'round robin',
+    '(round-robin) znači da svaka ekipa odigra utakmicu sa svakom drugom - kao u HNL-u ili Ligi prvaka u grupnoj fazi. Idealno kad imaš manji broj ekipa (3-12) i dovoljno vremena.': 'means that every team plays a match against every other team, as in a league. Ideal when you have fewer teams (3-12) and enough time.',
+    'Kup sustav': 'Knockout',
+    '(eliminacija) znači da tko izgubi - ispada. Brže se odvija, dobar za veći broj ekipa i vikend turnire, ali ekipe igraju manje utakmica.': 'means that whoever loses is out. It is faster and suits more teams and weekend tournaments, but the teams play fewer matches.',
+    'Alat podržava od 2 do 32 ekipe, što pokriva praktički svaki rekreativni nogometni turnir, firmaški kup ili mini ligu. Kod kup sustava, ako broj ekipa nije potencija broja 2 (4, 8, 16, 32), najboljim seedovima se dodjeljuje slobodan prolaz (bye) u sljedeće kolo - standardno pravilo u turnirskom formatu.': 'The tool supports 2 to 32 teams, which covers practically every recreational football tournament, company cup or mini league. In the cup format, if the number of teams is not a power of 2 (4, 8, 16, 32), the top seeds get a bye into the next round - the standard rule in tournaments.',
+    'U jednokružnom sustavu svaka ekipa igra sa svakom jedanput (npr. 6 ekipa = 15 utakmica). U dvokružnom svaka ekipa igra sa svakom dvaput - jednom kao domaćin, jednom kao gost (npr. 6 ekipa = 30 utakmica). Koristi se u HNL-u i većini pravih liga. Uključi ovu opciju ako organiziraš sezonu koja traje više tjedana.': 'In a single round, every team plays every other team once (for example 6 teams = 15 matches). In a double round, every team plays every other team twice - once at home and once away (for example 6 teams = 30 matches). Most real leagues use it. Turn this option on if your season lasts several weeks.',
+    'Da. U naprednim postavkama upišeš broj terena (do 8) i alat raspoređuje utakmice iz istog kola paralelno. Ako imaš 4 ekipe i 2 terena, obje utakmice prvog kola igraju se istovremeno, što drastično skraćuje trajanje turnira. Posebno korisno za vikend turnire ili sportski dan u firmi.': 'Yes. In the advanced settings you enter the number of pitches (up to 8) and the tool schedules matches of the same round in parallel. With 4 teams and 2 pitches, both first-round matches are played at the same time, which makes the tournament much shorter. Especially useful for weekend tournaments or a company sports day.',
+    'Da. Upišeš vrijeme početka turnira, trajanje utakmice i pauzu između kola, a generator ispiše točno vrijeme za svaku utakmicu. Ako imaš više terena, to se također uzima u obzir - utakmice koje idu paralelno imaju isto vrijeme početka. Savršeno za printanje rasporeda i objavu na grupi.': 'Yes. You enter the start time, the match length and the break between rounds, and the generator prints the exact time of every match. If you have several pitches, that is taken into account too - parallel matches start at the same time. Perfect for printing the schedule and sharing it with the group.',
+    'Naravno. Klikni "Isprintaj" i dobiješ čistu verziju za papir, bez navigacije i ostalih elemenata stranice - samo raspored po kolima s vremenima i ekipama. Idealno za zalijepiti na oglasnu ploču kluba, dvorane ili terena.': 'Of course. Click "Print" to get a clean version for paper, without the navigation and other parts of the page - just the schedule by round with times and teams. Ideal for the notice board at the club, sports hall or pitch.',
+    'Da, iako smo ga dizajnirali za rekreativni nogomet, logika rasporeda je ista za sve ekipne sportove - košarku, futsal, odbojku, rukomet, hokej, pikado, bilijar, stolni tenis. Bilo koji turnir ili liga u kojoj se ekipe uparuju po utakmicama, može koristiti ovaj alat.': 'Yes. We designed it for recreational football, but the scheduling logic is the same for all team sports - basketball, futsal, volleyball, handball, hockey, darts, pool, table tennis. Any tournament or league where teams are paired into matches can use this tool.',
+    'Ne, ovaj generator rasporeda je potpuno anoniman - sve radi u tvom pregledniku i ništa se ne sprema. Ako organiziraš rekreativni nogomet s istom ekipom i želiš pratiti rezultate, statistiku igrača, MVP rang listu i arhivu cijele sezone, preporučamo da otvoriš besplatan StatArena račun - aplikacija je dizajnirana upravo za trajno praćenje rekreativnih klubova i ekipa.': 'No, this schedule generator is completely anonymous - everything runs in your browser and nothing is saved. If you organize football with the same group and want to track results, player stats, an MVP leaderboard and a full season archive, we recommend opening a free StatArena account.',
+    'Da. Za svi protiv svih koristimo klasičan circle (Berger) metod koji garantira da svaka ekipa odigra svaku utakmicu točno onoliko puta koliko si odabrao, i da je broj domaćih/gostujućih utakmica balansiran. Za kup sustav koristimo nasumični ždrijeb s automatskim rasporedom slobodnih prolaza (bye) prema standardnom turnirskom pravilu - najviši seedovi ne idu jedni protiv drugih u prvoj rundi.': 'Yes. For round robin we use the classic circle (Berger) method, which guarantees that every team plays every match exactly as many times as you chose and that home and away matches are balanced. For the cup we use a random draw with byes assigned automatically by the standard tournament rule - the top seeds do not meet in the first round.',
+    'Ako tvoja ekipa igra svaki tjedan, StatArena ti može napraviti puno više od rasporeda turnira - balansirane timove po statistici igrača, MVP rang listu, arhivu sezone i sve rezultate na jednom mjestu. Sve besplatno.': 'If your group plays every week, StatArena can do much more than a tournament schedule - balanced teams based on player stats, an MVP leaderboard, a season archive and all results in one place. All for free.',
+    'Da. Igra radi direktno u pregledniku, bez instalacije i bez registracije. Možeš je igrati odmah, koliko god puta želiš.': 'Yes. The game runs directly in the browser, with no installation and no sign-up. You can play right away, as many times as you like.',
+    'Naizmjenično pucaš i braniš protiv kompjutera. Dok pucaš, klikni negdje u gol da uputiš udarac - što bliže uglu to bolja šansa za gol. Dok braniš, odaberi stranu na koju ćeš skočiti (lijevo, sredina ili desno) prije nego AI uputi udarac.': 'You take turns shooting and saving against the computer. When you shoot, click somewhere in the goal to place the ball - the closer to the corner, the better the chance to score. When you save, choose the side to dive to (left, middle or right) before the computer shoots.',
+    'Koliko traje jedan meč?': 'How long is one match?',
+    'Klasično 5 udaraca i 5 obrana za svaku stranu. Ako je nakon regularnog dijela izjednačeno, ide se u sudden death - prvi koji promaši, izgubio je.': 'The classic 5 shots and 5 saves for each side. If it is still level after that, it goes to sudden death - the first to miss loses.',
+    'Sprema li se statistika?': 'Are the stats saved?',
+    'Ne. Penalty Shootout je brz javni alat za zabavu i ne sprema rezultate. Ako želiš pratiti pravu statistiku tvoje ekipe, koristi StatArena timski sustav.': 'No. Penalty Shootout is a quick public game for fun and does not save results. If you want to track real stats for your group, create a team on StatArena.',
+    'Radi li igra na mobitelu?': 'Does the game work on a phone?',
+    'Da. Igra je optimizirana za mobitel, tablet i desktop. Na mobitelu dodirni gol za udarac i dodirni gumbe ispod terena za obranu.': 'Yes. The game works on phones, tablets and computers. On a phone, tap the goal to shoot and use the buttons below the pitch to save.',
+    'Svaki tvoj odgovor dodaje "bodove" u 11 atributa (pozicija, brzina, tehnika, vizija, fizika, mentalitet itd.). Na kraju se tvoj profil uspoređuje sa svakim od 16 igrača i pronalazimo onog s najsličnijim profilom. Algoritam koristi tzv. cosine similarity — standardnu mjeru sličnosti vektora.': 'Each answer adds points to 11 attributes (position, speed, technique, vision, physique, mentality and so on). At the end your profile is compared with each of the 16 players and we find the most similar one. The algorithm uses cosine similarity, a standard measure of how alike two vectors are.',
+    'Naravno — ponovi koliko god puta želiš. Klikni "Pokreni ponovo" ili promijeni odgovore na odlučujućim pitanjima. Nema registracije, ne pamtimo odgovore.': 'Of course, repeat it as often as you like. Click "Start again" or change your answers to the deciding questions. No sign-up, and we do not store your answers.',
+    'Da. Svaki rezultat ima gumb "Preuzmi sliku" koji generira PNG u formatu 1080×1920 (savršen za Instagram story i TikTok). Sliku možeš odmah objaviti.': 'Yes. Every result has a "Download image" button that creates a 1080×1920 PNG, perfect for an Instagram story or TikTok. You can post the image right away.',
+    'Šesnaest globalnih nogometaša s različitim profilima — od klasičnih napadača (Ronaldo, Haaland) preko kreativnih veznih (Modrić, KDB, Kroos) do branitelja (Van Dijk, Hakimi) i vratara (Neuer). Cilj je pokriti široki spektar stilova.': 'Sixteen world-class footballers with different profiles - from classic forwards (Ronaldo, Haaland) and creative midfielders (Modrić, KDB, Kroos) to defenders (Van Dijk, Hakimi) and goalkeepers (Neuer). The aim is to cover a wide range of styles.',
+    'Da. Sve StatArena alati su besplatni i rade direktno u pregledniku — bez registracije, bez instalacije, bez plaćanja.': 'Yes. All StatArena tools are free and run directly in the browser - no sign-up, no installation, no payment.',
+    'Strelica gore (▲) znači da tajni igrač ima': 'The up arrow (▲) means the secret player has a',
+    'Javni nogometni timovi na jednom mjestu': 'Public football teams in one place',
+    'Pregledaj rezultate, raspored i statistike javnih timova iz cijele mreže.': 'Browse the results, schedules and stats of public teams from the whole network.',
+    'Učitavanje timova...': 'Loading teams...',
     'Početna': 'Home',
     'Prijava': 'Log in',
     'Registracija': 'Sign up',
@@ -745,6 +790,16 @@ const staticTextTranslations = {
   },
 };
 
+// Dijelovi rečenica koje React ispisuje odvojeno. Vrijede samo kad se tekst
+// točno poklapa, da se ne umetnu usred neke druge rečenice.
+const exactTranslations = {
+  'igrača': 'players',
+  'Odigraj': 'Take',
+  'udaraca i': 'shots and',
+  'obrana protiv kompjutera. Ako završi izjednačeno - ide sudden death.': 'saves against the computer. If it ends level, it goes to sudden death.',
+  'Domaći': 'Home',
+};
+
 const normalizeText = (text) => text.replace(/\s+/g, ' ').trim();
 
 const buildNormalizedDictionary = (dictionary) =>
@@ -753,23 +808,35 @@ const buildNormalizedDictionary = (dictionary) =>
     return next;
   }, {});
 
-const translateNodeText = (node, dictionary) => {
-  const original = node.nodeValue;
+// Prijevod jednog teksta iz rječnika; null kad nema što prevesti.
+const translateText = (original, dictionary) => {
   const normalized = normalizeText(original);
-  if (!normalized) return;
+  if (!normalized) return null;
+
+  // Razmaci prema susjednom tekstu ostaju kakvi jesu.
+  const keepSpaces = (text) => `${original.match(/^\s*/)[0]}${text}${original.match(/\s*$/)[0]}`;
+  if (exactTranslations[normalized]) return keepSpaces(exactTranslations[normalized]);
 
   if (!dictionary[normalized]) {
     const translated = Object.entries(dictionary)
       .filter(([key]) => key.length > 3 && normalized.includes(key))
       .reduce((value, [key, translatedValue]) => value.replace(key, translatedValue), normalized);
 
-    if (translated !== normalized) {
-      node.nodeValue = translated;
-    }
-    return;
+    return translated !== normalized ? keepSpaces(translated) : null;
   }
 
-  node.nodeValue = dictionary[normalized];
+  return keepSpaces(dictionary[normalized]);
+};
+
+const translateNodeText = (node, dictionary) => {
+  const translated = translateText(node.nodeValue, dictionary);
+  if (translated !== null) node.nodeValue = translated;
+};
+
+// Isti rječnik za scripts/prerender.js, gdje nema DOM-a.
+export const createStaticTranslator = () => {
+  const dictionary = buildNormalizedDictionary(staticTextTranslations.en);
+  return (text) => translateText(text, dictionary);
 };
 
 const translateStaticDom = (root, dictionary) => {
@@ -802,24 +869,12 @@ const translateStaticDom = (root, dictionary) => {
 
 const LanguageContext = createContext(null);
 
-const getInitialLanguage = () => {
-  if (typeof window === 'undefined') return 'hr';
-
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (SUPPORTED_LANGUAGES.includes(stored)) return stored;
-
-  const browserLanguage = window.navigator.language?.slice(0, 2);
-  return SUPPORTED_LANGUAGES.includes(browserLanguage) ? browserLanguage : 'hr';
-};
-
 const getByPath = (source, path) =>
   path.split('.').reduce((value, key) => (value == null ? value : value[key]), source);
 
-export const LanguageProvider = ({ children }) => {
-  const [language, setLanguageState] = useState(getInitialLanguage);
-
+// Jezik dolazi iz adrese stranice (utils/language.js).
+export const LanguageProvider = ({ language = 'hr', children }) => {
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, language);
     document.documentElement.lang = language;
   }, [language]);
 
@@ -848,12 +903,6 @@ export const LanguageProvider = ({ children }) => {
   }, [language]);
 
   const value = useMemo(() => {
-    const setLanguage = (nextLanguage) => {
-      if (SUPPORTED_LANGUAGES.includes(nextLanguage)) {
-        setLanguageState(nextLanguage);
-      }
-    };
-
     const t = (path) => {
       const translated = getByPath(translations[language], path);
       const fallback = getByPath(translations.hr, path);
@@ -862,8 +911,7 @@ export const LanguageProvider = ({ children }) => {
 
     return {
       language,
-      setLanguage,
-      toggleLanguage: () => setLanguage(language === 'hr' ? 'en' : 'hr'),
+      setLanguage: switchLanguage,
       t,
     };
   }, [language]);

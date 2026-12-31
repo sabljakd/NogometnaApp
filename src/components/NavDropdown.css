@@ -25,8 +25,8 @@
 }
 
 .nav-dropdown-chevron {
-  font-size: 10px;
-  line-height: 1;
+  width: 10px;
+  height: 6px;
   transition: transform 0.2s ease;
   opacity: 0.8;
 }

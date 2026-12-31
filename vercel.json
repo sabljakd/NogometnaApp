@@ -1,16 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
+  "builds": [
+    { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "build" } }
+  ],
+  "routes": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "nogometna-app.vercel.app"
-        }
-      ],
-      "destination": "https://statarena.app/:path*",
-      "permanent": true
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "nogometna-app.vercel.app" }],
+      "status": 308,
+      "headers": { "Location": "https://statarena.app/$1" }
+    },
+    { "src": "^/([^/].*)/$", "status": 308, "headers": { "Location": "/$1" } },
+    { "handle": "filesystem" },
+    { "src": "^(?:/en)?/t/.+$", "dest": "/app.html" },
+    { "src": "^(?:/en)?/(?:login|register|forgot-password|create-team|admin-stats)$", "dest": "/app.html" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" },
+    { "handle": "hit" },
+    {
+      "src": "/static/(.*)",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
     }
   ]
 }

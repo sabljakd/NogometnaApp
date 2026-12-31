@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './LandingPitch.css';
-import { useSeo } from '../hooks/useSeo';
+import { usePageSeo } from '../hooks/usePageSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import LandingNav, { getToolsMenu, getGamesMenu } from './LandingNav';
 import FaqItem from './FaqItem';
@@ -35,13 +35,7 @@ const LandingPage = () => {
     if (section) section.scrollIntoView();
   }, [hash]);
 
-  useSeo({
-    title: t('landing.seoTitle'),
-    description: t('landing.seoDescription'),
-    canonical: 'https://statarena.app/',
-    robots: 'index, follow, max-image-preview:large',
-    ogUrl: 'https://statarena.app/',
-  });
+  usePageSeo('/');
 
   return (
     <div className="lp">
@@ -159,6 +153,7 @@ const LandingPage = () => {
             <h4>{t('landing.app')}</h4>
             <a href="#mogucnosti">{t('nav.features')}</a>
             <a href="#kako-radi">{t('nav.howItWorks')}</a>
+            <Link to="/podjela-ekipa-elo">{t('landing.eloPage')}</Link>
             <a href="#faq">{t('landing.faqShort')}</a>
           </div>
 

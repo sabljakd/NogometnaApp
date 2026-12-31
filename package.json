@@ -21,7 +21,8 @@
     "prestart": "node scripts/set-version.js",
     "start": "react-scripts --openssl-legacy-provider start",
     "prebuild": "node scripts/set-version.js",
-    "build": "react-scripts --openssl-legacy-provider build",
+    "build": "react-scripts --openssl-legacy-provider build && node scripts/prerender.js",
+    "vercel-build": "npm run build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",
+    "esbuild": "0.28.2",
     "firebase-admin": "^13.8.0",
     "postcss": "^8.5.2",
     "tailwindcss": "^4.0.6"
