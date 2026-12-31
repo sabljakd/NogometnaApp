@@ -9,7 +9,7 @@ import './TeamPage.css';
 
 // Ime tima na vrhu svih stranica tima. Podatke čita iz TeamContexta, koji ih je
 // već dohvatio.
-export const TeamHead = ({ backTo, backLabel, tabs = false }) => {
+export const TeamHead = ({ backTo, backLabel }) => {
   const { t } = useTranslation();
   const { slug, teamData, slugMeta, loading, error, locked } = useTeam();
   const base = `/t/${slug}`;
@@ -21,11 +21,12 @@ export const TeamHead = ({ backTo, backLabel, tabs = false }) => {
       <Link to={backTo} className="lp-link">← {backLabel}</Link>
       <h1>{teamData?.name || slugMeta?.teamName || slug}</h1>
       {!locked && teamData?.description && <p>{teamData.description}</p>}
-      {!locked && tabs && (
+      {!locked && (
         <nav className="lp-team-tabs" aria-label={t('nav.teamPages')}>
-          <NavLink exact to={base}>{t('nav.teamHome')}</NavLink>
-          <NavLink to={`${base}/leaderboard`}>{t('nav.leaderboard')}</NavLink>
-          <NavLink to={`${base}/division`}>{t('nav.division')}</NavLink>
+          <NavLink exact to={base}>{t('nav.teamOverview')}</NavLink>
+          <NavLink to={`${base}/matches`}>{t('nav.teamMatches')}</NavLink>
+          <NavLink to={`${base}/leaderboard`}>{t('nav.teamTable')}</NavLink>
+          <NavLink to={`${base}/division`}>{t('nav.teamDivision')}</NavLink>
         </nav>
       )}
     </header>
@@ -41,7 +42,7 @@ const TeamPage = ({ children }) => {
       <Snowfall />
       <LandingNav />
       <main className="lp-wrap">
-        <TeamHead backTo="/directory" backLabel={t('nav.allTeams')} tabs />
+        <TeamHead backTo="/directory" backLabel={t('nav.allTeams')} />
         <div className="lp-team-body">{children}</div>
       </main>
     </div>

@@ -22,6 +22,7 @@ import './components/TeamPage.css';
 import './components/NotFoundPage.css';
 import './components/AppShell.css';
 import './components/EloPage.css';
+import './components/TeamPages.css';
 import LandingPage from './components/LandingPage';
 import {
   AccountDeletion,

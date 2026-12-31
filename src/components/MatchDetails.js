@@ -8,6 +8,10 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } fro
 import { buildRoster } from '../utils/roster';
 import { START_ELO, calculateElo, splitByElo } from '../utils/elo';
 import { toDateString } from '../utils/schedule';
+import { useTeamSeo } from '../hooks/useTeamSeo';
+import { useTranslation } from '../contexts/LanguageContext';
+import { shortDate } from '../utils/season';
+import { PlayerLink } from './TeamParts';
 import '../App.css';
 
 const balanceTeams = (players) => {
@@ -279,6 +283,13 @@ const MatchDetails = ({ user }) => {
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
   const [stats, setStats] = useState({});
+  const { language } = useTranslation();
+
+  useTeamSeo({
+    path: `/match/${id}`,
+    title: `${language === 'en' ? 'Match' : 'Utakmica'}${match ? ` ${shortDate(match.date, language)}` : ''}`,
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!teamId) return;
@@ -652,7 +663,7 @@ const MatchDetails = ({ user }) => {
                             {mvp && player.name === mvp.name && (
                               <span className="match-stats-crown" role="img" aria-label="MVP">👑</span>
                             )}
-                            {player.name}
+                            <PlayerLink name={player.name} />
                           </span>
                           <span className="match-stats-badges">
                             <span

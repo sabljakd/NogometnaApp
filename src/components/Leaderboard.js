@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { db, collection, getDocs } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
-import { buildRoster, calculateRosterStats } from '../utils/roster';
+import { useTeamSeason } from '../hooks/useTeamSeason';
+import { useTeamSeo } from '../hooks/useTeamSeo';
+import { rankByElo } from '../utils/season';
+import EloChart from './EloChart';
+import SeasonArchive from './SeasonArchive';
+import { Move, PlayerLink, SeasonState, useTeamText } from './TeamParts';
 import '../App.css';
 
 const COLUMNS = [
@@ -16,52 +20,20 @@ const COLUMNS = [
   { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi sezone' },
 ];
 
-const EloMove = ({ move }) => {
-  const label =
-    move > 0 ? `Gore za ${move} od zadnjeg termina` :
-    move < 0 ? `Dolje za ${-move} od zadnjeg termina` :
-    'Isto mjesto kao i prije zadnjeg termina';
-  return (
-    <span className={`elo-move ${move > 0 ? 'is-up' : move < 0 ? 'is-down' : ''}`} title={label}>
-      <span aria-hidden="true">{move > 0 ? '▲' : move < 0 ? '▼' : '–'}</span>
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-};
-
 const Leaderboard = () => {
-  const { teamId, teamData, loading: teamLoading } = useTeam();
-  const [players, setPlayers] = useState([]);
+  const { teamData } = useTeam();
+  const { language, text } = useTeamText();
+  const { loading, error, players, matches } = useTeamSeason();
   const [sortedPlayers, setSortedPlayers] = useState([]);
   const [sortType, setSortType] = useState('elo');
   const [sortDir, setSortDir] = useState('desc');
   const [openModal, setOpenModal] = useState(null);
 
-  useEffect(() => {
-    if (!teamId) return;
-
-    const loadStats = async () => {
-      try {
-        const [playersSnapshot, membersSnapshot, matchesSnapshot] = await Promise.all([
-          getDocs(collection(db, 'teams', teamId, 'players')),
-          getDocs(collection(db, 'teams', teamId, 'members')),
-          getDocs(collection(db, 'teams', teamId, 'matches')),
-        ]);
-
-        const roster = buildRoster(
-          playersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() })),
-          membersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-        );
-        const matches = matchesSnapshot.docs.map((d) => d.data());
-
-        setPlayers(calculateRosterStats(roster, matches));
-      } catch (error) {
-        console.error('Greska pri dohvacanju podataka:', error);
-      }
-    };
-
-    loadStats();
-  }, [teamId]);
+  useTeamSeo({
+    path: '/leaderboard',
+    title: language === 'en' ? 'Table' : 'Tablica igrača',
+    description: text.seoTable(teamData?.name || 'StatArena'),
+  });
 
   const getTopMVPs = (list) =>
     [...list].sort((a, b) => Number(b.mvpPoints || 0) - Number(a.mvpPoints || 0));
@@ -111,10 +83,9 @@ const Leaderboard = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [openModal]);
 
-  if (teamLoading) {
-    return <div className="loading-screen">Učitavanje tima...</div>;
-  }
+  if (loading || error) return <SeasonState error={error} text={text} />;
 
+  const sortedByElo = rankByElo(players);
   const modalRows =
     openModal === 'scorers' ? getTopScorers(sortedPlayers) :
     openModal === 'assists' ? getTopAssists(sortedPlayers) :
@@ -140,6 +111,8 @@ const Leaderboard = () => {
 
   return (
     <div className="leaderboard-container">
+      <EloChart players={sortedByElo} matches={matches} />
+
       <div className="section-header">
         <h2>
           Rang-lista igrača
@@ -218,10 +191,10 @@ const Leaderboard = () => {
               sortedPlayers.map((player, index) => (
                 <tr key={player.key || player.id}>
                   <td>{index + 1}</td>
-                  <td>{player.name}</td>
+                  <td><PlayerLink name={player.name} /></td>
                   <td className="elo-cell">
                     {player.matchesPlayed > 0 ? (
-                      <><strong>{player.elo}</strong> <EloMove move={player.move} /></>
+                      <><strong>{player.elo}</strong> <Move move={player.move} language={language} /></>
                     ) : '–'}
                   </td>
                   {COLUMNS.slice(1).map(({ key }) => (
@@ -242,6 +215,8 @@ const Leaderboard = () => {
         a manje rezultat i jačina protivnika.
         Strelica pokazuje tko se od zadnjeg termina popeo, a tko pao.
       </p>
+
+      <SeasonArchive />
 
       {openModal && (
         <div
@@ -278,7 +253,7 @@ const Leaderboard = () => {
                   {modalRows.map((player, index) => (
                     <tr key={`${openModal}-${player.key || player.id}`}>
                       <td>{index + 1}</td>
-                      <td>{player.name}</td>
+                      <td><PlayerLink name={player.name} /></td>
                       <td>{modalValue(player)}</td>
                     </tr>
                   ))}

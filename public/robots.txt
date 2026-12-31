@@ -10,7 +10,6 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /t/*/schedule
 Disallow: /t/*/settings
-Disallow: /t/*/profile
 Disallow: /t/*/match/
 Disallow: /en/admin-stats
 Disallow: /en/create-team
