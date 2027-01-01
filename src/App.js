@@ -11,6 +11,7 @@ import './components/ToolPage.css';
 import './components/LandingPage.css';
 import './components/FaqItem.css';
 import './components/CookieConsent.css';
+import './components/VisitCounter.css';
 import './components/DirectoryPage.css';
 import './components/GeneratorTimova.css';
 import './components/RasporedTurnira.css';
@@ -30,6 +31,7 @@ import {
 import EloPage from './components/EloPage';
 import CrashGuard from './components/CrashGuard';
 import CookieConsent from './components/CookieConsent';
+import VisitCounter from './components/VisitCounter';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { languageFromPath, pathForLanguage } from './utils/language';
 import { lazyPage } from './utils/lazyPage';
@@ -95,6 +97,7 @@ const App = () => {
   return (
     <BrowserRouter basename={language === 'en' ? '/en' : ''}>
       <AppContent language={language}>
+        <VisitCounter />
         <CookieConsent />
       </AppContent>
     </BrowserRouter>
