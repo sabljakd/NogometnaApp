@@ -8,6 +8,7 @@ import { isPlayed } from '../utils/elo';
 import { seasonPlayers } from '../utils/roster';
 import SeasonImage from './SeasonImage';
 import { useTeamText } from './TeamParts';
+import { ask, say } from '../utils/dialogs';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -493,7 +494,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
     // Spriječi duplikate (osim samog sebe) — po combined rosteru.
     const lower = name.toLowerCase();
     if (roster.some(r => !(r.kind === kind && r.id === rawId) && r.name.trim().toLowerCase() === lower)) {
-      alert('Drugi igrač već ima to ime.');
+      say('Drugi igrač već ima to ime.');
       return;
     }
 
@@ -541,7 +542,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
       setEditingPlayerName('');
     } catch (error) {
       console.error("Greška pri preimenovanju igrača:", error);
-      alert("❌ Greška pri spremanju imena.");
+      say("❌ Greška pri spremanju imena.");
     }
   };
 
@@ -551,7 +552,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
       `Obrisati igrača "${entry.name}"?\n\n` +
       "Ovo briše samo zapis igrača — postojeće utakmice u kojima je sudjelovao ostaju netaknute " +
       "(ime se i dalje prikazuje u povijesti). Nastaviti?";
-    if (!window.confirm(confirmMsg)) return;
+    if (!ask(confirmMsg)) return;
 
     try {
       if (entry.kind === 'member') {
@@ -563,7 +564,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
       }
     } catch (error) {
       console.error('Greška pri brisanju igrača:', error);
-      alert('❌ Greška pri brisanju igrača.');
+      say('❌ Greška pri brisanju igrača.');
     }
   };
 
@@ -600,7 +601,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
     try {
       const nextSeason = await readSeasonNumber();
       const seasonId = String(nextSeason);
-      if (!window.confirm(text.closeConfirm(nextSeason))) return;
+      if (!ask(text.closeConfirm(nextSeason))) return;
       setClosingSeason(true);
 
       const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
@@ -675,7 +676,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
 
   const handleResetSeason = async () => {
     if (!teamId) return;
-    if (!window.confirm("Jeste li sigurni da želite resetirati sezonu?")) return;
+    if (!ask("Jeste li sigurni da želite resetirati sezonu?")) return;
     try {
       const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
       const matchesSnapshot = await getDocs(collection(db, "teams", teamId, "matches"));
@@ -695,16 +696,16 @@ const AdminPanel = ({ user, view = 'all' }) => {
         await deleteDoc(matchRef);
       }
 
-      alert("✅ Resetiranje sezone je uspješno završeno!");
+      say("✅ Resetiranje sezone je uspješno završeno!");
     } catch (error) {
       console.error("❌ Greška pri resetiranju sezone:", error);
-      alert("❌ Greška pri resetiranju. Pogledaj konzolu.");
+      say("❌ Greška pri resetiranju. Pogledaj konzolu.");
     }
   };
 
   const resetAllStats = async () => {
     if (!teamId) return;
-    if (!window.confirm("Jeste li sigurni da želite resetirati sve statistike igrača na nulu?")) return;
+    if (!ask("Jeste li sigurni da želite resetirati sve statistike igrača na nulu?")) return;
 
     try {
       for (const player of players) {
@@ -724,7 +725,7 @@ const AdminPanel = ({ user, view = 'all' }) => {
           stats: {},
         });
       }
-      alert("Sve statistike igrača su resetirane!");
+      say("Sve statistike igrača su resetirane!");
       window.location.reload();
     } catch (error) {
       console.error("Greška pri resetiranju statistika igrača:", error);

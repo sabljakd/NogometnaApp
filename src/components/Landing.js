@@ -119,7 +119,7 @@ const Landing = ({ user }) => {
         {initials(team.name)}
       </div>
       <div className="team-card-body">
-        <h3 className="team-card-name">{team.name || 'Bez imena'}</h3>
+        <h3 className="team-card-name" data-i18n-ready="">{team.name || 'Bez imena'}</h3>
         <div className="team-card-meta">
           <span className="team-card-slug">@{team.slug || team.id}</span>
           {!(team.passwordEnabled || team.visibility === 'private') && (

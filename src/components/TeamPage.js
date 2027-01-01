@@ -19,8 +19,8 @@ export const TeamHead = ({ backTo, backLabel }) => {
   return (
     <header className="lp-team-head">
       <Link to={backTo} className="lp-link">← {backLabel}</Link>
-      <h1>{teamData?.name || slugMeta?.teamName || slug}</h1>
-      {!locked && teamData?.description && <p>{teamData.description}</p>}
+      <h1 data-i18n-ready="">{teamData?.name || slugMeta?.teamName || slug}</h1>
+      {!locked && teamData?.description && <p data-i18n-ready="">{teamData.description}</p>}
       {!locked && (
         <nav className="lp-team-tabs" aria-label={t('nav.teamPages')}>
           <NavLink exact to={base}>{t('nav.teamOverview')}</NavLink>

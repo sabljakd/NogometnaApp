@@ -1,3 +1,4 @@
+import { translateApp } from './appTranslations';
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { switchLanguage } from '../utils/language';
 
@@ -723,15 +724,18 @@ const buildNormalizedDictionary = (dictionary) =>
   }, {});
 
 // Prijevod jednog teksta iz rječnika; null kad nema što prevesti.
-const translateText = (original, dictionary) => {
+const translateText = (original, dictionary, parts = true) => {
   const normalized = normalizeText(original);
   if (!normalized) return null;
 
   // Razmaci prema susjednom tekstu ostaju kakvi jesu.
   const keepSpaces = (text) => `${original.match(/^\s*/)[0]}${text}${original.match(/\s*$/)[0]}`;
   if (exactTranslations[normalized]) return keepSpaces(exactTranslations[normalized]);
+  const app = translateApp(normalized);
+  if (app !== null) return keepSpaces(app);
 
   if (!dictionary[normalized]) {
+    if (!parts) return null;
     const translated = Object.entries(dictionary)
       .filter(([key]) => key.length > 3 && normalized.includes(key))
       .reduce((value, [key, translatedValue]) => value.replace(key, translatedValue), normalized);
@@ -743,7 +747,10 @@ const translateText = (original, dictionary) => {
 };
 
 const translateNodeText = (node, dictionary) => {
-  const translated = translateText(node.nodeValue, dictionary);
+  // Na stranicama timova traži se cijeli tekst: dijelovi bi dirali imena
+  // igrača i timova.
+  const inApp = Boolean(node.parentElement.closest('.lp-team, .lp-app, .lp-directory'));
+  const translated = translateText(node.nodeValue, dictionary, !inApp);
   if (translated !== null) node.nodeValue = translated;
 };
 
@@ -776,10 +783,8 @@ const translateStaticDom = (root, dictionary) => {
     if (el.closest('[data-i18n-ready]')) return;
     ['placeholder', 'aria-label', 'title'].forEach((attr) => {
       const value = el.getAttribute(attr);
-      const normalized = value ? normalizeText(value) : '';
-      if (normalized && dictionary[normalized]) {
-        el.setAttribute(attr, dictionary[normalized]);
-      }
+      const translated = value ? translateText(value, dictionary, false) : null;
+      if (translated !== null && translated !== value) el.setAttribute(attr, translated);
     });
   });
 };

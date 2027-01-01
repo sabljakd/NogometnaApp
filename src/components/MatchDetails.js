@@ -12,6 +12,7 @@ import { useTeamSeo } from '../hooks/useTeamSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import { shortDate } from '../utils/season';
 import { PlayerLink } from './TeamParts';
+import { say } from '../utils/dialogs';
 import '../App.css';
 
 const balanceTeams = (players) => {
@@ -153,6 +154,7 @@ const AutoAssign = ({ roster, setTeamA, setTeamB, setStats }) => {
 };
 
 const TeamMultiSelect = ({ roster, teamA, teamB, setTeamA, setTeamB, setStats }) => {
+  const { language } = useTranslation();
   const [openTeam, setOpenTeam] = useState(null);
   const dropdownRef = useRef(null);
 
@@ -185,7 +187,7 @@ const TeamMultiSelect = ({ roster, teamA, teamB, setTeamA, setTeamB, setStats })
           const isOpen = openTeam === team;
           return (
             <div key={team} style={{ position: 'relative' }}>
-              <label>Tim {team}</label>
+              <label>{language === 'en' ? 'Team' : 'Tim'} {team}</label>
               <button
                 type="button"
                 onClick={() => setOpenTeam(isOpen ? null : team)}
@@ -252,7 +254,7 @@ const TeamMultiSelect = ({ roster, teamA, teamB, setTeamA, setTeamB, setStats })
                         {player.name}
                         {inOther && (
                           <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--text-3)' }}>
-                            Tim {team === 'A' ? 'B' : 'A'}
+                            {language === 'en' ? 'Team' : 'Tim'} {team === 'A' ? 'B' : 'A'}
                           </span>
                         )}
                       </label>
@@ -498,7 +500,7 @@ const MatchDetails = ({ user }) => {
       );
 
       if (location.state?.teams) history.replace(location.pathname);
-      alert('Utakmica je spremljena.');
+      say('Utakmica je spremljena.');
     } catch (error) {
       console.error('Greska pri spremanju utakmice:', error);
     }
