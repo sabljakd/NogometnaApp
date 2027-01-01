@@ -417,7 +417,7 @@ const AnonApp = ({ setUser }) => {
   );
 };
 
-// Dio aplikacije koji treba prijavu ili podatke tima. Javni alati, igre,
+// Dio aplikacije koji treba prijavu ili podatke tima. Javni alati,
 // naslovna i pravne stranice su u App.js i ne čekaju da se ovo učita.
 // Stranice tima koje svatko smije vidjeti ne čekaju korisnikov profil.
 const PUBLIC_TEAM_PAGE = /^(\/en)?\/t\/[^/]+(\/(matches|leaderboard|player\/.*))?\/?$/;

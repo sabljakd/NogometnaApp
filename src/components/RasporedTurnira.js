@@ -5,6 +5,7 @@ import './LandingPage.css';
 import './GeneratorTimova.css';
 import './RasporedTurnira.css';
 import { usePageSeo } from '../hooks/usePageSeo';
+import { useTranslation } from '../contexts/LanguageContext';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
 
@@ -143,18 +144,24 @@ const minutesToTime = (startTime, offsetMin) => {
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 };
 
-const getRoundName = (index, totalRounds, format) => {
-  if (format !== 'knockout') return `Kolo ${index + 1}`;
+const getRoundName = (index, totalRounds, format, en) => {
+  if (format !== 'knockout') return en ? `Round ${index + 1}` : `Kolo ${index + 1}`;
   const fromEnd = totalRounds - index;
-  if (fromEnd === 1) return 'Finale';
-  if (fromEnd === 2) return 'Polufinale';
-  if (fromEnd === 3) return 'Četvrtfinale';
-  if (fromEnd === 4) return 'Osmina finala';
-  if (fromEnd === 5) return 'Šesnaestina finala';
-  return `Runda ${index + 1}`;
+  if (fromEnd === 1) return en ? 'Final' : 'Finale';
+  if (fromEnd === 2) return en ? 'Semi-finals' : 'Polufinale';
+  if (fromEnd === 3) return en ? 'Quarter-finals' : 'Četvrtfinale';
+  if (fromEnd === 4) return en ? 'Round of 16' : 'Osmina finala';
+  if (fromEnd === 5) return en ? 'Round of 32' : 'Šesnaestina finala';
+  return en ? `Round ${index + 1}` : `Runda ${index + 1}`;
 };
 
 const RasporedTurnira = () => {
+  const { language } = useTranslation();
+  const say = (hr, en) => (language === 'en' ? en : hr);
+  const teamCount = (n) => {
+    const few = n % 10 > 1 && n % 10 < 5 && (n < 10 || n > 20);
+    return say(`${n} ${few ? 'ekipe' : 'ekipa'}`, `${n} ${n === 1 ? 'team' : 'teams'}`);
+  };
   usePageSeo('/raspored-turnira');
 
   const [teamsText, setTeamsText] = useState('');
@@ -192,12 +199,12 @@ const RasporedTurnira = () => {
   const handleGenerate = () => {
     setCopied(false);
     if (teams.length < 2) {
-      setError('Unesi barem 2 ekipe (svaka u novi red).');
+      setError(say('Unesi barem 2 ekipe (svaka u novi red).', 'Enter at least 2 teams (one per line).'));
       setSchedule(null);
       return;
     }
     if (teams.length > 32) {
-      setError('Maksimalno 32 ekipe. Za veće turnire javi nam se na podršku.');
+      setError(say('Može najviše 32 ekipe.', 'You can enter up to 32 teams.'));
       setSchedule(null);
       return;
     }
@@ -285,23 +292,23 @@ const RasporedTurnira = () => {
     const lines = [];
     lines.push(
       format === 'round-robin'
-        ? `RASPORED TURNIRA - svi protiv svih${doubleRound ? ' (dvokružni)' : ''}`
-        : 'RASPORED TURNIRA - kup sustav'
+        ? `${say('RASPORED TURNIRA - svi protiv svih', 'TOURNAMENT SCHEDULE - round robin')}${doubleRound ? say(' (dvokružni)', ' (double)') : ''}`
+        : say('RASPORED TURNIRA - kup sustav', 'TOURNAMENT SCHEDULE - knockout')
     );
-    lines.push(`${teams.length} ekipa${startTime ? ` · početak ${startTime}` : ''}`);
+    lines.push(`${teamCount(teams.length)}${startTime ? ` · ${say('početak', 'start')} ${startTime}` : ''}`);
     lines.push('');
     schedule.rounds.forEach((round, rIdx) => {
-      lines.push(`── ${getRoundName(rIdx, schedule.rounds.length, format)} ──`);
+      lines.push(`── ${getRoundName(rIdx, schedule.rounds.length, format, language === 'en')} ──`);
       round.forEach((m, mIdx) => {
         const time = getMatchTime(rIdx, mIdx);
         const prefix = time ? `${time}  ` : '';
         if (m.tbd) {
-          lines.push(`${prefix}pobjednik vs pobjednik`);
+          lines.push(`${prefix}${say('pobjednik - pobjednik', 'winner - winner')}`);
         } else if (m.bye) {
           if (m.advance) {
-            lines.push(`${prefix}${m.advance} - prolaz (slobodan)`);
+            lines.push(`${prefix}${m.advance} - ${say('prolaz (slobodan)', 'advances (bye)')}`);
           } else {
-            lines.push(`${prefix}${m.home} - pauza`);
+            lines.push(`${prefix}${m.home} - ${say('pauza', 'bye')}`);
           }
         } else {
           lines.push(`${prefix}${m.home} - ${m.away}`);
@@ -356,7 +363,7 @@ const RasporedTurnira = () => {
                 rows={10}
               />
               <div className="gt-counter">
-                <span>{teams.length} {teams.length === 1 ? 'ekipa' : 'ekipa'}</span>
+                <span>{teamCount(teams.length)}</span>
                 <button type="button" className="gt-link-btn" onClick={handleExample}>
                   Ubaci primjer
                 </button>
@@ -452,7 +459,7 @@ const RasporedTurnira = () => {
                   {stats.matchesPerRound && (
                     <div className="gt-summary-row">
                       <span>Po kolu:</span>
-                      <strong>{stats.matchesPerRound} ut.</strong>
+                      <strong>{stats.matchesPerRound} {say('ut.', 'matches')}</strong>
                     </div>
                   )}
                 </div>
@@ -494,9 +501,9 @@ const RasporedTurnira = () => {
               {schedule.rounds.map((round, rIdx) => (
                 <div key={rIdx} className="rt-round-card">
                   <div className="rt-round-header">
-                    <h3>{getRoundName(rIdx, schedule.rounds.length, format)}</h3>
+                    <h3>{getRoundName(rIdx, schedule.rounds.length, format, language === 'en')}</h3>
                     <span className="rt-round-count">
-                      {round.filter((m) => !m.tbd && !m.bye).length} ut.
+                      {round.filter((m) => !m.tbd && !m.bye).length} {say('ut.', round.filter((m) => !m.tbd && !m.bye).length === 1 ? 'match' : 'matches')}
                     </span>
                   </div>
                   <ul className="rt-match-list">

@@ -5,7 +5,7 @@ import './LandingPage.css';
 import './LandingPitch.css';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { useTranslation } from '../contexts/LanguageContext';
-import LandingNav, { getToolsMenu, getGamesMenu } from './LandingNav';
+import LandingNav, { getToolsMenu } from './LandingNav';
 import FaqItem from './FaqItem';
 import { CookieSettingsButton } from './CookieConsent';
 import LineupDemo from './LineupDemo';
@@ -26,7 +26,6 @@ const LandingPage = () => {
   const { t } = useTranslation();
 
   const toolsMenu = getToolsMenu(t);
-  const gamesMenu = getGamesMenu(t);
   const { hash } = useLocation();
 
   // Linkovi iz izbornika vode na odjeljke i s drugih stranica (npr. /#kako-radi).
@@ -158,12 +157,10 @@ const LandingPage = () => {
           </div>
 
           <div className="landing-footer-links">
-            <h4>{t('landing.toolsAndGames')}</h4>
+            <h4>{t('nav.tools')}</h4>
             {toolsMenu.map((item) => (
               <Link to={item.to} key={item.to}>{item.label}</Link>
             ))}
-            <Link to="/koji-si-igrac">{gamesMenu[1].label}</Link>
-            <Link to="/nogomandala">{gamesMenu[2].label}</Link>
           </div>
 
           <div className="landing-footer-links">
