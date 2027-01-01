@@ -65,42 +65,6 @@ export const PAGES = {
         'Free online football scoreboard: score, match timer and cards in full screen on a phone, laptop or TV next to the pitch. No sign-up.',
     },
   },
-  '/penalty-shootout': {
-    hr: {
-      title: 'Penalty shootout - igra jedanaesteraca | StatArena',
-      description:
-        'Penalty shootout u pregledniku: besplatna igra jedanaesteraca. Pucaj i brani protiv računala, bez instalacije i bez registracije.',
-    },
-    en: {
-      title: 'Penalty shootout - free online game | StatArena',
-      description:
-        'Penalty shootout in your browser: shoot and save against the computer. Free, with nothing to install and no sign-up.',
-    },
-  },
-  '/koji-si-igrac': {
-    hr: {
-      title: 'Koji si tip igrača? Nogometni kviz | StatArena',
-      description:
-        'Koji si tip igrača? Nogometni kviz od 10 pitanja otkriva na kojeg od 16 svjetskih nogometaša najviše podsjećaš. Rezultat za 60 sekundi.',
-    },
-    en: {
-      title: 'What type of player are you? Football quiz | StatArena',
-      description:
-        'What type of player are you? A football quiz with 10 questions shows which of 16 world-class footballers you resemble most.',
-    },
-  },
-  '/nogomandala': {
-    hr: {
-      title: 'Nogomandala - nogometni Wordle za HNL | StatArena',
-      description:
-        'Nogomandala je dnevna nogometna igra pogađanja. Pogodi nogometaša iz HNL-a ili svijeta kroz klub, ligu, poziciju, dob, broj dresa i visinu.',
-    },
-    en: {
-      title: 'Nogomandala - daily footballer guessing game | StatArena',
-      description:
-        'Nogomandala is a daily football guessing game. Find the secret player from the Croatian league or the world by club, position, age and height.',
-    },
-  },
   '/podjela-ekipa-elo': {
     hr: {
       title: 'Fer podjela ekipa po ELO rejtingu | StatArena',

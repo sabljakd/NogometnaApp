@@ -16,7 +16,7 @@ const decode = (text) => text.replace(/&(amp|lt|gt|quot|#x27);/g, (entity) => EN
 const encode = (text) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// Alati i igre pisani su na hrvatskom, a rječnik ih prevodi u pregledniku.
+// Alati su pisani na hrvatskom, a rječnik ih prevodi u pregledniku.
 // Ovdje isti rječnik prolazi kroz gotov HTML.
 const translateHtml = (html) => {
   const translate = createStaticTranslator();

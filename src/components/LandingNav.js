@@ -6,8 +6,6 @@ import NavDropdown from './NavDropdown';
 
 const TOOL_ROUTES = ['/generator-timova', '/zdrijeb-online', '/raspored-turnira', '/semafor-online'];
 const TOOL_ICONS = ['🎲', '🔮', '📅', '⏱️'];
-const GAME_ROUTES = ['/penalty-shootout', '/koji-si-igrac', '/nogomandala'];
-const GAME_ICONS = ['11', '⚽', '🎯'];
 
 const buildMenu = (items, routes, icons) =>
   items.map(([label, description], index) => ({
@@ -18,7 +16,6 @@ const buildMenu = (items, routes, icons) =>
   }));
 
 export const getToolsMenu = (t) => buildMenu(t('landing.toolsMenu'), TOOL_ROUTES, TOOL_ICONS);
-export const getGamesMenu = (t) => buildMenu(t('landing.gamesMenu'), GAME_ROUTES, GAME_ICONS);
 
 // Isti izbornik za naslovnu, popis timova i javne stranice tima.
 // Koristi se unutar .lp stranice.
@@ -28,7 +25,6 @@ const LandingNav = () => {
   const { action } = useHistory();
   const [open, setOpen] = useState(false);
   const toolsMenu = getToolsMenu(t);
-  const gamesMenu = getGamesMenu(t);
 
   // Nova stranica počinje od vrha; tipka "natrag" zadržava staro mjesto.
   useEffect(() => {
@@ -57,7 +53,6 @@ const LandingNav = () => {
           <Link to="/#kako-radi" className="lp-nav-wide">{t('nav.howItWorks')}</Link>
           <NavLink to="/directory" className="lp-nav-wide">{t('nav.teams')}</NavLink>
           <NavDropdown label={t('nav.tools')} items={toolsMenu} />
-          <NavDropdown label={t('nav.games')} items={gamesMenu} />
           <LanguageSwitcher />
           <Link to="/login" className="lp-nav-login">{t('nav.login')}</Link>
           <Link to="/register" className="lp-btn">{t('nav.registerCta')}</Link>
@@ -87,8 +82,6 @@ const LandingNav = () => {
           <Link to="/#kako-radi">{t('nav.howItWorks')}</Link>
           <p>{t('nav.tools')}</p>
           {toolsMenu.map((item) => <Link to={item.to} key={item.to}>{item.label}</Link>)}
-          <p>{t('nav.games')}</p>
-          {gamesMenu.map((item) => <Link to={item.to} key={item.to}>{item.label}</Link>)}
           <p>{t('landing.account')}</p>
           <Link to="/login">{t('nav.login')}</Link>
           <Link to="/register">{t('nav.registerCta')}</Link>
