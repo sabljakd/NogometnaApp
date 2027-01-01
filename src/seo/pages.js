@@ -65,6 +65,30 @@ export const PAGES = {
         'Free online football scoreboard: score, match timer and cards in full screen on a phone, laptop or TV next to the pitch. No sign-up.',
     },
   },
+  '/bela-blok': {
+    hr: {
+      title: 'Bela blok online - zbrajanje bodova za belu | StatArena',
+      description:
+        'Bela blok online: upiši bodove i zvanja, a blok sam zbraja do 1001, računa pad i štiglju. Besplatno, na mobitelu, bez skidanja aplikacije.',
+    },
+    en: {
+      title: 'Bela score sheet - Croatian belot scorer | StatArena',
+      description:
+        'Free online score sheet for bela, the Croatian belot: enter points and declarations, and it adds up to 1001, with failed contracts and capots.',
+    },
+  },
+  '/stoperica-online': {
+    hr: {
+      title: 'Štoperica online - krugovi i odbrojavanje | StatArena',
+      description:
+        'Besplatna štoperica online: mjeri krugove u stotinkama, odbrojava do nule i vodi trening u intervalima. Radi preko cijelog zaslona i na mobitelu.',
+    },
+    en: {
+      title: 'Online stopwatch with laps and intervals | StatArena',
+      description:
+        'Free online stopwatch: time laps to a hundredth of a second, count down to zero or run an interval workout. Works in full screen and on phones.',
+    },
+  },
   '/podjela-ekipa-elo': {
     hr: {
       title: 'Fer podjela ekipa po ELO rejtingu | StatArena',

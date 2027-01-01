@@ -97,7 +97,8 @@ const TEXT = {
     footerTag: 'Aplikacija za rekreativni nogomet',
     footer: [
       ['/', 'Početna'], ['/raspored-turnira', 'Raspored turnira'], ['/generator-timova', 'Generator timova'],
-      ['/semafor-online', 'Online semafor'], ['/directory', 'Popis timova'], ['/pravila-privatnosti', 'Privatnost'],
+      ['/semafor-online', 'Online semafor'],
+      ['/stoperica-online', 'Štoperica online'], ['/bela-blok', 'Bela blok'], ['/directory', 'Popis timova'], ['/pravila-privatnosti', 'Privatnost'],
     ],
   },
   en: {
@@ -188,7 +189,8 @@ const TEXT = {
     footerTag: 'App for recreational football',
     footer: [
       ['/', 'Home'], ['/raspored-turnira', 'Tournament schedule'], ['/generator-timova', 'Team generator'],
-      ['/semafor-online', 'Online scoreboard'], ['/directory', 'Team list'], ['/pravila-privatnosti', 'Privacy'],
+      ['/semafor-online', 'Online scoreboard'],
+      ['/stoperica-online', 'Online stopwatch'], ['/bela-blok', 'Bela score sheet'], ['/directory', 'Team list'], ['/pravila-privatnosti', 'Privacy'],
     ],
   },
 };
