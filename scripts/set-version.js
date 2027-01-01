@@ -8,6 +8,13 @@ const { execSync } = require('child_process');
 const REPO = 'https://github.com/sabljakd/NogometnaApp';
 const API = 'https://api.github.com/repos/sabljakd/NogometnaApp';
 
+// Veliki broj se diže ručno, kad stranica postane bitno drugačija:
+//   1 - veljača 2025: aplikacija za jedan tim
+//   2 - travanj 2026: svatko može otvoriti svoj tim, javni alati
+//   3 - prosinac 2026: novi izgled, ELO, nove stranice tima, engleski
+// Mali broj raste sam i ne kreće ispočetka.
+const MAJOR = 3;
+
 const run = (command) =>
   execSync(command, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 })
     .toString()
@@ -38,7 +45,7 @@ const countFromApi = () => {
 const count = commit && /^[0-9a-f]{40}$/.test(commit) ? attempt(countFromGit) || attempt(countFromApi) : null;
 const shortCommit = commit ? commit.slice(0, 7) : 'dev';
 // Ako broj nije dostupan, ostaje samo oznaka commita, a ne pogrešan broj.
-const label = count ? `v1.${count} · ${shortCommit}` : shortCommit;
+const label = count ? `v${MAJOR}.${count} · ${shortCommit}` : shortCommit;
 const buildDate = new Date().toISOString().split('T')[0];
 
 const content = `// AUTO-GENERATED — prepisuje ga scripts/set-version.js prije svakog builda.
