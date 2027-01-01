@@ -8,6 +8,7 @@ import { usePageSeo } from '../hooks/usePageSeo';
 import { useTranslation } from '../contexts/LanguageContext';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
+import VisitCounter from './VisitCounter';
 
 
 const FORMAT_OPTIONS = [
@@ -797,7 +798,7 @@ const RasporedTurnira = () => {
             <Link to="/register">Registracija</Link>
           </div>
           <div className="landing-footer-copy">
-            © {new Date().getFullYear()} StatArena · statarena.app
+            © {new Date().getFullYear()} StatArena · statarena.app<VisitCounter />
           </div>
         </div>
       </footer>

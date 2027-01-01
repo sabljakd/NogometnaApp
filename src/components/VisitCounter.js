@@ -3,7 +3,17 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { countVisit } from '../utils/visits';
 import './VisitCounter.css';
 
-// Brojač posjeta u kutu, kao na starim blogovima.
+// 1 posjet, 2 posjeta, 21 posjet
+const words = (visits, language) => {
+  if (language === 'en') return visits === 1 ? 'visit' : 'visits';
+  return visits % 10 === 1 && visits % 100 !== 11 ? 'posjet' : 'posjeta';
+};
+
+// 1.237 na hrvatskom, 1,237 na engleskom
+const grouped = (visits, language) =>
+  String(visits).replace(/\B(?=(\d{3})+$)/g, language === 'en' ? ',' : '.');
+
+// Ukupan broj posjeta, u podnožju uz ime stranice.
 const VisitCounter = () => {
   const { language } = useTranslation();
   const [visits, setVisits] = useState(null);
@@ -15,12 +25,10 @@ const VisitCounter = () => {
   }, []);
 
   if (visits === null) return null;
-  const label = language === 'en' ? 'Visits' : 'Posjeti';
   return (
-    <div className="visit-counter" role="img" aria-label={`${label}: ${visits}`}>
-      <span>{label}</span>
-      {String(visits).padStart(6, '0').split('').map((digit, i) => <b key={i}>{digit}</b>)}
-    </div>
+    <span className="visit-counter">
+      {' · '}<b>{grouped(visits, language)}</b> {words(visits, language)}
+    </span>
   );
 };
 

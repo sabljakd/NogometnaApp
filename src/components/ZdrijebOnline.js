@@ -14,6 +14,7 @@ import { drawDrawImage } from '../utils/drawImage';
 import { findDuplicates, parseNames, uniqueNames } from '../utils/teamSplit';
 import FaqItem from './FaqItem';
 import PublicPageNav from './PublicPageNav';
+import VisitCounter from './VisitCounter';
 import TEXT from './zdrijebText';
 
 const STORAGE_KEY = 'statarena-zdrijeb';
@@ -390,7 +391,7 @@ const ZdrijebOnline = () => {
           <div className="landing-footer-links">
             {text.footer.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
           </div>
-          <div className="landing-footer-copy">© {new Date().getFullYear()} StatArena · statarena.app</div>
+          <div className="landing-footer-copy">© {new Date().getFullYear()} StatArena · statarena.app<VisitCounter /></div>
         </div>
       </footer>
     </div>
