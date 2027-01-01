@@ -4,6 +4,10 @@ import { useTeam } from '../contexts/TeamContext';
 import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { ensureOwnerMembership, migrateLegacyPlayerToMember, normalizeEmail, memberIdFromEmail } from '../utils/membership';
 import { parsePlayerNames } from '../utils/schedule';
+import { isPlayed } from '../utils/elo';
+import { seasonPlayers } from '../utils/roster';
+import SeasonImage from './SeasonImage';
+import { useTeamText } from './TeamParts';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -56,6 +60,13 @@ const AdminPanel = ({ user, view = 'all' }) => {
   const [addEmailValue, setAddEmailValue] = useState('');
   const [addingEmail, setAddingEmail] = useState(false);
   const [addEmailError, setAddEmailError] = useState('');
+
+  // Kraj sezone: podaci za sliku, prije ili nakon zatvaranja
+  const { text } = useTeamText();
+  const [seasonImage, setSeasonImage] = useState(null);
+  const [seasonMessage, setSeasonMessage] = useState('');
+  const [closingSeason, setClosingSeason] = useState(false);
+  const [seasonClosed, setSeasonClosed] = useState(false); // ista sezona ne smije se spremiti dvaput
 
   const ownerEmail = teamData?.ownerEmail || '';
   const userEmail = user?.email || '';
@@ -556,26 +567,41 @@ const AdminPanel = ({ user, view = 'all' }) => {
     }
   };
 
-  const handleArchiveSeason = async () => {
-    if (!teamId) return;
-    try {
-      // Odredi sljedeći redni broj sezone tako da nikad ne prepišemo postojeću
-      // arhivu. Uzima se najveći postojeći numerički ID iz `seasons` + 1.
-      // Backward-kompatibilno: ako tim već ima `seasons/1`, nova arhiva ide na 2.
-      const seasonsSnap = await getDocs(collection(db, "teams", teamId, "seasons"));
-      let maxExisting = 0;
-      seasonsSnap.docs.forEach((sd) => {
-        const n = parseInt(sd.id, 10);
-        if (Number.isFinite(n) && n > maxExisting) maxExisting = n;
-      });
-      const nextSeason = maxExisting + 1;
-      const seasonId = String(nextSeason);
+  const readDocs = (snap) => snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+  const imageData = (number, playersSnap, membersSnap, matchesSnap) => {
+    const played = readDocs(matchesSnap).filter((m) => isPlayed(m));
+    return { number, matches: played, players: seasonPlayers(readDocs(playersSnap), readDocs(membersSnap), played) };
+  };
 
-      const confirmMsg =
-        `Arhivirati trenutnu sezonu kao "Sezona ${nextSeason}"?\n\n` +
-        `Svi trenutni igrači i utakmice bit će kopirani u arhivu (seasons/${nextSeason}). ` +
-        `Trenutna sezona ostaje netaknuta — odvojeno možeš resetirati statistike kad želiš započeti novu.`;
-      if (!window.confirm(confirmMsg)) return;
+  // Redni broj sezone koja traje: najveći arhivirani + 1, pa se nijedna
+  // postojeća arhiva ne prepiše.
+  const readSeasonNumber = async () => {
+    const seasonsSnap = await getDocs(collection(db, "teams", teamId, "seasons"));
+    return 1 + Math.max(0, ...seasonsSnap.docs.map((d) => parseInt(d.id, 10)).filter(Number.isFinite));
+  };
+
+  // Samo čita i crta, ništa se ne sprema.
+  const handlePreviewSeason = async () => {
+    if (!teamId) return;
+    setSeasonMessage('');
+    try {
+      const number = await readSeasonNumber();
+      const snaps = await Promise.all(["players", "members", "matches"].map((name) => getDocs(collection(db, "teams", teamId, name))));
+      setSeasonImage(imageData(number, ...snaps));
+    } catch (error) {
+      console.error('Greška pri čitanju sezone:', error);
+      setSeasonMessage(text.error);
+    }
+  };
+
+  const handleArchiveSeason = async () => {
+    if (!teamId || closingSeason) return;
+    setSeasonMessage('');
+    try {
+      const nextSeason = await readSeasonNumber();
+      const seasonId = String(nextSeason);
+      if (!window.confirm(text.closeConfirm(nextSeason))) return;
+      setClosingSeason(true);
 
       const playersSnapshot = await getDocs(collection(db, "teams", teamId, "players"));
       const membersSnapshot = await getDocs(collection(db, "teams", teamId, "members"));
@@ -635,10 +661,15 @@ const AdminPanel = ({ user, view = 'all' }) => {
         console.warn("Arhiva spremljena, ali brojač sezone na timu nije ažuriran:", metaErr);
       }
 
-      alert(`✅ Sezona ${nextSeason} je uspješno arhivirana!`);
+      setSeasonImage(imageData(nextSeason, playersSnapshot, membersSnapshot, matchesSnapshot));
+      setSeasonClosed(true);
+      setSeasonMessage(text.closeDone(nextSeason));
     } catch (error) {
       console.error("❌ Greška pri arhiviranju sezone:", error);
-      alert("❌ Greška pri arhiviranju. Pogledaj konzolu.");
+      setSeasonImage(null);
+      setSeasonMessage(text.closeError);
+    } finally {
+      setClosingSeason(false);
     }
   };
 
@@ -968,17 +999,24 @@ const AdminPanel = ({ user, view = 'all' }) => {
       )}
 
       {showSeason && (
-      <div className="admin-section">
-        <h3>🗓️ Sezona (napredno)</h3>
-        <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginBottom: 12 }}>
-          Arhiviraj kopira trenutne igrače i utakmice u arhivu (seasons/N) — svaka nova arhiva
-          dobiva sljedeći broj, postojeće se ne prepisuju. Resetiranje briše utakmice i postavlja
-          statistiku igrača na 0. Pažljivo.
-        </p>
+      <div className="admin-section season-close" data-i18n-ready="">
+        <h3>{text.closeTitle}</h3>
+        <ol>
+          {text.closeSteps.map(([title, body]) => <li key={title}><strong>{title}</strong> {body}</li>)}
+        </ol>
         <div className="admin-actions-row">
-          <button onClick={handleArchiveSeason} className="archive-button">📦 Arhiviraj sezonu</button>
-          <button onClick={handleResetSeason} className="btn btn-danger">🔄 Resetiraj sezonu</button>
-          <button onClick={resetAllStats} className="btn btn-danger">🗑 Resetiraj statistike igrača</button>
+          <button type="button" onClick={handleArchiveSeason} className="btn btn-primary" disabled={closingSeason || seasonClosed}>
+            {closingSeason ? text.closing : text.closeButton}
+          </button>
+          <button type="button" onClick={handlePreviewSeason} className="btn btn-secondary" disabled={closingSeason || seasonClosed}>{text.closePreview}</button>
+        </div>
+        {seasonMessage && <p className="season-close-message" role="status">{seasonMessage}</p>}
+        {seasonImage && (seasonImage.matches.length > 0
+          ? <SeasonImage teamName={teamData?.name || ''} number={seasonImage.number} players={seasonImage.players} matches={seasonImage.matches} />
+          : <p>{text.closeNoMatches}</p>)}
+        <div className="admin-actions-row season-close-reset">
+          <button type="button" onClick={handleResetSeason} className="btn btn-danger" disabled={closingSeason}>{text.resetButton}</button>
+          <button type="button" onClick={resetAllStats} className="btn btn-danger" disabled={closingSeason}>{text.resetStatsButton}</button>
         </div>
       </div>
       )}

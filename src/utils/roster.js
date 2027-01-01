@@ -162,3 +162,19 @@ export const calculateRosterStats = (roster = [], allMatches = []) => {
     ...(ratings.get(player.name) || { elo: START_ELO, move: 0 }),
   }));
 };
+
+/**
+ * Igrači zatvorene sezone. Tko je igrao, a poslije je obrisan iz tima, i dalje
+ * je u tablici te sezone. Bez utakmica ostaje ono što je spremljeno uz igrača.
+ */
+export const seasonPlayers = (players = [], members = [], matches = []) => {
+  const roster = buildRoster(players, members);
+  const played = matches.filter((match) => isPlayed(match));
+  if (played.length === 0) return roster;
+  const known = new Set(roster.map((player) => player.name));
+  const missing = new Set();
+  played.forEach((match) => [...(match.teamA || []), ...(match.teamB || [])].forEach((name) => {
+    if (!known.has(name)) missing.add(name);
+  }));
+  return calculateRosterStats([...roster, ...Array.from(missing, (name) => ({ key: `match:${name}`, name }))], played);
+};
