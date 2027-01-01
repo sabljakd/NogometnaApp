@@ -1,34 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { db, collection, getDocs } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
+import { isPlayed } from '../utils/elo';
+import { seasonPlayers } from '../utils/roster';
+import { rankByElo, seasonDates, totalGoals } from '../utils/season';
+import EloChart from './EloChart';
+import PlayerTable from './PlayerTable';
+import SeasonImage from './SeasonImage';
 import { useTeamText } from './TeamParts';
 
-const KEYS = ['points', 'matchesPlayed', 'wins', 'draws', 'losses', 'goals', 'assists', 'goalDifference'];
-
-// Tablice prošlih sezona, na dnu trenutne. Bez arhive se ne prikazuje.
+// Prošle sezone ispod trenutne tablice. Statistika i ELO računaju se iz
+// arhiviranih utakmica, isto kao u trenutnoj sezoni. Samo čita.
 const SeasonArchive = () => {
-  const { teamId } = useTeam();
-  const { text } = useTeamText();
+  const { teamId, teamData } = useTeam();
+  const { language, text } = useTeamText();
   const [seasons, setSeasons] = useState([]);
   const [selected, setSelected] = useState(null);
-  const [players, setPlayers] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState({});
+  const [imageOpen, setImageOpen] = useState(false);
 
   useEffect(() => {
     if (!teamId) return undefined;
     let cancelled = false;
+    setSelected(null);
+    setLoaded({});
     getDocs(collection(db, 'teams', teamId, 'seasons'))
       .then((snap) => {
         if (cancelled) return;
-        const list = snap.docs
+        setSeasons(snap.docs
           .map((d) => {
             const number = Number(d.data()?.number);
             return { id: d.id, number: Number.isFinite(number) ? number : parseInt(d.id, 10) };
           })
           .filter((s) => Number.isFinite(s.number))
-          .sort((a, b) => b.number - a.number);
-        setSeasons(list);
-        setSelected(list.length > 0 ? list[0].id : null);
+          .sort((a, b) => b.number - a.number));
       })
       .catch((error) => console.error('Greška pri dohvaćanju arhive sezona:', error));
     return () => {
@@ -36,50 +41,63 @@ const SeasonArchive = () => {
     };
   }, [teamId]);
 
+  const isLoaded = Boolean(selected && loaded[selected] && !loaded[selected].error);
   useEffect(() => {
-    if (!open || !teamId || !selected) return undefined;
+    if (!teamId || !selected || isLoaded) return undefined;
     let cancelled = false;
-    setPlayers(null);
-    getDocs(collection(db, 'teams', teamId, 'seasons', selected, 'players'))
-      .then((snap) => !cancelled && setPlayers(snap.docs.map((d) => ({ ...d.data(), id: d.id }))))
+    const save = (data) => !cancelled && setLoaded((prev) => ({ ...prev, [selected]: data }));
+    const read = async (name) =>
+      (await getDocs(collection(db, 'teams', teamId, 'seasons', selected, name))).docs.map((d) => ({ ...d.data(), id: d.id }));
+    Promise.all([read('players'), read('members'), read('matches')])
+      .then(([players, members, matches]) => {
+        const played = matches.filter((m) => isPlayed(m));
+        const all = seasonPlayers(players, members, played);
+        save({ players: played.length > 0 ? all.filter((p) => p.matchesPlayed > 0) : all, matches: played });
+      })
       .catch((error) => {
-        console.error('Greška pri dohvaćanju igrača iz arhive:', error);
-        if (!cancelled) setPlayers([]);
+        console.error('Greška pri dohvaćanju sezone iz arhive:', error);
+        save({ error: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [open, teamId, selected]);
+  }, [teamId, selected, isLoaded]);
 
   if (seasons.length === 0) return null;
 
+  const data = selected ? loaded[selected] : null;
+  const season = seasons.find((s) => s.id === selected);
+  const pick = (id) => {
+    setImageOpen(false);
+    setSelected((prev) => (prev === id ? null : id));
+  };
+
   return (
-    <details className="tp-archive" data-i18n-ready="" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{text.archive} ({seasons.length})</summary>
+    <section className="tp-archive" data-i18n-ready="">
+      <h2>{text.archive}</h2>
       <div className="tp-archive-seasons">
-        {seasons.map((season) => (
-          <button key={season.id} type="button" aria-pressed={selected === season.id} onClick={() => setSelected(season.id)}>
-            {text.season(season.number)}
-          </button>
+        {seasons.map(({ id, number }) => (
+          <button key={id} type="button" aria-expanded={selected === id} onClick={() => pick(id)}>{text.season(number)}</button>
         ))}
       </div>
-      {players === null ? <p>{text.loading}</p> : players.length === 0 ? <p>{text.archiveEmpty}</p> : (
-        <div className="scroll-container">
-          <table className="leaderboard-table compact">
-            <thead><tr><th>#</th>{text.archiveCols.map((label) => <th key={label}>{label}</th>)}</tr></thead>
-            <tbody>
-              {players.slice().sort((a, b) => (b.points || 0) - (a.points || 0)).map((player, i) => (
-                <tr key={player.id}>
-                  <td>{i + 1}</td>
-                  <td>{player.name}</td>
-                  {KEYS.map((key) => <td key={key}>{player[key] || 0}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {selected && !data && <p role="status">{text.loading}</p>}
+      {data && data.error && <p role="alert">{text.error}</p>}
+      {data && !data.error && (data.players.length === 0 ? <p>{text.archiveEmpty}</p> : (
+        <div key={selected}>
+          {data.matches.length > 0 ? (
+            <div className="tp-archive-info">
+              <p>{text.matches(data.matches.length)}, {text.goals(totalGoals(data.matches))}<br />{seasonDates(data.matches, language)}</p>
+              <button type="button" className="lp-btn" aria-expanded={imageOpen} onClick={() => setImageOpen(!imageOpen)}>
+                {imageOpen ? text.imageHide : text.imageShow}
+              </button>
+            </div>
+          ) : <p>{text.archiveOld}</p>}
+          {imageOpen && <SeasonImage teamName={teamData?.name || ''} number={season.number} players={data.players} matches={data.matches} />}
+          <PlayerTable players={data.players} elo={data.matches.length > 0} />
+          <EloChart players={rankByElo(data.players)} matches={data.matches} />
         </div>
-      )}
-    </details>
+      ))}
+    </section>
   );
 };
 

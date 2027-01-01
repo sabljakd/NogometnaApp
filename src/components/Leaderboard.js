@@ -1,32 +1,18 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTeam } from '../contexts/TeamContext';
 import { useTeamSeason } from '../hooks/useTeamSeason';
 import { useTeamSeo } from '../hooks/useTeamSeo';
 import { rankByElo } from '../utils/season';
 import EloChart from './EloChart';
+import PlayerTable from './PlayerTable';
 import SeasonArchive from './SeasonArchive';
-import { Move, PlayerLink, SeasonState, useTeamText } from './TeamParts';
+import { PlayerLink, SeasonState, useTeamText } from './TeamParts';
 import '../App.css';
-
-const COLUMNS = [
-  { key: 'elo', label: 'ELO', title: 'ELO: snaga igrača prema učinku i rezultatima' },
-  { key: 'matchesPlayed', label: 'Ut.', title: 'Odigrane utakmice' },
-  { key: 'wins', label: 'Pob.', title: 'Pobjede' },
-  { key: 'draws', label: 'Rem.', title: 'Remiji' },
-  { key: 'losses', label: 'Por.', title: 'Izgubljene utakmice' },
-  { key: 'goals', label: 'Gol.', title: 'Golovi' },
-  { key: 'assists', label: 'As.', title: 'Asistencije' },
-  { key: 'goalDifference', label: '+/-', title: 'Gol-razlika' },
-  { key: 'mvpPoints', label: 'MVP', title: 'MVP bodovi sezone' },
-];
 
 const Leaderboard = () => {
   const { teamData } = useTeam();
   const { language, text } = useTeamText();
   const { loading, error, players, matches } = useTeamSeason();
-  const [sortedPlayers, setSortedPlayers] = useState([]);
-  const [sortType, setSortType] = useState('elo');
-  const [sortDir, setSortDir] = useState('desc');
   const [openModal, setOpenModal] = useState(null);
 
   useTeamSeo({
@@ -47,33 +33,6 @@ const Leaderboard = () => {
   const getTopMvpCount = (list) =>
     [...list].sort((a, b) => Number(b.mvpCount || 0) - Number(a.mvpCount || 0));
 
-  const sortLeaderboard = useCallback((list, type, dir) => {
-    const sorted = [...list].sort((a, b) => {
-      // Tko još nije igrao ima početni ELO, pa ide na dno, a ne u sredinu.
-      const aPlayed = a.matchesPlayed > 0;
-      const bPlayed = b.matchesPlayed > 0;
-      if (aPlayed !== bPlayed) return aPlayed ? -1 : 1;
-      const diff = Number(a[type] || 0) - Number(b[type] || 0);
-      return dir === 'asc' ? diff : -diff;
-    });
-    setSortedPlayers(sorted);
-  }, []);
-
-  const handleSort = (col) => {
-    const newDir = sortType === col && sortDir === 'desc' ? 'asc' : 'desc';
-    setSortType(col);
-    setSortDir(newDir);
-    sortLeaderboard(players, col, newDir);
-  };
-
-  useEffect(() => {
-    if (players.length === 0) {
-      setSortedPlayers([]);
-      return;
-    }
-    sortLeaderboard(players, sortType, sortDir);
-  }, [players, sortType, sortDir, sortLeaderboard]);
-
   useEffect(() => {
     if (!openModal) return;
     const onKey = (e) => {
@@ -87,10 +46,10 @@ const Leaderboard = () => {
 
   const sortedByElo = rankByElo(players);
   const modalRows =
-    openModal === 'scorers' ? getTopScorers(sortedPlayers) :
-    openModal === 'assists' ? getTopAssists(sortedPlayers) :
-    openModal === 'mvp' ? getTopMVPs(sortedPlayers) :
-    openModal === 'mvpCount' ? getTopMvpCount(sortedPlayers) :
+    openModal === 'scorers' ? getTopScorers(players) :
+    openModal === 'assists' ? getTopAssists(players) :
+    openModal === 'mvp' ? getTopMVPs(players) :
+    openModal === 'mvpCount' ? getTopMvpCount(players) :
     [];
 
   const modalTitle =
@@ -137,7 +96,7 @@ const Leaderboard = () => {
           type="button"
           className="leaderboard-action-btn"
           onClick={() => setOpenModal('scorers')}
-          disabled={sortedPlayers.length === 0}
+          disabled={players.length === 0}
         >
           Najbolji strijelci
         </button>
@@ -145,7 +104,7 @@ const Leaderboard = () => {
           type="button"
           className="leaderboard-action-btn"
           onClick={() => setOpenModal('assists')}
-          disabled={sortedPlayers.length === 0}
+          disabled={players.length === 0}
         >
           Najbolji asistenti
         </button>
@@ -153,7 +112,7 @@ const Leaderboard = () => {
           type="button"
           className="leaderboard-action-btn"
           onClick={() => setOpenModal('mvp')}
-          disabled={sortedPlayers.length === 0}
+          disabled={players.length === 0}
         >
           Top MVP igrači
         </button>
@@ -161,55 +120,13 @@ const Leaderboard = () => {
           type="button"
           className="leaderboard-action-btn"
           onClick={() => setOpenModal('mvpCount')}
-          disabled={sortedPlayers.length === 0}
+          disabled={players.length === 0}
         >
           Igrač utakmice
         </button>
       </div>
 
-      <div className="scroll-container">
-        <table className="leaderboard-table compact">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Igrač</th>
-              {COLUMNS.map(({ key, label, title }) => (
-                <th
-                  key={key}
-                  title={title}
-                  onClick={() => handleSort(key)}
-                  style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}
-                >
-                  {label}
-                  {sortType === key ? (sortDir === 'desc' ? ' ▼' : ' ▲') : ''}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sortedPlayers.length > 0 ? (
-              sortedPlayers.map((player, index) => (
-                <tr key={player.key || player.id}>
-                  <td>{index + 1}</td>
-                  <td><PlayerLink name={player.name} /></td>
-                  <td className="elo-cell">
-                    {player.matchesPlayed > 0 ? (
-                      <><strong>{player.elo}</strong> <Move move={player.move} language={language} /></>
-                    ) : '–'}
-                  </td>
-                  {COLUMNS.slice(1).map(({ key }) => (
-                    <td key={key}>{player[key] || 0}</td>
-                  ))}
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={COLUMNS.length + 2}>Nema dostupnih podataka</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <PlayerTable players={players} live />
       <p className="elo-note">
         ELO: 1000 je prosjek. Najviše nosi koliki dio golova ekipe igrač zabije ili namjesti,
         a manje rezultat i jačina protivnika.

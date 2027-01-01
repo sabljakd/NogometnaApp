@@ -1,5 +1,5 @@
 // Prikaz sezone iz utakmica: datumi, grupiranje, najbolji i adrese igrača.
-import { isPlayed } from './elo';
+import { eloHistory, isPlayed, playedInOrder } from './elo';
 import { toDateString } from './schedule';
 
 const toDate = (date) => {
@@ -98,3 +98,66 @@ export const playerMatches = (name, matches, today) =>
         assists: Number(match.stats?.[name]?.assists) || 0,
       };
     });
+
+// "14. 10. 2025. – 10. 3. 2026."; godina prvog datuma se izostavi ako je ista.
+export const longRange = (from, to, language = 'hr') => {
+  if (!from || !to) return '';
+  const full = (date) => `${shortDate(date, language)} ${date.slice(0, 4)}${language === 'en' ? '' : '.'}`;
+  if (from === to) return full(from);
+  return `${from.slice(0, 4) === to.slice(0, 4) ? shortDate(from, language) : full(from)} – ${full(to)}`;
+};
+
+const dateSpan = (matches) => {
+  const dates = matches.map((m) => m.date).filter(Boolean).sort();
+  return [dates[0], dates[dates.length - 1]];
+};
+
+export const seasonDates = (matches, language) => longRange(...dateSpan(matches), language);
+
+// Najduži niz pobjeda po igraču; utakmice koje je propustio ne prekidaju niz.
+export const winStreaks = (matches, today) => {
+  const streaks = new Map();
+  playedInOrder(matches, today).forEach((match) => {
+    const diff = (Number(match.scoreA) || 0) - (Number(match.scoreB) || 0);
+    [[match.teamA, diff > 0], [match.teamB, diff < 0]].forEach(([team, won]) => team.forEach((name) => {
+      const { now = 0, best = 0 } = streaks.get(name) || {};
+      const next = won ? now + 1 : 0;
+      streaks.set(name, { now: next, best: Math.max(best, next) });
+    }));
+  });
+  return new Map(Array.from(streaks, ([name, { best }]) => [name, best]));
+};
+
+// Koliko je igrač završio iznad svoje najniže točke. Prve dvije utakmice se
+// preskaču jer tada ELO još skače.
+const MIN_CLIMB_MATCHES = 5;
+export const eloClimbs = (matches, today) => {
+  const climbs = new Map();
+  const ordered = playedInOrder(matches, today);
+  eloHistory(matches, today).values.forEach((values, name) => {
+    const own = values.filter((v, i) => v !== null && (ordered[i].teamA.includes(name) || ordered[i].teamB.includes(name)));
+    if (own.length < MIN_CLIMB_MATCHES) return;
+    const end = values[values.length - 1];
+    climbs.set(name, end - Math.min(...own.slice(2)));
+  });
+  return climbs;
+};
+
+/** Sve što ide na sliku sezone. */
+export const seasonSummary = (players, matches, today) => {
+  const played = matches.filter((m) => isPlayed(m, today));
+  const streaks = winStreaks(played, today);
+  const climbs = eloClimbs(played, today);
+  const all = players.map((p) => ({ ...p, streak: streaks.get(p.name) || 0, climb: climbs.get(p.name) || 0 }));
+  const [from, to] = dateSpan(played);
+  return {
+    matches: played.length,
+    goals: totalGoals(played),
+    from,
+    to,
+    podium: rankByElo(all).filter((p) => p.matchesPlayed > 0).slice(0, 3),
+    awards: ['goals', 'assists', 'mvpCount', 'streak', 'climb', 'matchesPlayed']
+      .map((key) => [key, leaderOf(all, key)])
+      .filter(([, leader]) => leader),
+  };
+};
