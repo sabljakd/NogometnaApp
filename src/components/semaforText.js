@@ -61,6 +61,7 @@ const TEXT = {
     footer: [
       ['/', 'Početna'],
       ['/generator-timova', 'Generator timova'],
+      ['/zdrijeb-online', 'Ždrijeb online'],
       ['/raspored-turnira', 'Raspored turnira'],
       ['/podjela-ekipa-elo', 'ELO i podjela ekipa'],
       ['/directory', 'Popis timova'],
@@ -127,6 +128,7 @@ const TEXT = {
     footer: [
       ['/', 'Home'],
       ['/generator-timova', 'Team generator'],
+      ['/zdrijeb-online', 'Tournament draw'],
       ['/raspored-turnira', 'Tournament schedule'],
       ['/podjela-ekipa-elo', 'ELO and fair teams'],
       ['/directory', 'Team list'],

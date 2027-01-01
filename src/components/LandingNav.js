@@ -4,8 +4,8 @@ import { useTranslation } from '../contexts/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import NavDropdown from './NavDropdown';
 
-const TOOL_ROUTES = ['/generator-timova', '/raspored-turnira', '/semafor-online'];
-const TOOL_ICONS = ['🎲', '📅', '⏱️'];
+const TOOL_ROUTES = ['/generator-timova', '/zdrijeb-online', '/raspored-turnira', '/semafor-online'];
+const TOOL_ICONS = ['🎲', '🔮', '📅', '⏱️'];
 const GAME_ROUTES = ['/penalty-shootout', '/koji-si-igrac', '/nogomandala'];
 const GAME_ICONS = ['11', '⚽', '🎯'];
 

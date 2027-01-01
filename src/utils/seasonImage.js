@@ -13,10 +13,10 @@ const INK = '#0c2416';
 const PAPER = '#f7faf6';
 const SOFT = '#d3e2d7';
 
-const display = (size) => `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-const body = (size, weight = 500) => `${weight} ${size}px Inter, Arial, sans-serif`;
+export const display = (size) => `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+export const body = (size, weight = 500) => `${weight} ${size}px Inter, Arial, sans-serif`;
 
-const loadFonts = async () => {
+export const loadFonts = async () => {
   if (!document.fonts || !document.fonts.load) return;
   const sample = 'Abc 123 čćžšđ';
   try {
