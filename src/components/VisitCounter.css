@@ -1,0 +1,11 @@
+.visit-counter { position: fixed; bottom: 10px; left: 12px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 4px 5px 4px 8px; border-radius: 4px; background: #081a10; color: #fff; pointer-events: none; }
+.visit-counter span { margin-right: 5px; font: 600 12px/1 'Inter', sans-serif; }
+.visit-counter b { width: 14px; padding: 3px 0; border-radius: 2px; background: #f7faf6; color: #0c2416; font: 700 15px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; text-align: center; }
+@media print {
+  .visit-counter { display: none; }
+}
+/* Na mobitelu dno stranice ostaje slobodno, da brojač ne pokrije tekst. */
+@media (max-width: 760px) {
+  .lp .landing-footer { padding-bottom: 60px; }
+  .lp-app { padding-bottom: 60px; }
+}
