@@ -421,6 +421,7 @@ const staticTextTranslations = {
     '(svaka u novi red ili odvojeno zarezom)': '(one per line or separated by commas)',
     'Format turnira': 'Tournament format',
     'Svi protiv svih': 'Round-robin',
+    'Round-robin (mini liga)': 'Everyone plays everyone',
     'Kup / eliminacija': 'Cup / elimination',
     'Tko izgubi - ispada': 'Lose and you are out',
     'Dvokružno (svatko sa svakim dvaput)': 'Double round-robin (everyone plays everyone twice)',
