@@ -43,7 +43,7 @@ const NavDropdown = ({ label, items, align = 'right' }) => {
       </button>
 
       <div
-        className={`nav-dropdown-menu nav-dropdown-menu-${align}`}
+        className={`nav-dropdown-menu nav-dropdown-menu-${align} ${items.length > 6 ? 'is-wide' : ''}`}
         role="menu"
       >
         {items.map((item) => (

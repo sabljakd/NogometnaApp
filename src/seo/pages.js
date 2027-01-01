@@ -77,6 +77,30 @@ export const PAGES = {
         'Free online score sheet for bela, the Croatian belot: enter points and declarations, and it adds up to 1001, with failed contracts and capots.',
     },
   },
+  '/beep-test': {
+    hr: {
+      title: 'Beep test na hrvatskom - zvuk i razine | StatArena',
+      description:
+        'Beep test online na hrvatskom: zvuk, sve 21 razina i procjena kondicije. Za jednog trkača ili cijeli razred na tjelesnom, besplatno i bez skidanja.',
+    },
+    en: {
+      title: 'Beep test online with sound and levels | StatArena',
+      description:
+        'Free online beep test with sound, all 21 levels and a VO2max estimate. Run it alone or test a whole class and copy the results, nothing to install.',
+    },
+  },
+  '/prosjek-ocjena': {
+    hr: {
+      title: 'Prosjek ocjena - kalkulator za 5, 4 i 3 | StatArena',
+      description:
+        'Kalkulator prosjeka ocjena: dodirni ocjene i vidi prosjek i što ti treba za 5. Računa i opći uspjeh i težinski prosjek na fakultetu (ECTS).',
+    },
+    en: {
+      title: 'Croatian grade average calculator | StatArena',
+      description:
+        'Grade average calculator for Croatian schools and universities: see your average, what you need for a 5, the yearly result and the ECTS average.',
+    },
+  },
   '/stoperica-online': {
     hr: {
       title: 'Štoperica online - krugovi i odbrojavanje | StatArena',

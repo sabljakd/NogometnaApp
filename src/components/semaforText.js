@@ -66,7 +66,8 @@ const TEXT = {
       ['/raspored-turnira', 'Raspored turnira'],
       ['/podjela-ekipa-elo', 'ELO i podjela ekipa'],
       ['/directory', 'Popis timova'],
-      ['/pravila-privatnosti', 'Privatnost'],
+      ['/beep-test', 'Beep test'],
+      ['/prosjek-ocjena', 'Prosjek ocjena'], ['/pravila-privatnosti', 'Privatnost'],
     ],
   },
   en: {
@@ -134,7 +135,8 @@ const TEXT = {
       ['/raspored-turnira', 'Tournament schedule'],
       ['/podjela-ekipa-elo', 'ELO and fair teams'],
       ['/directory', 'Team list'],
-      ['/pravila-privatnosti', 'Privacy'],
+      ['/beep-test', 'Beep test'],
+      ['/prosjek-ocjena', 'Grade average'], ['/pravila-privatnosti', 'Privacy'],
     ],
   },
 };

@@ -62,7 +62,8 @@ const TEXT = {
     footer: [
       ['/', 'Početna'], ['/semafor-online', 'Online semafor'], ['/bela-blok', 'Bela blok'],
       ['/zdrijeb-online', 'Ždrijeb online'], ['/raspored-turnira', 'Raspored turnira'],
-      ['/generator-timova', 'Generator timova'], ['/pravila-privatnosti', 'Privatnost'],
+      ['/generator-timova', 'Generator timova'], ['/beep-test', 'Beep test'],
+      ['/prosjek-ocjena', 'Prosjek ocjena'], ['/pravila-privatnosti', 'Privatnost'],
     ],
   },
   en: {
@@ -127,7 +128,8 @@ const TEXT = {
     footer: [
       ['/', 'Home'], ['/semafor-online', 'Online scoreboard'], ['/bela-blok', 'Bela score sheet'],
       ['/zdrijeb-online', 'Tournament draw'], ['/raspored-turnira', 'Tournament schedule'],
-      ['/generator-timova', 'Team generator'], ['/pravila-privatnosti', 'Privacy'],
+      ['/generator-timova', 'Team generator'], ['/beep-test', 'Beep test'],
+      ['/prosjek-ocjena', 'Grade average'], ['/pravila-privatnosti', 'Privacy'],
     ],
   },
 };
