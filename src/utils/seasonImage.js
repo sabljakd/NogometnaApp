@@ -1,8 +1,9 @@
-// Slika sezone (1080 x 1350, PNG) za WhatsApp i Instagram.
+// Slika sezone (PNG, širina 1080) za WhatsApp i Instagram. Visina je 1350 ili
+// više: kad više igrača dijeli prvo mjesto, polje naraste da stanu sva imena.
 import { longRange } from './season';
 
 const W = 1080;
-const H = 1350;
+const MIN_H = 1350;
 const PAD = 60;
 const TURF = '#154a2c';
 const STRIPE = '#174f30';
@@ -28,10 +29,9 @@ const loadFonts = async () => {
 export const drawSeasonImage = async ({ teamName, title, summary, text, language }) => {
   await loadFonts();
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.textBaseline = 'alphabetic';
+
+  const number = (value) => value.toLocaleString(language === 'en' ? 'en-GB' : 'hr-HR');
 
   // Ispiše tekst i po potrebi ga smanji da stane u širinu.
   const write = (value, x, y, { font, size, min = 22, width = Infinity, color = '#fff', align = 'left' }) => {
@@ -47,6 +47,40 @@ export const drawSeasonImage = async ({ teamName, title, summary, text, language
     ctx.textAlign = align;
     ctx.fillText(shown, x, y);
   };
+
+  // Imena jedno iza drugog, u onoliko redova koliko treba. Ime se ne lomi.
+  const wrapNames = (names, font, width) => {
+    ctx.font = font;
+    const lines = [];
+    names.forEach((name, index) => {
+      const part = index < names.length - 1 ? `${name},` : name;
+      const last = lines.length - 1;
+      if (last >= 0 && ctx.measureText(`${lines[last]} ${part}`).width <= width) lines[last] += ` ${part}`;
+      else lines.push(part);
+    });
+    return lines;
+  };
+
+  // Prvo raspored, jer o broju imena ovisi visina slike.
+  const top = 312;
+  const gap = 24;
+  const cell = (W - 2 * PAD - 2 * gap) / 3;
+  const mvpY = top + 250 + Math.max(0, summary.podium.length - 1) * 106 + 10;
+  const mvpSize = summary.mvp && summary.mvp.names.length > 1 ? 54 : 84;
+  const mvpLines = summary.mvp ? wrapNames(summary.mvp.names, display(mvpSize), 640) : [];
+  const mvpH = summary.mvp ? 88 + mvpLines.length * (mvpSize + 6) : 0;
+  const tiles = summary.awards.map(([key, leader]) => ({ key, leader, lines: wrapNames(leader.names, body(26, 700), cell - 44) }));
+  const rows = [tiles.slice(0, 3), tiles.slice(3, 6)].filter((row) => row.length > 0);
+  let bottom = summary.mvp ? mvpY + mvpH + gap : mvpY + gap;
+  const rowBoxes = rows.map((row) => {
+    const box = { y: bottom, height: 168 + Math.max(...row.map((tile) => tile.lines.length)) * 34 };
+    bottom += box.height + gap;
+    return box;
+  });
+  const H = Math.max(MIN_H, bottom + 100);
+  canvas.width = W;
+  canvas.height = H;
+  ctx.textBaseline = 'alphabetic';
 
   // Trava i crte terena
   for (let y = 0; y < H; y += 150) {
@@ -69,7 +103,6 @@ export const drawSeasonImage = async ({ teamName, title, summary, text, language
 
   // Prva tri po ELO-u
   const [first, ...others] = summary.podium;
-  const top = 312;
   if (first) {
     ctx.fillStyle = BIB;
     ctx.fillRect(PAD, top, W - 2 * PAD, 236);
@@ -87,29 +120,41 @@ export const drawSeasonImage = async ({ teamName, title, summary, text, language
     write(String(player.elo), W - PAD - 34, y + 66, { font: display, size: 60, color: INK, align: 'right' });
   });
 
-  // Najbolji sezone: tri stupca, dva reda
-  const gap = 24;
-  const cell = (W - 2 * PAD - 2 * gap) / 3;
-  const names = (leader) => {
-    if (leader.names.length === 1) return leader.names[0];
-    return leader.names.length === 2 ? leader.names.join(', ') : `${leader.names[0]} ${text.more(leader.names.length - 1)}`;
-  };
-  summary.awards.slice(0, 6).forEach(([key, leader], index) => {
-    const x = PAD + (index % 3) * (cell + gap);
-    const y = 806 + Math.floor(index / 3) * 226;
+  // MVP sezone
+  if (summary.mvp) {
     ctx.fillStyle = DARK;
-    ctx.fillRect(x, y, cell, 202);
+    ctx.fillRect(PAD, mvpY, W - 2 * PAD, mvpH);
     ctx.fillStyle = BIB;
-    ctx.fillRect(x, y, cell, 6);
-    write(text.awards[key], x + 22, y + 48, { font: body, size: 25, min: 19, width: cell - 44, color: SOFT });
-    write(key === 'climb' ? `+${leader.value}` : String(leader.value), x + 20, y + 138, { font: display, size: 100 });
-    write(names(leader), x + 22, y + 178, { font: (s) => body(s, 700), size: 27, min: 20, width: cell - 44 });
+    ctx.fillRect(PAD, mvpY, 10, mvpH);
+    write(text.imageMvp, PAD + 34, mvpY + 50, { font: (s) => body(s, 700), size: 30, color: BIB });
+    mvpLines.forEach((line, i) => {
+      write(line, PAD + 32, mvpY + 56 + (i + 1) * (mvpSize + 6) - 4, { font: display, size: mvpSize, min: 34, width: 640 });
+    });
+    write(text.imageMvpPoints, W - PAD - 36, mvpY + 48, { font: body, size: 26, color: SOFT, align: 'right' });
+    write(number(summary.mvp.value), W - PAD - 34, mvpY + 146, { font: display, size: 104, align: 'right' });
+  }
+
+  // Najbolji sezone: tri stupca, dva reda
+  rows.forEach((row, rowIndex) => {
+    const { y, height } = rowBoxes[rowIndex];
+    row.forEach(({ key, leader, lines }, column) => {
+      const x = PAD + column * (cell + gap);
+      ctx.fillStyle = DARK;
+      ctx.fillRect(x, y, cell, height);
+      ctx.fillStyle = BIB;
+      ctx.fillRect(x, y, cell, 6);
+      write(text.awards[key], x + 22, y + 48, { font: body, size: 25, min: 19, width: cell - 44, color: SOFT });
+      write(key === 'climb' ? `+${leader.value}` : String(leader.value), x + 20, y + 136, { font: display, size: 98 });
+      lines.forEach((line, i) => {
+        write(line, x + 22, y + 176 + i * 34, { font: (s) => body(s, 700), size: 26, min: 18, width: cell - 44 });
+      });
+    });
   });
 
   write('statarena.app', PAD, H - 46, { font: display, size: 44 });
   write(text.imageTag, W - PAD, H - 48, { font: body, size: 27, color: SOFT, align: 'right' });
 
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Prazna slika'))), 'image/png');
+    canvas.toBlob((blob) => (blob ? resolve({ blob, width: W, height: H }) : reject(new Error('Prazna slika'))), 'image/png');
   });
 };

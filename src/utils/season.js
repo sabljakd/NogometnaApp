@@ -156,6 +156,7 @@ export const seasonSummary = (players, matches, today) => {
     from,
     to,
     podium: rankByElo(all).filter((p) => p.matchesPlayed > 0).slice(0, 3),
+    mvp: leaderOf(all, 'mvpPoints'),
     awards: ['goals', 'assists', 'mvpCount', 'streak', 'climb', 'matchesPlayed']
       .map((key) => [key, leaderOf(all, key)])
       .filter(([, leader]) => leader),

@@ -93,6 +93,7 @@ test('sažetak sezone: niz pobjeda, rast ELO-a i najbolji', () => {
   expect(awards.streak).toEqual({ value: 3, names: ['Šime'] });
   expect(awards.climb.names).toEqual(['Ivan']);
   expect(awards.assists).toBeUndefined();
+  expect(summary.mvp.names).toHaveLength(1);
 });
 
 test('raspon datuma i arhiva bez utakmica', () => {

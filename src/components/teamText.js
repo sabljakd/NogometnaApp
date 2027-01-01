@@ -65,6 +65,8 @@ const TEXT = {
     imageSave: 'Spremi sliku',
     imageAlt: (team, n) => `${team}, sezona ${n}: prva tri po ELO-u i najbolji sezone`,
     imageFirst: 'Prvi po ELO-u',
+    imageMvp: 'MVP sezone',
+    imageMvpPoints: 'MVP bodovi',
     imageTag: 'Vodi statistiku svoje ekipe',
     awards: {
       goals: 'Najviše golova',
@@ -169,6 +171,8 @@ const TEXT = {
     imageSave: 'Save picture',
     imageAlt: (team, n) => `${team}, season ${n}: top three by ELO and the best of the season`,
     imageFirst: 'First by ELO',
+    imageMvp: 'Season MVP',
+    imageMvpPoints: 'MVP points',
     imageTag: 'Track your team\'s stats',
     awards: {
       goals: 'Most goals',
