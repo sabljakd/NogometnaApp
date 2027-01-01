@@ -79,7 +79,7 @@ const TEXT = {
     ball: 'Nogometna lopta',
     footerTag: 'Aplikacija za rekreativni nogomet',
     footer: [
-      ['/', 'Početna'], ['/raspored-turnira', 'Raspored turnira'], ['/semafor-online', 'Online semafor'],
+      ['/', 'Početna'], ['/zdrijeb-online', 'Ždrijeb online'], ['/raspored-turnira', 'Raspored turnira'], ['/semafor-online', 'Online semafor'],
       ['/podjela-ekipa-elo', 'Kako ELO slaže ekipe'], ['/login', 'Prijava'], ['/register', 'Registracija'],
     ],
   },
@@ -154,7 +154,7 @@ const TEXT = {
     ball: 'Football',
     footerTag: 'App for recreational football',
     footer: [
-      ['/', 'Home'], ['/raspored-turnira', 'Tournament schedule'], ['/semafor-online', 'Online scoreboard'],
+      ['/', 'Home'], ['/zdrijeb-online', 'Tournament draw'], ['/raspored-turnira', 'Tournament schedule'], ['/semafor-online', 'Online scoreboard'],
       ['/podjela-ekipa-elo', 'How ELO builds the teams'], ['/login', 'Log in'], ['/register', 'Sign up'],
     ],
   },

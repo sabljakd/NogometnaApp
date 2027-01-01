@@ -41,6 +41,18 @@ export const PAGES = {
         'Free tournament schedule generator: enter the teams and get a round robin or knockout schedule with pitches and times. For football and futsal.',
     },
   },
+  '/zdrijeb-online': {
+    hr: {
+      title: 'Ždrijeb online - grupe i parovi za turnir | StatArena',
+      description:
+        'Besplatni ždrijeb online: upiši ekipe i izvuci grupe ili parove za turnir, nasumično ili sa šeširima. Kuglica po kuglica, bez registracije.',
+    },
+    en: {
+      title: 'Tournament draw generator: groups & pairs | StatArena',
+      description:
+        'Free online tournament draw: enter teams and draw groups or pairs, fully random or with pots. One ball at a time, no sign-up needed.',
+    },
+  },
   '/semafor-online': {
     hr: {
       title: 'Online semafor za nogomet - sat i rezultat | StatArena',

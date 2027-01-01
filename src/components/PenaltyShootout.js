@@ -760,6 +760,7 @@ const PenaltyShootout = () => {
           <div className="landing-footer-links">
             <Link to="/">Početna</Link>
             <Link to="/generator-timova">Generator timova</Link>
+            <Link to="/zdrijeb-online">Ždrijeb online</Link>
             <Link to="/raspored-turnira">Raspored turnira</Link>
             <Link to="/semafor-online">Online semafor</Link>
             <Link to="/penalty-shootout">Penalty shootout</Link>

@@ -15,6 +15,7 @@ import './components/DirectoryPage.css';
 import './components/GeneratorTimova.css';
 import './components/RasporedTurnira.css';
 import './components/SemaforOnline.css';
+import './components/ZdrijebOnline.css';
 import './components/PenaltyShootout.css';
 import './components/KojiSiTipIgraca.css';
 import './components/Nogomandala.css';
@@ -45,6 +46,7 @@ const PUBLIC_PAGES = {
   '/generator-timova': lazyPage(() => import('./components/GeneratorTimova')),
   '/raspored-turnira': lazyPage(() => import('./components/RasporedTurnira')),
   '/semafor-online': lazyPage(() => import('./components/SemaforOnline')),
+  '/zdrijeb-online': lazyPage(() => import('./components/ZdrijebOnline')),
   '/penalty-shootout': lazyPage(() => import('./components/PenaltyShootout')),
   '/koji-si-igrac': lazyPage(() => import('./components/KojiSiTipIgraca')),
   '/nogomandala': lazyPage(() => import('./components/Nogomandala')),
