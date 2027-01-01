@@ -75,6 +75,8 @@ const translations = {
         ['Online semafor', 'Digitalni semafor s timerom, rezultatom i kartonima.'],
         ['Štoperica online', 'Krugovi, odbrojavanje i intervali za trening.'],
         ['Bela blok', 'Sam zbraja bodove i zvanja i računa pad.'],
+        ['Beep test', 'Zvuk, razine i procjena kondicije.'],
+        ['Prosjek ocjena', 'Za predmet, opći uspjeh i fakultet.'],
       ],
       title: 'Tko igra u srijedu?',
       subtitle:
@@ -171,7 +173,7 @@ const translations = {
         ['Zašto ih koristimo', 'Podatke koristimo za prijavu, verifikaciju računa, prikaz tvojih timova, povezivanje pozvanih igrača s njihovim računom, vođenje statistike i osnovnu administraciju aplikacije. Ne prodajemo korisničke podatke.'],
         ['Tko može vidjeti podatke', 'Javni timovi i njihove statistike mogu biti vidljivi posjetiteljima koji imaju link ili pregledavaju direktorij. Podaci privatnih i zaključanih timova trebaju se koristiti samo u skladu s postavkama pristupa tima. Vlasnik tima vidi i upravlja podacima članova svojeg tima.'],
         ['Servisi koje koristimo', 'StatArena koristi Firebase (Google) za prijavu i bazu podataka te Vercel za objavu stranice. GIF-ovi na stranici tima učitavaju se s Giphyja, a ukupan broj posjeta na dnu stranice broji servis Abacus, bez kolačića. Ti servisi pritom primaju tehničke podatke poput IP adrese. Ako pristaneš, koristimo i Google Analytics.'],
-        ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove, popis u generatoru timova i ždrijebu, utakmicu na semaforu, štopericu, bodove u bela bloku i zadnje otvorene javne timove, da se brže otvore. Kod odjave se zapamćeni timovi brišu.'],
+        ['Kolačići i analitika', 'Google Analytics uključujemo tek nakon tvog pristanka. Pomaže nam vidjeti koliko ljudi posjećuje stranicu i što koriste, a pritom sprema kolačiće _ga i _ga_*, koji traju do dvije godine. Ako odbiješ, analitika se ne učitava i sve ostalo radi jednako. Izbor pamtimo godinu dana, a možeš ga promijeniti u svakom trenutku klikom na "Postavke kolačića" na dnu ove stranice. Neovisno o tome, u pregledniku spremamo ono što je nužno za rad: prijavu, odabrani jezik, otključane timove, popis u generatoru timova i ždrijebu, utakmicu na semaforu, štopericu, bodove u bela bloku, imena i rezultate beep testa, ocjene u kalkulatoru prosjeka i zadnje otvorene javne timove, da se brže otvore. Kod odjave se zapamćeni timovi brišu.'],
         ['Brisanje i kontakt', 'Možeš zatražiti izvoz, ispravak ili brisanje svojih podataka. Za zahtjev pošalji email s email adrese povezane s računom.'],
       ],
       termsSections: [
@@ -261,6 +263,8 @@ const translations = {
         ['Online scoreboard', 'Digital scoreboard with timer, score and cards.'],
         ['Online stopwatch', 'Laps, countdown and workout intervals.'],
         ['Bela score sheet', 'Adds up points for the Croatian card game.'],
+        ['Beep test', 'Sound, levels and a fitness estimate.'],
+        ['Grade average', 'Croatian grades and university ECTS.'],
       ],
       title: 'Who’s playing Wednesday?',
       subtitle:
@@ -357,7 +361,7 @@ const translations = {
         ['Why we use it', 'We use data for login, account verification, showing your teams, connecting invited players with their accounts, keeping statistics and basic app administration. We do not sell user data.'],
         ['Who can see the data', 'Public teams and their statistics may be visible to visitors who have a link or browse the directory. Data from private and locked teams should only be used according to the team access settings. The team owner can view and manage data for members of that team.'],
         ['Services we use', 'StatArena uses Firebase (Google) for login and the database, and Vercel to host the site. GIFs on the team page are loaded from Giphy, and the total number of visits at the bottom of the page is counted by a service called Abacus, without cookies. These services receive technical data such as your IP address. If you agree, we also use Google Analytics.'],
-        ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams, the lists in the team generator and the draw, the match on the scoreboard, the stopwatch, the bela score sheet and the public teams you last opened, so they open faster. Remembered teams are deleted when you log out.'],
+        ['Cookies and analytics', 'Google Analytics is turned on only after you agree. It helps us see how many people visit the site and what they use, and it stores the _ga and _ga_* cookies, which last up to two years. If you decline, analytics is not loaded and everything else works the same. We remember your choice for one year, and you can change it at any time by clicking "Cookie settings" at the bottom of this page. Regardless of that choice, your browser stores what the app needs to work: your login, selected language, unlocked teams, the lists in the team generator and the draw, the match on the scoreboard, the stopwatch, the bela score sheet, names and results of the beep test, grades in the average calculator and the public teams you last opened, so they open faster. Remembered teams are deleted when you log out.'],
         ['Deletion and contact', 'You can request export, correction or deletion of your data. Send the request from the email address connected to your account.'],
       ],
       termsSections: [
@@ -411,6 +415,7 @@ const staticTextTranslations = {
     'Ždrijeb online': 'Tournament draw',
     'Štoperica online': 'Online stopwatch',
     'Bela blok': 'Bela score sheet',
+    'Prosjek ocjena': 'Grade average',
     'Online semafor': 'Online scoreboard',
     'Aplikacija za rekreativni nogomet': 'App for recreational football',
     'Besplatno · Bez registracije · Radi na mobitelu': 'Free · No registration · Works on mobile',

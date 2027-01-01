@@ -53,6 +53,8 @@
   z-index: 200;
 }
 
+/* Puno stavki: dva stupca, da izbornik stane i na niži zaslon. */
+.nav-dropdown-menu.is-wide { display: grid; grid-template-columns: 1fr 1fr; width: 540px; }
 .nav-dropdown-menu-right { right: 0; }
 .nav-dropdown-menu-left { left: 0; }
 

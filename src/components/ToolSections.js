@@ -4,7 +4,7 @@ import FaqItem from './FaqItem';
 import VisitCounter from './VisitCounter';
 
 // Tekst ispod alata: upute, primjeri, pitanja, poziv i podnožje.
-const ToolSections = ({ text }) => (
+const ToolSections = ({ text, children }) => (
   <>
     <section className="landing-section">
       <div className="section-header landing-section-header"><h2>{text.howTitle}</h2></div>
@@ -28,6 +28,8 @@ const ToolSections = ({ text }) => (
         ))}
       </p>
     </section>
+
+    {children}
 
     <section id="faq" className="landing-section">
       <div className="section-header landing-section-header"><h2>{text.faqTitle}</h2></div>

@@ -19,6 +19,8 @@ import './components/SemaforOnline.css';
 import './components/ZdrijebOnline.css';
 import './components/BelaBlok.css';
 import './components/Stoperica.css';
+import './components/BeepTest.css';
+import './components/ProsjekOcjena.css';
 import './components/TeamPage.css';
 import './components/NotFoundPage.css';
 import './components/AppShell.css';
@@ -49,6 +51,8 @@ const PUBLIC_PAGES = {
   '/semafor-online': lazyPage(() => import('./components/SemaforOnline')),
   '/zdrijeb-online': lazyPage(() => import('./components/ZdrijebOnline')),
   '/bela-blok': lazyPage(() => import('./components/BelaBlok')),
+  '/beep-test': lazyPage(() => import('./components/BeepTest')),
+  '/prosjek-ocjena': lazyPage(() => import('./components/ProsjekOcjena')),
   '/stoperica-online': lazyPage(() => import('./components/Stoperica')),
   '/podjela-ekipa-elo': EloPage,
   '/pravila-privatnosti': PrivacyPolicy,
