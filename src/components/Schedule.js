@@ -7,6 +7,7 @@ import { useCanEditTeam } from '../hooks/useIsTeamOwner';
 import { useTranslation } from '../contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
 import { formatDay, nextWeeklyDate, toDateString } from '../utils/schedule';
+import { ask, say } from '../utils/dialogs';
 import '../App.css';
 
 const TimeInput24h = ({ value, onChange, required }) => {
@@ -113,7 +114,7 @@ const Schedule = ({ user }) => {
     e.preventDefault();
     if (!teamId) return;
     if (!newDate || !newTime || !newLocation.trim()) {
-      alert("Popuni datum, vrijeme i lokaciju.");
+      say("Popuni datum, vrijeme i lokaciju.");
       return;
     }
 
@@ -129,7 +130,7 @@ const Schedule = ({ user }) => {
       setShowAddForm(false);
     } catch (error) {
       console.error("Greška pri dodavanju termina:", error);
-      alert("❌ Greška pri dodavanju termina.");
+      say("❌ Greška pri dodavanju termina.");
     } finally {
       setSubmittingMatch(false);
     }
@@ -137,7 +138,7 @@ const Schedule = ({ user }) => {
 
   const deleteMatch = async (id) => {
     if (!teamId) return;
-    if (!window.confirm("Jeste li sigurni da želite obrisati ovu utakmicu?")) return;
+    if (!ask("Jeste li sigurni da želite obrisati ovu utakmicu?")) return;
 
     try {
       await deleteDoc(doc(db, "teams", teamId, "matches", id));
@@ -176,7 +177,7 @@ const Schedule = ({ user }) => {
       setRepeatMessage(`Dodano: ${formatDay(repeatDate, language)} u ${lastMatch.time}, ${lastMatch.location}.`);
     } catch (error) {
       console.error("Greška pri ponavljanju termina:", error);
-      alert("❌ Greška pri dodavanju termina.");
+      say("❌ Greška pri dodavanju termina.");
     } finally {
       setSubmittingMatch(false);
     }

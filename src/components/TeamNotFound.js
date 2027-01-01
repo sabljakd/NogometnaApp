@@ -6,12 +6,14 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSeo } from '../hooks/useSeo';
+import { useTranslation } from '../contexts/LanguageContext';
 import '../App.css';
 
 const TeamNotFound = () => {
   const { slug } = useParams();
 
-  useSeo({ title: 'Tim nije pronađen | StatArena', robots: 'noindex, follow' });
+  const { language } = useTranslation();
+  useSeo({ title: language === 'en' ? 'Team not found | StatArena' : 'Tim nije pronađen | StatArena', robots: 'noindex, follow' });
 
   return (
     <div className="empty-state" style={{ margin: 60, textAlign: 'center' }}>

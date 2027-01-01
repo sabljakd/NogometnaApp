@@ -89,7 +89,8 @@ const DivisionGenerator = ({ user }) => {
   };
 
   const copyTeams = async () => {
-    const text = `Tim A:\n${names(teamA).join('\n')}\n\nTim B:\n${names(teamB).join('\n')}`;
+    const word = language === 'en' ? 'Team' : 'Tim';
+    const text = `${word} A:\n${names(teamA).join('\n')}\n\n${word} B:\n${names(teamB).join('\n')}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
