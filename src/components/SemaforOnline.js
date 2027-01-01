@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../App.css';
 import './LandingPage.css';
 import './SemaforOnline.css';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { useJsonLd } from '../hooks/useJsonLd';
+import { useFullscreen, useSound, useWakeLock } from '../hooks/useStage';
 import { useTranslation } from '../contexts/LanguageContext';
 import {
   COLORS, MAX_MINUTES, PERIODS, clockText, elapsedAt, initialState, isOver, limitOf, reducer, restore,
@@ -56,112 +57,6 @@ const loadSaved = () => {
   }
 };
 
-// Preglednici puštaju zvuk samo ako je pokrenut dodirom, pa se zvuk pripremi
-// na "Pokreni", a sirena se oglasi kad vrijeme istekne.
-const useHorn = () => {
-  const context = useRef(null);
-  const prepare = useCallback(() => {
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!context.current) context.current = new AudioContext();
-      if (context.current.state === 'suspended') context.current.resume();
-    } catch (e) {
-      // Bez zvuka semafor radi dalje.
-    }
-  }, []);
-  const play = useCallback(() => {
-    const ctx = context.current;
-    if (!ctx) return;
-    const start = ctx.currentTime;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.4, start + 0.03);
-    gain.gain.setValueAtTime(0.4, start + 1.3);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.7);
-    gain.connect(ctx.destination);
-    [220, 277].forEach((frequency) => {
-      const oscillator = ctx.createOscillator();
-      oscillator.type = 'square';
-      oscillator.frequency.value = frequency;
-      oscillator.connect(gain);
-      oscillator.start(start);
-      oscillator.stop(start + 1.7);
-    });
-  }, []);
-  useEffect(() => () => {
-    if (context.current) context.current.close();
-  }, []);
-  return { prepare, play };
-};
-
-// Dok sat radi ili je semafor preko cijelog zaslona, uređaj se ne gasi.
-const useWakeLock = (active) => {
-  useEffect(() => {
-    if (!active || !navigator.wakeLock) return undefined;
-    let lock = null;
-    let ended = false;
-    const request = () => {
-      if (document.visibilityState !== 'visible') return;
-      navigator.wakeLock.request('screen')
-        .then((value) => {
-          if (ended) value.release();
-          else lock = value;
-        })
-        .catch(() => {});
-    };
-    request();
-    document.addEventListener('visibilitychange', request);
-    return () => {
-      ended = true;
-      document.removeEventListener('visibilitychange', request);
-      if (lock) lock.release().catch(() => {});
-    };
-  }, [active]);
-};
-
-// iPhone ne podržava pravi cijeli zaslon za dio stranice, pa se ondje semafor
-// samo raširi preko cijele stranice.
-const useFullscreen = (ref) => {
-  const [full, setFull] = useState(false);
-
-  useEffect(() => {
-    const sync = () => setFull(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
-    document.addEventListener('fullscreenchange', sync);
-    document.addEventListener('webkitfullscreenchange', sync);
-    return () => {
-      document.removeEventListener('fullscreenchange', sync);
-      document.removeEventListener('webkitfullscreenchange', sync);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!full) return undefined;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [full]);
-
-  const toggle = async () => {
-    const element = ref.current;
-    if (full) {
-      const exit = document.exitFullscreen || document.webkitExitFullscreen;
-      if ((document.fullscreenElement || document.webkitFullscreenElement) && exit) exit.call(document);
-      setFull(false);
-      return;
-    }
-    const enter = element.requestFullscreen || element.webkitRequestFullscreen;
-    try {
-      if (enter) await enter.call(element);
-    } catch (e) {
-      // Nastavi s raširenim prikazom.
-    }
-    setFull(true);
-  };
-  return [full, toggle, setFull];
-};
-
 const SemaforOnline = () => {
   const { language } = useTranslation();
   const text = TEXT[language];
@@ -174,7 +69,7 @@ const SemaforOnline = () => {
   const [minutesDraft, setMinutesDraft] = useState(null);
   const stageRef = useRef(null);
   const [full, toggleFull, setFull] = useFullscreen(stageRef);
-  const horn = useHorn();
+  const horn = useSound();
   const running = state.startedAt !== null;
   const over = isOver(state, now);
   useWakeLock(running || full);
@@ -198,7 +93,7 @@ const SemaforOnline = () => {
   useEffect(() => {
     if (!running || !over) return;
     dispatch({ type: 'finish' });
-    if (state.sound) horn.play();
+    if (state.sound) horn.horn();
   }, [running, over, state.sound, horn]);
 
   const send = (action) => {

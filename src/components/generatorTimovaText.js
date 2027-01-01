@@ -80,6 +80,7 @@ const TEXT = {
     footerTag: 'Aplikacija za rekreativni nogomet',
     footer: [
       ['/', 'Početna'], ['/zdrijeb-online', 'Ždrijeb online'], ['/raspored-turnira', 'Raspored turnira'], ['/semafor-online', 'Online semafor'],
+      ['/stoperica-online', 'Štoperica online'], ['/bela-blok', 'Bela blok'],
       ['/podjela-ekipa-elo', 'Kako ELO slaže ekipe'], ['/login', 'Prijava'], ['/register', 'Registracija'],
     ],
   },
@@ -155,6 +156,7 @@ const TEXT = {
     footerTag: 'App for recreational football',
     footer: [
       ['/', 'Home'], ['/zdrijeb-online', 'Tournament draw'], ['/raspored-turnira', 'Tournament schedule'], ['/semafor-online', 'Online scoreboard'],
+      ['/stoperica-online', 'Online stopwatch'], ['/bela-blok', 'Bela score sheet'],
       ['/podjela-ekipa-elo', 'How ELO builds the teams'], ['/login', 'Log in'], ['/register', 'Sign up'],
     ],
   },

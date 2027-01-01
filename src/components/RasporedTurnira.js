@@ -792,6 +792,8 @@ const RasporedTurnira = () => {
             <Link to="/">Početna</Link>
             <Link to="/generator-timova">Generator timova</Link>
             <Link to="/zdrijeb-online">Ždrijeb online</Link>
+            <Link to="/stoperica-online">Štoperica online</Link>
+            <Link to="/bela-blok">Bela blok</Link>
             <Link to="/raspored-turnira">Raspored turnira</Link>
             <Link to="/semafor-online">Online semafor</Link>
             <Link to="/login">Prijava</Link>

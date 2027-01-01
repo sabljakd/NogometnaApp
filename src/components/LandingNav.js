@@ -4,8 +4,8 @@ import { useTranslation } from '../contexts/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import NavDropdown from './NavDropdown';
 
-const TOOL_ROUTES = ['/generator-timova', '/zdrijeb-online', '/raspored-turnira', '/semafor-online'];
-const TOOL_ICONS = ['🎲', '🔮', '📅', '⏱️'];
+const TOOL_ROUTES = ['/generator-timova', '/zdrijeb-online', '/raspored-turnira', '/semafor-online', '/stoperica-online', '/bela-blok'];
+const TOOL_ICONS = ['🎲', '🔮', '📅', '🥅', '⏱️', '🃏'];
 
 const buildMenu = (items, routes, icons) =>
   items.map(([label, description], index) => ({

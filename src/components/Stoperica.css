@@ -1,0 +1,67 @@
+/* Štoperica. Boja ploče kod intervala govori što se radi, pa se vidi s terena. */
+.sw-stage { display: flex; flex-direction: column; box-sizing: border-box; min-height: 440px; padding: 20px; border-radius: 4px; background: #081a10; color: #fff; text-align: center; }
+.sw-stage.is-work { background: #ff8a2b; color: #0c2416; }
+.sw-stage.is-rest { background: #bfe3cb; color: #0c2416; }
+.sw-stage button { min-height: 52px; padding: 0 20px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; font: 600 17px/1.2 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.sw-stage button:disabled { opacity: 0.45; cursor: default; }
+.lp .sw-stage button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.sw-modes { display: flex; justify-content: center; gap: 8px; }
+.sw-modes button[aria-pressed="true"] { border-color: #f7faf6; background: #f7faf6; color: #0c2416; }
+
+.sw-clock { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+.lp-tool .sw-clock p { min-height: 1.3em; margin: 0; color: inherit; font-size: clamp(20px, 3vw, 30px); font-weight: 600; line-height: 1.3; }
+.sw-time { --size: min(28vw, 270px); font: 700 var(--size)/1 'Barlow Condensed', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sw-time.is-long { --size: min(20vw, 220px); }
+.sw-time small { font-size: 0.5em; }
+
+.sw-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sw-stage .sw-start { min-width: 190px; border-color: #ff8a2b; background: #ff8a2b; color: #0c2416; font-size: 20px; font-weight: 700; }
+.sw-stage.is-work .sw-start { border-color: #0c2416; background: #0c2416; color: #fff; }
+
+.sw-stage.is-full { position: fixed; inset: 0; z-index: 2000; width: 100%; height: 100%; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overflow: auto; border-radius: 0; }
+.sw-stage.is-full .sw-time { --size: min(36vw, 62vh); }
+.sw-stage.is-full .sw-time.is-long { --size: min(25vw, 62vh); }
+.sw-stage.is-full .sw-modes { display: none; }
+/* Iznad izbornika stranice, koji ima svoj sloj. */
+.lp-tool .sw.is-full { position: relative; z-index: 3000; }
+
+.sw-paper { --text: var(--ink); --text-2: #344c3d; margin-top: 14px; padding: 24px; border-radius: 4px; background: #f7faf6; color: var(--ink); }
+.lp-tool .sw-paper h2 { margin: 0 0 10px; color: var(--ink); font-size: 27px; }
+.sw-paper fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.sw-paper legend { margin-bottom: 8px; padding: 0; font-size: 16px; font-weight: 700; }
+.sw-presets { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.sw-presets.is-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.sw-presets .gt-team-btn { min-height: 48px; padding: 4px 6px; }
+.sw-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin-top: 16px; }
+.sw-fields.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.sw-fields label { min-width: 0; }
+.sw-fields span { display: block; margin-bottom: 4px; color: #344c3d; font-size: 15px; }
+.sw-fields input { box-sizing: border-box; width: 100%; height: 52px; padding: 0 12px; border: 2px solid #718a7a; border-radius: 6px; background: #fff; color: var(--ink); font: 600 20px 'Inter', sans-serif; }
+.lp .sw-paper input:focus-visible, .lp .sw-paper button:focus-visible { outline: 3px solid #ad4300; outline-offset: 2px; }
+.sw-sound { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.sw-sound input { width: 22px; height: 22px; accent-color: #154a2c; }
+.lp-tool .sw-keys { margin: 4px 0 0; color: #344c3d; font-size: 15px; }
+.sw-laps { margin-bottom: 14px; }
+.sw-laps ol { max-height: 360px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.sw-laps li { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #cbd8ce; font-size: 16px; font-variant-numeric: tabular-nums; }
+.sw-laps li > :nth-child(n + 2) { text-align: right; }
+.sw-laps span { color: #344c3d; }
+.sw-laps em { color: #ad4300; font-style: normal; font-weight: 600; }
+.sw-paper .gt-link-btn { min-height: 44px; color: #14602f; }
+
+@media (max-width: 760px) {
+  .sw-stage { min-height: 400px; padding: 14px; }
+  .sw-modes { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+  .sw-modes button { min-height: 46px; padding: 0 6px; font-size: 15px; }
+  .sw-start { flex: 1 1 100%; }
+  .sw-buttons button:not(.sw-start) { flex: 1 1 40%; }
+  .sw-paper { padding: 18px 16px; }
+  .sw-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .sw-time { --size: 25vw; }
+  .sw-modes button { padding: 0 4px; font-size: 14px; }
+}
+@media (hover: none), (max-width: 760px) {
+  .lp-tool .sw-keys { display: none; }
+}
