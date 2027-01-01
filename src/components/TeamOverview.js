@@ -22,6 +22,7 @@ const TeamOverview = () => {
   const played = past.filter((match) => isPlayed(match));
   const [last, ...earlier] = played;
   const next = upcoming[0];
+  const column = (name) => text.columns.find(([key]) => key === name)[1];
   const top = rankByElo(players).filter((player) => player.matchesPlayed > 0).slice(0, 8);
   const best = [
     [text.bestGoals, leaderOf(players, 'goals')],
@@ -89,9 +90,9 @@ const TeamOverview = () => {
                       <th scope="col">#</th>
                       <th scope="col">{text.player}</th>
                       <th scope="col">ELO</th>
-                      <th scope="col" className="tp-wide">{text.archiveCols[3]}</th>
-                      <th scope="col" className="tp-wide">{text.archiveCols[6]}</th>
-                      <th scope="col" className="tp-wide">{text.archiveCols[7]}</th>
+                      <th scope="col" className="tp-wide">{column('wins')}</th>
+                      <th scope="col" className="tp-wide">{column('goals')}</th>
+                      <th scope="col" className="tp-wide">{column('assists')}</th>
                     </tr>
                   </thead>
                   <tbody>
