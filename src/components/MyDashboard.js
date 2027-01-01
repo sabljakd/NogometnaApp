@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, doc, getDoc, collection, getDocs, query, where } from '../firebase';
-import { claimMembership, getAccessibleMemberships, normalizeEmail } from '../utils/membership';
+import { claimOnce, getAccessibleMemberships, legacyPlayerTeamIds, normalizeEmail } from '../utils/membership';
+import { readCache, writeCache } from '../utils/cache';
+import { rememberTeamIds } from '../utils/teamAccess';
 import '../App.css';
 
 const initials = (name) => {
@@ -43,159 +45,101 @@ const TeamCard = ({ team, editable = false }) => (
 );
 
 const MyDashboard = ({ user }) => {
-  const [myTeams, setMyTeams] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
   const userUid = user?.uid;
   const userEmail = user?.email;
+  const [myTeams, setMyTeams] = useState(() => (userUid && readCache(`moji:${userUid}`)) || []);
+  const [loading, setLoading] = useState(myTeams.length === 0);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!userUid) {
       setLoading(false);
-      return;
+      return undefined;
     }
 
     let cancelled = false;
+    const remembered = readCache(`moji:${userUid}`) || [];
 
     const fetchMyTeams = async () => {
-      try {
-        if (userUid && userEmail) {
-          try {
-            await claimMembership(userUid, normalizeEmail(userEmail));
-          } catch (claimError) {
-            console.warn('MyDashboard claim retry nije uspio:', claimError);
-          }
-        }
+      const byId = new Map();
+      const add = (id, myRole, data) => {
+        if (!byId.has(id)) byId.set(id, { id, myRole, ...data });
+      };
+      const sorted = () =>
+        Array.from(byId.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      // Što je nađeno, odmah se vidi. Zapamćeni popis se ne skraćuje dok
+      // provjera nije gotova, da timovi ne nestaju i ne skaču.
+      const showFound = () => {
+        if (cancelled || remembered.length > 0 || byId.size === 0) return;
+        setMyTeams(sorted());
+        setLoading(false);
+      };
 
-        const ownerQ = query(
-          collection(db, 'teams'),
-          where('ownerUid', '==', userUid)
-        );
+      // Sve kreće odjednom; ništa od ovoga ne ovisi jedno o drugom.
+      const email = normalizeEmail(userEmail);
+      const claims = claimOnce(userUid, email, user?.displayName).catch((claimError) => {
+        console.warn('MyDashboard claim nije uspio:', claimError);
+        return [];
+      });
+      const membershipsFound = getAccessibleMemberships({ uid: userUid, email: userEmail }).catch((e) => {
+        console.warn('getAccessibleMemberships nije uspio (nastavljamo bez member timova):', e);
+        return [];
+      });
+      const legacyFound = legacyPlayerTeamIds(userEmail).catch(() => []);
+      const teams = collection(db, 'teams');
+      const [ownerSnap, managerSnap] = await Promise.all([
+        getDocs(query(teams, where('ownerUid', '==', userUid))),
+        getDocs(query(teams, where('managerUids', 'array-contains', userUid))).catch(() => ({ docs: [] })),
+      ]);
+      [...ownerSnap.docs, ...managerSnap.docs].forEach((d) => add(d.id, 'owner', d.data()));
+      showFound();
 
-        const managerQ = query(
-          collection(db, 'teams'),
-          where('managerUids', 'array-contains', userUid)
-        );
+      const [memberships, legacyIds, claimed] = await Promise.all([membershipsFound, legacyFound, claims]);
+      if (cancelled) return;
+      const claimedIds = new Set(claimed.map((c) => c.teamId));
+      const isClaimed = (membership) => membership.claimed || claimedIds.has(membership.teamId);
+      const wanted = Array.from(new Set([...memberships.map((m) => m.teamId), ...legacyIds]))
+        .filter((id) => id && !byId.has(id));
+      const snaps = await Promise.all(wanted.map((id) => getDoc(doc(db, 'teams', id)).catch(() => null)));
+      if (cancelled) return;
+      snaps.forEach((snap, i) => {
+        if (!snap || !snap.exists()) return;
+        const membership = memberships.find((m) => m.teamId === wanted[i]);
+        add(snap.id, !membership || isClaimed(membership) ? 'player' : 'pending-player', snap.data());
+      });
 
-        const [ownerSnap, managerSnap, memberships] = await Promise.all([
-          getDocs(ownerQ),
-          getDocs(managerQ).catch(() => ({ docs: [] })),
-          getAccessibleMemberships({ uid: userUid, email: userEmail }).catch((e) => {
-            console.warn(
-              'getAccessibleMemberships nije uspio (nastavljamo bez member timova):',
-              e
-            );
-            return [];
-          }),
-        ]);
+      // Vlasnik koji i igra vidi tim u obje skupine.
+      legacyIds.forEach((id) => {
+        const team = byId.get(id);
+        if (team && team.myRole === 'owner') team.myRole = 'owner+player';
+      });
+      memberships.forEach((membership) => {
+        const team = byId.get(membership.teamId);
+        if (!team || team.myRole !== 'owner' || membership.role === 'owner') return;
+        team.myRole = isClaimed(membership) ? 'owner+player' : 'owner+pending-player';
+      });
 
-        if (cancelled) return;
-
-        const byId = new Map();
-        ownerSnap.docs.forEach((d) => {
-          byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
-        });
-
-        managerSnap.docs.forEach((d) => {
-          if (!byId.has(d.id)) {
-            byId.set(d.id, { id: d.id, myRole: 'owner', ...d.data() });
-          }
-        });
-
-        const memberTeamIds = memberships
-          .map((m) => m.teamId)
-          .filter((id) => id && !byId.has(id));
-
-        if (memberTeamIds.length > 0) {
-          const teamDocs = await Promise.all(
-            memberTeamIds.map((id) => getDoc(doc(db, 'teams', id)))
-          );
-          if (cancelled) return;
-
-          teamDocs.forEach((snap) => {
-            if (!snap.exists()) return;
-            const membership = memberships.find((m) => m.teamId === snap.id);
-            byId.set(snap.id, {
-              id: snap.id,
-              myRole: membership?.claimed ? 'player' : 'pending-player',
-              ...snap.data(),
-            });
-          });
-        }
-
-        // Dohvati timove iz legacy players kolekcije
-        // slugs kolekcija je world-readable — koristimo je za dohvat team ID-ova
-        if (userEmail) {
-          const slugsSnap = await getDocs(collection(db, 'slugs')).catch(() => ({ docs: [] }));
-          const allTeamIds = Array.from(new Set(
-            slugsSnap.docs.map((d) => d.data()?.teamId).filter(Boolean)
-          ));
-
-          const playerChecks = await Promise.all(
-            allTeamIds.map((teamId) =>
-              getDoc(doc(db, 'teams', teamId, 'players', userEmail)).catch(() => null)
-            )
-          );
-          if (cancelled) return;
-
-          const newTeamIds = playerChecks
-            .map((snap, i) => ({ snap, teamId: allTeamIds[i] }))
-            .filter(({ snap, teamId }) => snap && snap.exists() && !byId.has(teamId))
-            .map(({ teamId }) => teamId);
-
-          const teamDataFetches = newTeamIds.map((teamId) =>
-            getDoc(doc(db, 'teams', teamId)).catch(() => null)
-          );
-          const teamDatas = await Promise.all(teamDataFetches);
-          if (cancelled) return;
-
-          newTeamIds.forEach((teamId, i) => {
-            const teamSnap = teamDatas[i];
-            if (!teamSnap || !teamSnap.exists()) return;
-            byId.set(teamId, { id: teamId, myRole: 'player', ...teamSnap.data() });
-          });
-
-          // Za timove gdje je korisnik već owner/manager, upgradaj ulogu na owner+player
-          playerChecks.forEach((snap, i) => {
-            if (!snap || !snap.exists()) return;
-            const teamId = allTeamIds[i];
-            const existing = byId.get(teamId);
-            if (!existing) return;
-            if (existing.myRole === 'owner') {
-              existing.myRole = 'owner+player';
-            }
-          });
-        }
-
-        memberships.forEach((membership) => {
-          const existing = byId.get(membership.teamId);
-          if (!existing || existing.myRole !== 'owner') return;
-          if (membership.role === 'owner') return;
-          existing.myRole = membership.claimed
-            ? 'owner+player'
-            : 'owner+pending-player';
-        });
-
-        const list = Array.from(byId.values()).sort((a, b) =>
-          (a.name || '').localeCompare(b.name || '')
-        );
-        setMyTeams(list);
-      } catch (e) {
-        console.error('Greška pri dohvaćanju timova korisnika:', e);
-        if (!cancelled) {
-          setError(e.message || 'Greška pri dohvaćanju timova.');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      const list = sorted();
+      rememberTeamIds(list);
+      setMyTeams(list);
+      setError(null);
+      setLoading(false);
+      writeCache(`moji:${userUid}`, list.map(({ id, name, slug, visibility, passwordEnabled, myRole }) => (
+        { id, name, slug, visibility, passwordEnabled, myRole }
+      )));
     };
 
-    fetchMyTeams();
+    fetchMyTeams().catch((e) => {
+      console.error('Greška pri dohvaćanju timova korisnika:', e);
+      if (cancelled) return;
+      if (remembered.length === 0) setError(e.message || 'Greška pri dohvaćanju timova.');
+      setLoading(false);
+    });
 
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userUid, userEmail]);
 
   const playerTeams = myTeams.filter((t) =>

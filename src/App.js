@@ -30,6 +30,7 @@ import {
   TermsOfUse,
 } from './components/LegalPage';
 import EloPage from './components/EloPage';
+import CrashGuard from './components/CrashGuard';
 import CookieConsent from './components/CookieConsent';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { languageFromPath, pathForLanguage } from './utils/language';
@@ -78,12 +79,14 @@ const Fallback = ({ location }) => {
 
 export const AppContent = ({ language, children }) => (
   <LanguageProvider language={language}>
+    <CrashGuard language={language}>
     <Switch>
       {Object.entries(PUBLIC_PAGES).map(([path, component]) => (
         <Route key={path} path={path} exact component={component} />
       ))}
       <Route component={Fallback} />
     </Switch>
+    </CrashGuard>
     <div className="version-badge" title={BUILD_DATE}>
       {APP_VERSION}
     </div>

@@ -6,7 +6,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHistory } from 'react-router-dom';
-import bcrypt from 'bcryptjs';
 import {
   db,
   doc,
@@ -25,6 +24,8 @@ import {
 } from '../firebase';
 import { useTeam } from '../contexts/TeamContext';
 import { normalizeEmail } from '../utils/membership';
+import { clearCache } from '../utils/cache';
+import { hashText } from '../utils/hash';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -251,6 +252,7 @@ const TeamSettings = () => {
         await setDoc(doc(db, 'slugs', cleanSlug), slugFields, { merge: true });
       }
 
+      clearCache();
       setSuccess('✅ Postavke spremljene.');
 
       if (cleanSlug !== slug) {
@@ -284,7 +286,7 @@ const TeamSettings = () => {
 
     setPasswordSaving(true);
     try {
-      const passwordHash = await bcrypt.hash(teamPassword, 10);
+      const passwordHash = await hashText(teamPassword, 10);
 
       await setDoc(doc(db, 'teams', teamId), {
         passwordEnabled: true,
@@ -301,6 +303,7 @@ const TeamSettings = () => {
       setPasswordEnabled(true);
       setTeamPassword('');
       setConfirmPassword('');
+      clearCache();
       setSuccess('✅ Lozinka tima je spremljena.');
     } catch (err) {
       console.error(err);
@@ -381,6 +384,7 @@ const TeamSettings = () => {
       }
 
       localStorage.removeItem(`team-unlocked:${teamData.slug}`);
+      clearCache();
       history.push('/directory');
     } catch (err) {
       console.error(err);
