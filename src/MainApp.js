@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import {
   Route,
@@ -30,10 +30,11 @@ import { TeamProvider, useTeam } from './contexts/TeamContext';
 import { useTranslation } from './contexts/LanguageContext';
 import { useTeamPath } from './hooks/useTeamPath';
 import { useIsTeamOwner, useCanEditTeam } from './hooks/useIsTeamOwner';
-import { claimMembership, normalizeEmail } from './utils/membership';
+import { claimOnce, forgetClaims, normalizeEmail } from './utils/membership';
+import { clearCache, readCache, removeCache, writeCache } from './utils/cache';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { LoadingScreen, lazyPage } from './utils/lazyPage';
-import { setSessionActive } from './utils/session';
+import { hasSession, setSessionActive } from './utils/session';
 import ChangePasswordPrompt from './components/ChangePasswordPrompt';
 
 // Rjeđe ili teže stranice (grafikoni, uređivanje) učitavaju se tek kad se otvore.
@@ -418,10 +419,19 @@ const AnonApp = ({ setUser }) => {
 
 // Dio aplikacije koji treba prijavu ili podatke tima. Javni alati, igre,
 // naslovna i pravne stranice su u App.js i ne čekaju da se ovo učita.
+// Stranice tima koje svatko smije vidjeti ne čekaju korisnikov profil.
+const PUBLIC_TEAM_PAGE = /^(\/en)?\/t\/[^/]+(\/(matches|leaderboard|player\/.*))?\/?$/;
+const sameUser = (a, b) => Boolean(a) && Object.keys(b).every((key) => a[key] === b[key]);
+
 const MainApp = () => {
-  const [user, setUser] = useState(null);
+  // Tko je već bio prijavljen, odmah vidi svoju stranicu. Prijava se i dalje
+  // provjerava, a baza bez nje ne vraća ništa.
+  const [user, setStoredUser] = useState(() => (hasSession() ? readCache('korisnik') : null));
+  const setUser = useCallback((next) => setStoredUser((prev) => (next && sameUser(prev, next) ? prev : next)), []);
   const history = useHistory();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () => !user && (hasSession() || !PUBLIC_TEAM_PAGE.test(window.location.pathname))
+  );
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
@@ -430,10 +440,26 @@ const MainApp = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       setSessionActive(Boolean(authUser));
+      const remembered = readCache('korisnik');
       if (!authUser) {
+        if (remembered) clearCache();
+        forgetClaims();
         setUser(null);
         setLoading(false);
         return;
+      }
+
+      if (remembered && remembered.uid !== authUser.uid) {
+        clearCache();
+      } else if (!remembered && PUBLIC_TEAM_PAGE.test(window.location.pathname)) {
+        setUser({
+          uid: authUser.uid,
+          email: authUser.email,
+          displayName: authUser.displayName || '',
+          isAdmin: false,
+          needsPasswordChange: false,
+        });
+        setLoading(false);
       }
 
       try {
@@ -461,43 +487,43 @@ const MainApp = () => {
             updatedAt: serverTimestamp(),
           };
           if (displayName) profileData.displayName = displayName;
-          await setDoc(doc(db, 'users', authUser.uid), profileData, { merge: true });
+          // Zapis prijave ne zadržava prikaz.
+          setDoc(doc(db, 'users', authUser.uid), profileData, { merge: true }).catch((error) => {
+            console.warn('Zapis prijave nije uspio (nastavljamo):', error);
+          });
         }
 
         const needsPasswordChange = byUidSnap.exists()
           ? byUidSnap.data().needsPasswordChange === true
           : false;
 
-        setUser({
-          uid: authUser.uid,
-          email: authUser.email,
-          displayName,
-          isAdmin,
-          needsPasswordChange,
-        });
+        const profile = { uid: authUser.uid, email: authUser.email, displayName, isAdmin, needsPasswordChange };
+        setUser(profile);
+        if (needsPasswordChange) removeCache('korisnik');
+        else writeCache('korisnik', profile);
 
         if (authUser.email) {
-          claimMembership(authUser.uid, normalizeEmail(authUser.email), displayName).catch((err) => {
+          claimOnce(authUser.uid, normalizeEmail(authUser.email), displayName).catch((err) => {
             console.warn('Claim membership pri loginu nije uspio (nastavljamo):', err);
           });
         }
       } catch (error) {
         console.error('Greška pri dohvaćanju korisnika iz Firestore:', error);
         // Firestore failed but auth is valid — set minimal user so they stay logged in
-        setUser({
+        setStoredUser((prev) => (prev && prev.uid === authUser.uid ? prev : {
           uid: authUser.uid,
           email: authUser.email,
           displayName: authUser.displayName || '',
           isAdmin: false,
           needsPasswordChange: false,
-        });
+        }));
       } finally {
         setLoading(false);
       }
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [setUser]);
 
   const handleLogout = async () => {
     try {
@@ -505,6 +531,7 @@ const MainApp = () => {
       Object.keys(localStorage)
         .filter(k => k.startsWith('team-unlocked:'))
         .forEach(k => localStorage.removeItem(k));
+      clearCache();
       setUser(null);
       history.push('/login');
     } catch (error) {

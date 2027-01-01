@@ -19,7 +19,7 @@ import { useTeam } from '../contexts/TeamContext';
 export const useIsTeamOwner = (user) => {
   const { teamData } = useTeam();
 
-  if (!user || !teamData) return false;
+  if (!user || !teamData || teamData.cached) return false;
 
   if (user.uid && teamData.ownerUid && user.uid === teamData.ownerUid) {
     return true;
@@ -40,7 +40,7 @@ export const useIsTeamOwner = (user) => {
 export const useCanEditTeam = (user) => {
   const { teamData } = useTeam();
 
-  if (!user || !teamData) return false;
+  if (!user || !teamData || teamData.cached) return false;
   if (user.uid === teamData.ownerUid) return true;
   if (!teamData.ownerUid && user.isAdmin === true) return true;
   return Array.isArray(teamData.managerUids) && teamData.managerUids.includes(user.uid);

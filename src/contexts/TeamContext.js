@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { db, doc, getDoc } from '../firebase';
+import { forgetSeason, prefetchSeason } from '../hooks/useTeamSeason';
+import { readCache, removeCache, writeCache } from '../utils/cache';
+import { isOpenTeam, teamIdHint } from '../utils/teamAccess';
 
 const TeamContext = createContext({
   teamId: null,
@@ -12,88 +15,106 @@ const TeamContext = createContext({
   slugMeta: null,
 });
 
+const KEPT_TEAMS = 12;
+const EMPTY = { teamId: null, teamData: null, error: null, locked: false, slugMeta: null };
+
 const getSlugFromPath = (pathname) => {
   const match = pathname.match(/^\/t\/([a-z0-9-]+)/);
   return match ? match[1] : null;
+};
+const needsSeason = (pathname) => /^\/t\/[^/]+(\/(matches|leaderboard|player\/.*))?\/?$/.test(pathname);
+
+// Zapamćeni tim ima `cached: true`. Služi samo za prikaz: prava uređivanja i
+// postavke čekaju svježe podatke (useIsTeamOwner, OwnerOnly).
+const initialState = (slug) => {
+  if (!slug) return { slug, ...EMPTY, loading: false };
+  const cached = readCache(`tim:${slug}`);
+  if (!cached) return { slug, ...EMPTY, loading: true };
+  return { slug, ...EMPTY, teamId: cached.id, teamData: { ...cached, cached: true }, loading: false };
 };
 
 export const TeamProvider = ({ children }) => {
   const location = useLocation();
   const slug = getSlugFromPath(location.pathname);
-
-  const [teamId, setTeamId] = useState(null);
-  const [teamData, setTeamData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [locked, setLocked] = useState(false);
-  const [slugMeta, setSlugMeta] = useState(null);
+  const [stored, setState] = useState(() => initialState(slug));
+  const state = stored.slug === slug ? stored : initialState(slug);
 
   useEffect(() => {
+    if (!slug) return undefined;
     let cancelled = false;
+    const start = initialState(slug);
+    setState(start);
 
-    const reset = () => {
-      setError(null);
-      setTeamId(null);
-      setTeamData(null);
-      setLocked(false);
-      setSlugMeta(null);
+    const fail = (error) => {
+      removeCache(`tim:${slug}`);
+      if (start.teamId) forgetSeason(start.teamId);
+      if (!cancelled) setState({ slug, ...EMPTY, loading: false, error });
     };
 
     const fetchTeam = async () => {
-      setLoading(true);
-      reset();
-
-      if (!slug) {
-        setLoading(false);
-        return;
-      }
-
       try {
+        // Ako već znamo koji je to tim, ne čekamo prvo adresu pa tek onda tim.
+        const hint = start.teamId || teamIdHint(slug);
+        const early = hint ? getDoc(doc(db, 'teams', hint)) : null;
+        if (early) early.catch(() => {});
+
         const slugSnap = await getDoc(doc(db, 'slugs', slug));
         if (cancelled) return;
-
         if (!slugSnap.exists()) {
-          setError(`Tim "${slug}" ne postoji.`);
-          setLoading(false);
+          fail(`Tim "${slug}" ne postoji.`);
           return;
         }
 
-        const slugData = slugSnap.data();
-        setSlugMeta(slugData);
-
-        const resolvedTeamId = slugData?.teamId;
-        if (!resolvedTeamId) {
-          setError(`Slug "${slug}" je oštećen (nema teamId).`);
-          setLoading(false);
+        const slugMeta = slugSnap.data();
+        const teamId = slugMeta?.teamId;
+        if (!teamId) {
+          fail(`Slug "${slug}" je oštećen (nema teamId).`);
           return;
         }
+        if (!start.teamId && isOpenTeam(slugMeta) && needsSeason(window.location.pathname.replace(/^\/en(?=\/)/, ''))) {
+          prefetchSeason(teamId);
+        }
 
-        const teamSnap = await getDoc(doc(db, 'teams', resolvedTeamId));
+        const teamSnap = await (hint === teamId ? early : getDoc(doc(db, 'teams', teamId)));
         if (cancelled) return;
-
         if (!teamSnap.exists()) {
-          setError(`Tim "${slug}" ne postoji.`);
-          setLoading(false);
+          fail(`Tim "${slug}" ne postoji.`);
           return;
         }
 
-        const resolvedTeamData = { id: teamSnap.id, ...teamSnap.data() };
-        const isUnlocked = localStorage.getItem(`team-unlocked:${slug}`) === 'true';
-
-        setTeamId(teamSnap.id);
-        setTeamData(resolvedTeamData);
-        setLocked(Boolean((resolvedTeamData.passwordEnabled || resolvedTeamData.visibility === 'private') && !isUnlocked));
+        const teamData = { id: teamSnap.id, ...teamSnap.data() };
+        if (isOpenTeam(teamData)) {
+          const { id, name = '', description = '', visibility } = teamData;
+          writeCache(`tim:${slug}`, { id, name, slug, description, visibility }, KEPT_TEAMS);
+        } else {
+          // Timovi pod lozinkom se ne pamte u pregledniku.
+          removeCache(`tim:${slug}`);
+          forgetSeason(teamId);
+        }
+        let isUnlocked = false;
+        try {
+          isUnlocked = window.localStorage.getItem(`team-unlocked:${slug}`) === 'true';
+        } catch (e) {
+          // Bez pohrane tim ostaje zaključan.
+        }
+        setState({
+          slug,
+          teamId: teamSnap.id,
+          teamData,
+          slugMeta,
+          error: null,
+          loading: false,
+          locked: !isOpenTeam(teamData) && !isUnlocked,
+        });
       } catch (e) {
         console.error('Greška pri dohvaćanju tima:', e);
-        if (!cancelled) {
-          if (e?.code === 'permission-denied') {
-            setError(`Nemate pristup timu "${slug}".`);
-          } else {
-            setError(e.message || 'Greška pri dohvaćanju tima.');
-          }
+        if (cancelled) return;
+        if (e?.code === 'permission-denied') {
+          fail(`Nemate pristup timu "${slug}".`);
+        } else if (!start.teamData) {
+          // Bez mreže ostaje zapamćeni prikaz, ako ga ima.
+          setState({ slug, ...EMPTY, loading: false, error: e.message || 'Greška pri dohvaćanju tima.' });
         }
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     };
 
@@ -104,6 +125,7 @@ export const TeamProvider = ({ children }) => {
     };
   }, [slug]);
 
+  const { teamId, teamData, loading, error, locked, slugMeta } = state;
   return (
     <TeamContext.Provider
       value={{ teamId, teamData, slug, loading, error, locked, slugMeta }}

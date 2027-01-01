@@ -217,3 +217,11 @@
 .lp-app .player-actions { flex-wrap: wrap; }
 @media (max-width: 520px) { .lp-app .player-actions { justify-content: flex-start; } }
 @media (max-width: 520px) { .lp-app .player-actions { gap: 5px; } .lp-app .player-actions .btn { padding: 9px 6px; font-size: 13px; gap: 3px; } }
+
+/* Poruka kad se stranica sruši (CrashGuard.js) */
+.app-crash { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; box-sizing: border-box; min-height: 100vh; padding: 32px max(24px, calc(50vw - 300px)); background: #154a2c; color: #fff; }
+.app-crash h1 { margin: 0 0 12px; color: #fff; font: 700 52px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+.app-crash p { max-width: 34em; margin: 0 0 24px; color: #d3e2d7; font-size: 18px; line-height: 1.5; }
+.app-crash div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.app-crash button { min-height: 50px; padding: 0 22px; border: 0; border-radius: 6px; background: #ff8a2b; color: #0c2416; font: 700 17px 'Inter', sans-serif; cursor: pointer; }
+.app-crash a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

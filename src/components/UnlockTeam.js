@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import bcrypt from 'bcryptjs';
+import { compareHash } from '../utils/hash';
 import '../App.css';
 
 const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
@@ -25,7 +25,7 @@ const UnlockTeam = ({ slug, teamName, passwordHash, onUnlocked }) => {
 
     setLoading(true);
     try {
-      const ok = await bcrypt.compare(trimmedPassword, passwordHash);
+      const ok = await compareHash(trimmedPassword, passwordHash);
 
       if (!ok) {
         setError('Pogrešna lozinka.');

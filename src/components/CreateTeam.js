@@ -10,7 +10,6 @@
 
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import bcrypt from 'bcryptjs';
 import {
   db,
   collection,
@@ -19,6 +18,8 @@ import {
   serverTimestamp,
 } from '../firebase';
 import { ensureOwnerMembership } from '../utils/membership';
+import { clearCache } from '../utils/cache';
+import { hashText } from '../utils/hash';
 import '../App.css';
 
 /* eslint-disable jsx-a11y/accessible-emoji */
@@ -97,7 +98,7 @@ const CreateTeam = ({ user }) => {
       const slugRef = doc(db, 'slugs', slug);
 
       const isPrivate = visibility === 'private';
-      const passwordHash = isPrivate ? await bcrypt.hash(password, 10) : null;
+      const passwordHash = isPrivate ? await hashText(password, 10) : null;
 
       await runTransaction(db, async (tx) => {
         // Rezerviraj slug — fail-fast ako već postoji.
@@ -138,6 +139,7 @@ const CreateTeam = ({ user }) => {
         createdBy: user.uid,
       });
 
+      clearCache(); // zapamćeni popisi još ne znaju za novi tim
       history.push(`/t/${slug}/schedule`, { tab: 'players', isNew: true });
     } catch (err) {
       console.error('❌ Greška pri kreiranju tima:', err);

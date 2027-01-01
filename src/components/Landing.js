@@ -1,100 +1,98 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, collection, doc, getDoc, getDocs } from '../firebase';
-import { getAccessibleMemberships, normalizeEmail } from '../utils/membership';
+import { getAccessibleMemberships, legacyPlayerTeamIds, normalizeEmail } from '../utils/membership';
+import { readCache, writeCache } from '../utils/cache';
+import { rememberTeamIds } from '../utils/teamAccess';
 import { usePageSeo } from '../hooks/usePageSeo';
 import '../App.css';
 
+const PLAYER_ROLES = new Set(['player', 'pending-player', 'owner+player', 'owner+pending-player']);
+const isPlayer = (team) => PLAYER_ROLES.has(team.myRole);
+const isEditable = (team) => Boolean(team.myRole?.includes('owner'));
+const idsByRole = (teams, test) => new Set(teams.filter(test).map((team) => team.id));
+
 const Landing = ({ user }) => {
-  const [teams, setTeams] = useState([]);
-  const [editableTeamIds, setEditableTeamIds] = useState(new Set());
-  const [playerTeamIds, setPlayerTeamIds] = useState(new Set());
-  const [loading, setLoading] = useState(true);
+  const uid = user?.uid;
+  const email = user?.email;
+  const [teams, setTeams] = useState(() => readCache('popis') || []);
+  const [mine] = useState(() => (uid && readCache(`moji:${uid}`)) || []);
+  const [editableTeamIds, setEditableTeamIds] = useState(() => idsByRole(mine, isEditable));
+  const [playerTeamIds, setPlayerTeamIds] = useState(() => idsByRole(mine, isPlayer));
+  const [loading, setLoading] = useState(teams.length === 0);
   const [error, setError] = useState(null);
 
   usePageSeo('/directory');
 
   useEffect(() => {
-    const fetchTeams = async () => {
-      try {
-        const [slugSnap, memberships] = await Promise.all([
-          getDocs(collection(db, 'slugs')),
-          user
-            ? getAccessibleMemberships({ uid: user.uid, email: normalizeEmail(user.email) }).catch(() => [])
-            : Promise.resolve([]),
-        ]);
-
-        const playerRoles = new Set(['player', 'pending-player', 'owner+player', 'owner+pending-player']);
-        const memberTeamIds = new Set(
-          memberships.filter((m) => playerRoles.has(m.role)).map((m) => m.teamId)
-        );
-        const editableIds = new Set();
-
-        // Provjeri legacy players subcollection po email doc ID-u
-        if (user?.email) {
-          const normalizedEmail = normalizeEmail(user.email);
-          const allTeamIds = slugSnap.docs.map((d) => d.data().teamId || d.id).filter(Boolean);
-          const playerChecks = await Promise.all(
-            allTeamIds.map((teamId) =>
-              getDoc(doc(db, 'teams', teamId, 'players', normalizedEmail)).catch(() => null)
-            )
-          );
-          playerChecks.forEach((snap, i) => {
-            if (snap && snap.exists()) memberTeamIds.add(allTeamIds[i]);
-          });
-        }
-
-        const list = await Promise.all(
-          slugSnap.docs.map(async (d) => {
-            const data = d.data();
-            const teamId = data.teamId || d.id;
-            let teamData = null;
-
-            try {
-              const teamSnap = await getDoc(doc(db, 'teams', teamId));
-              if (teamSnap.exists()) teamData = teamSnap.data();
-            } catch (teamError) {
-              console.warn(`Nije moguce dohvatiti teams/${teamId}; koristim slug podatke.`, teamError);
-            }
-
-            if (user && teamData) {
-              const isOwner = teamData.ownerUid === user.uid;
-              const isManager = Array.isArray(teamData.managerUids) && teamData.managerUids.includes(user.uid);
-              if (isOwner || isManager) editableIds.add(teamId);
-            }
-
-            const visibility = teamData?.visibility || data.visibility || 'public';
-            const passwordEnabled = Boolean(teamData?.passwordEnabled || data.passwordEnabled);
-
-            return {
-              id: teamId,
-              slug: d.id,
-              name: teamData?.name || data.teamName || data.name || d.id,
-              description: teamData?.description || '',
-              visibility,
-              passwordEnabled,
-            };
-          })
-        );
-
-        setEditableTeamIds(editableIds);
-        setPlayerTeamIds(memberTeamIds);
-
-        const visibleTeams = list.filter((team) =>
-          team.visibility === 'public' || team.visibility === 'private' || team.passwordEnabled
-        );
-        visibleTeams.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        setTeams(visibleTeams);
-      } catch (e) {
-        console.error('Greška pri dohvaćanju timova:', e);
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    const show = (list) => {
+      const sorted = list.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      if (cancelled) return sorted;
+      rememberTeamIds(sorted);
+      setTeams(sorted);
+      setLoading(false);
+      return sorted;
     };
 
-    fetchTeams();
-  }, [user]);
+    const fetchTeams = async () => {
+      const slugSnap = await getDocs(collection(db, 'slugs'));
+      const slugs = slugSnap.docs.map((d) => ({ slug: d.id, data: d.data(), id: d.data().teamId || d.id }));
+      const card = ({ slug, data, id }, team) => ({
+        id,
+        slug,
+        name: team?.name || data.teamName || data.name || slug,
+        description: team?.description || '',
+        visibility: team?.visibility || data.visibility || 'public',
+        passwordEnabled: Boolean(team?.passwordEnabled || data.passwordEnabled),
+      });
+      // Popis je spreman već iz prvog čitanja; opis i uloge stižu iza.
+      const known = new Map((readCache('popis') || []).map((team) => [team.id, team]));
+      show(slugs.map((entry) => card(entry, known.get(entry.id))));
+
+      const ids = slugs.map((entry) => entry.id);
+      const teamDocs = Promise.all(ids.map(async (id) => {
+        try {
+          const snap = await getDoc(doc(db, 'teams', id));
+          return snap.exists() ? snap.data() : null;
+        } catch (teamError) {
+          console.warn(`Nije moguce dohvatiti teams/${id}; koristim slug podatke.`, teamError);
+          return null;
+        }
+      })).then((docs) => {
+        writeCache('popis', show(slugs.map((entry, i) => card(entry, docs[i]))));
+        if (!uid || cancelled) return;
+        setEditableTeamIds(new Set(ids.filter((id, i) =>
+          docs[i] && (docs[i].ownerUid === uid || (Array.isArray(docs[i].managerUids) && docs[i].managerUids.includes(uid)))
+        )));
+      });
+
+      const roles = uid
+        ? Promise.all([
+          getAccessibleMemberships({ uid, email: normalizeEmail(email) }).catch(() => []),
+          legacyPlayerTeamIds(email, ids).catch(() => []),
+        ]).then(([memberships, legacy]) => {
+          if (cancelled) return;
+          setPlayerTeamIds(new Set([
+            ...memberships.filter((m) => PLAYER_ROLES.has(m.role)).map((m) => m.teamId),
+            ...legacy,
+          ]));
+        })
+        : null;
+      await Promise.all([teamDocs, roles]);
+    };
+
+    fetchTeams().catch((e) => {
+      console.error('Greška pri dohvaćanju timova:', e);
+      if (cancelled) return;
+      // Zapamćeni popis ostaje na ekranu i kad nema mreže.
+      if (!readCache('popis')) setError(e.message);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [uid, email]);
 
   const initials = (name) => {
     if (!name) return '?';

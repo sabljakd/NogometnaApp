@@ -21,12 +21,13 @@ import { useIsTeamOwner, useCanEditTeam } from '../hooks/useIsTeamOwner';
 // strict=true  → only the team owner (for settings, delete)
 // strict=false → owner OR any manager (for schedule, matches)
 const OwnerOnly = ({ user, redirectTo, strict = false, children }) => {
-  const { loading, slug } = useTeam();
+  const { loading, slug, teamData } = useTeam();
   const isOwner = useIsTeamOwner(user);
   const canEdit = useCanEditTeam(user);
   const hasAccess = strict ? isOwner : canEdit;
 
-  if (loading) {
+  // Zapamćeni tim ne govori tko je vlasnik, pa se čekaju svježi podaci.
+  if (loading || teamData?.cached) {
     return <div className="loading-screen">Učitavanje tima…</div>;
   }
 

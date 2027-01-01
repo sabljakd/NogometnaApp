@@ -33,6 +33,7 @@ import {
   writeBatch,
   serverTimestamp,
 } from '../firebase';
+import { readCache, writeCache } from './cache';
 
 // ------------------------------------------------------------
 // Pure helpers (no Firestore)
@@ -287,6 +288,32 @@ export const getMemberByEmail = async (teamId, email) => {
  */
 const looksLikeEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s || '');
 
+// Članstvo po emailu traži se u svakom timu. To radi i prijava i početna i
+// popis timova, pa isti odgovor kratko dijele umjesto da svatko pita ispočetka.
+const SCAN_AGE = 60000;
+let lastScan = null;
+
+export const forgetMemberScan = () => {
+  lastScan = null;
+};
+
+const scanMemberDocs = (memberId) => {
+  if (lastScan && lastScan.memberId === memberId && Date.now() - lastScan.at < SCAN_AGE) return lastScan.promise;
+  const promise = getAllTeamIds().then((teamIds) =>
+    Promise.all(teamIds.map(async (teamId) => {
+      const ref = doc(db, 'teams', teamId, 'members', memberId);
+      try {
+        return { teamId, ref, snap: await getDoc(ref) };
+      } catch (error) {
+        return { teamId, ref, snap: null, error };
+      }
+    }))
+  );
+  lastScan = { memberId, at: Date.now(), promise };
+  promise.catch(forgetMemberScan);
+  return promise;
+};
+
 export const claimMembership = async (uid, email, displayName = '') => {
   if (!uid || !isValidEmail(email)) return [];
   const normalized = normalizeEmail(email);
@@ -329,22 +356,7 @@ export const claimMembership = async (uid, email, displayName = '') => {
     console.warn('claimMembership: collectionGroup fallback na direct scan:', error);
   }
 
-  const teamIds = await getAllTeamIds();
-  const refs = teamIds.map((teamId) => ({
-    teamId,
-    ref: doc(db, 'teams', teamId, 'members', memberId),
-  }));
-
-  const memberSnaps = await Promise.all(
-    refs.map(async ({ teamId, ref }) => {
-      try {
-        const snap = await getDoc(ref);
-        return { teamId, ref, snap };
-      } catch (error) {
-        return { teamId, ref, snap: null, error };
-      }
-    })
-  );
+  const memberSnaps = await scanMemberDocs(memberId);
 
   const claimable = memberSnaps.filter(
     ({ snap }) =>
@@ -386,20 +398,9 @@ export const getMembershipsByEmail = async (email) => {
     console.warn('getMembershipsByEmail: collectionGroup fallback na direct scan:', error);
   }
 
-  const teamIds = await getAllTeamIds();
-  const snaps = await Promise.all(
-    teamIds.map(async (teamId) => {
-      try {
-        const snap = await getDoc(doc(db, 'teams', teamId, 'members', memberId));
-        if (!snap.exists() || snap.data().removed) return null;
-        return { teamId, memberId, ...snap.data() };
-      } catch (error) {
-        return null;
-      }
-    })
-  );
-
-  return snaps.filter(Boolean);
+  return (await scanMemberDocs(memberId))
+    .filter(({ snap }) => snap && snap.exists() && !snap.data().removed)
+    .map(({ teamId, snap }) => ({ teamId, memberId, ...snap.data() }));
 };
 
 export const getAccessibleMemberships = async ({ uid, email }) => {
@@ -468,4 +469,39 @@ export const listTeamMembers = async (teamId) => {
     (a.displayName || '').localeCompare(b.displayName || '')
   );
   return rows;
+};
+
+// Preuzimanje pozivnica ide jednom po prijavi, koliko god ga stranica tražilo.
+let lastClaim = null;
+export const claimOnce = (uid, email, displayName) => {
+  if (!lastClaim || lastClaim.uid !== uid) {
+    const promise = claimMembership(uid, email, displayName);
+    lastClaim = { uid, promise };
+    promise.catch(() => {
+      lastClaim = null;
+    });
+  }
+  return lastClaim.promise;
+};
+
+export const forgetClaims = () => {
+  lastClaim = null;
+  forgetMemberScan();
+};
+
+// Stari zapisi igrača po emailu. Novi se tako više ne stvaraju, pa se svi
+// timovi pregledaju najviše jednom dnevno.
+const LEGACY_AGE = 24 * 60 * 60 * 1000;
+export const legacyPlayerTeamIds = async (email, teamIds) => {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return [];
+  const saved = readCache('stari-igrac');
+  if (saved && saved.email === normalized && Date.now() - saved.at < LEGACY_AGE) return saved.ids;
+  const all = teamIds || (await getAllTeamIds());
+  const snaps = await Promise.all(
+    all.map((teamId) => getDoc(doc(db, 'teams', teamId, 'players', normalized)).catch(() => null))
+  );
+  const ids = all.filter((teamId, i) => snaps[i] && snaps[i].exists());
+  if (snaps.every(Boolean)) writeCache('stari-igrac', { email: normalized, at: Date.now(), ids });
+  return ids;
 };
