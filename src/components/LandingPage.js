@@ -5,6 +5,7 @@ import './LandingPage.css';
 import './LandingPitch.css';
 import { usePageSeo } from '../hooks/usePageSeo';
 import { useTranslation } from '../contexts/LanguageContext';
+import VisitCounter from './VisitCounter';
 import LandingNav, { getToolsMenu } from './LandingNav';
 import FaqItem from './FaqItem';
 import { CookieSettingsButton } from './CookieConsent';
@@ -179,7 +180,7 @@ const LandingPage = () => {
 
           <div className="landing-footer-bottom">
             <span className="landing-footer-copy">
-              © {new Date().getFullYear()} StatArena · statarena.app
+              © {new Date().getFullYear()} StatArena · statarena.app<VisitCounter />
             </span>
             <span className="landing-footer-ext">
               <a

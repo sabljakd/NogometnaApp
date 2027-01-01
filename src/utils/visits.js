@@ -19,8 +19,7 @@ const isNewVisit = () => {
   }
 };
 
-/** Ukupan broj posjeta, ili null ako servis ne odgovori. */
-export const countVisit = async () => {
+const askCounter = async () => {
   const isNew = isNewVisit();
   try {
     const response = await fetch(`https://${COUNTER}/${isNew ? 'hit' : 'get'}/${KEY}`, {
@@ -42,4 +41,12 @@ export const countVisit = async () => {
   } catch (e) {
     return null;
   }
+};
+
+let answer = null;
+
+/** Ukupan broj posjeta, ili null ako servis ne odgovori. Pita se jednom po učitavanju. */
+export const countVisit = () => {
+  if (!answer) answer = askCounter();
+  return answer;
 };

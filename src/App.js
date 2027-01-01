@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
 // Svi stilovi su ovdje, ovim redom, jer se teme oslanjaju na redoslijed.
 // Kod stranica se učitava odvojeno, a stil je uvijek spreman.
@@ -31,11 +31,11 @@ import {
 import EloPage from './components/EloPage';
 import CrashGuard from './components/CrashGuard';
 import CookieConsent from './components/CookieConsent';
-import VisitCounter from './components/VisitCounter';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { languageFromPath, pathForLanguage } from './utils/language';
 import { lazyPage } from './utils/lazyPage';
 import { hasSession } from './utils/session';
+import { countVisit } from './utils/visits';
 import { APP_VERSION, BUILD_DATE } from './version';
 
 const MainApp = lazyPage(() => import('./MainApp'));
@@ -94,10 +94,11 @@ export const AppContent = ({ language, children }) => (
 
 const App = () => {
   const language = languageFromPath(window.location.pathname);
+  // Posjet se broji i na stranicama bez podnožja, gdje se broj ne vidi.
+  useEffect(() => { countVisit(); }, []);
   return (
     <BrowserRouter basename={language === 'en' ? '/en' : ''}>
       <AppContent language={language}>
-        <VisitCounter />
         <CookieConsent />
       </AppContent>
     </BrowserRouter>
